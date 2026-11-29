@@ -2344,6 +2344,10 @@ function teamFill(c,n,x,y,w,h){const t=T(n);const g=c.createLinearGradient(x,y,x
 async function tileWide(c,n,x,y,w,h,rank,move,o){if(n==="__tbd")return tbdTile(c,x,y,w,h,rank,true);o=o||{};if(CFPSKIN)return tileCfp(c,n,x,y,w,h,rank,move);const white=o.fill==="white",glass=o.fill==="glass";const r=Math.round(h*.14);
   c.save();c.shadowColor="rgba(0,0,0,.45)";c.shadowBlur=18;c.shadowOffsetY=6;rr(c,x,y,w,h,r);c.fillStyle=white?"#ffffff":glass?"rgba(10,12,18,.72)":teamFill(c,n,x,y,w,h);c.fill();c.restore();
   c.save();rr(c,x,y,w,h,r);c.clip();const rw=Math.round(h*.78);c.fillStyle=white?"#14161c":"rgba(0,0,0,.42)";c.fillRect(x,y,rw,h);
+  const cmp=(w-rw)<h*2.3;const mvc=v=>v==="NEW"||v>0?(white?"#1d9e63":"#43e39b"):(white?"#d81f3a":"#ff6b81");
+  if(cmp){const rs=fit(c,String(rank),"$px Anton",h*(move?.46:.56),rw-12);c.font=rs+"px Anton";c.fillStyle="#fff";c.textAlign="center";c.textBaseline="middle";c.fillText(String(rank),x+rw/2,y+h*(move?.4:.5)+2);
+    if(move){const mt=move==="NEW"?"NEW":((move>0?"▲":"▼")+Math.abs(move));const ms=fit(c,mt,"700 $px Oswald",Math.round(h*.22),rw-14);c.font="700 "+ms+"px Oswald";c.fillStyle=mvc(move);c.fillText(mt,x+rw/2,y+h*.78)}
+    const ls=Math.min(h*.8,(w-rw)*.86);await logoOrMono(c,n,x+rw+(w-rw)/2,y+h/2,ls);c.textBaseline="alphabetic";c.textAlign="left";c.restore();if(glass){c.save();rr(c,x,y,w,h,r);c.strokeStyle="rgba(255,255,255,.28)";c.lineWidth=2;c.stroke();c.restore()}return}
   const rs=fit(c,String(rank),"$px Anton",h*.56,rw-12);c.font=rs+"px Anton";c.fillStyle=white?"#fff":"#fff";c.textAlign="center";c.textBaseline="middle";c.fillText(String(rank),x+rw/2,y+h/2+2);
   const ls=h*.8,lx=x+rw+h*.1;await logoOrMono(c,n,lx+ls/2,y+h/2,ls);
   let mw=0,mt="";if(move){mt=move==="NEW"?"NEW":((move>0?"▲":"▼")+Math.abs(move));const slot=h*.62;const ms=fit(c,mt,"700 $px Oswald",Math.round(h*.24),slot);c.font="700 "+ms+"px Oswald";mw=slot+h*.12;c.textAlign="center";c.fillStyle=move==="NEW"||move>0?(white?"#1d9e63":"#43e39b"):(white?"#d81f3a":"#ff6b81");c.fillText(mt,x+w-h*.12-slot/2,y+h/2+1)}
