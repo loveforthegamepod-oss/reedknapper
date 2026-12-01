@@ -2269,15 +2269,15 @@ async function gCompare(c){const P2=cmpPair(gopt.cmpA,gopt.cmpB);if(!P2)throw ne
   const E=cmpEdges(A,B).filter(x=>Math.abs(x.gap)>=25).sort((x,y)=>Math.abs(y.gap)-Math.abs(x.gap)).slice(0,3);
   const tw=wide?(W-x0*2)*.58:W-x0*2;
   // logos header
-  const lh=wide?120:Math.min(200,(H-top-foot)*.2);const ls=lh;await roLogo(c,A[1],x0,top,ls);await roLogo(c,B[1],x0+tw-ls,top,ls);
+  const lh=wide?110:Math.min(150,(H-top-foot)*.16);const ls=lh;await roLogo(c,A[1],x0,top,ls);await roLogo(c,B[1],x0+tw-ls,top,ls);
   const nm=(t,r,x,al)=>{c.textAlign=al;c.fillStyle="#fff";const s=String(t).toUpperCase();const z=fit(c,s,"$px Anton",Math.round(ls*.3),tw/2-ls-40);c.font=z+"px Anton";c.fillText(s,x,top+ls*.45);c.font="600 "+Math.round(ls*.17)+"px Oswald";c.fillStyle="rgba(255,255,255,.75)";c.fillText(`${r[4]} · #${r[0]} · ${(+r[3]).toFixed(1)}`,x,top+ls*.72)};
   nm(A[1],A,x0+ls+18,"left");nm(B[1],B,x0+tw-ls-18,"right");c.textAlign="left";
   top+=ls+22;const edgeH=showE&&E.length&&!wide?Math.min(250,60+E.length*62):0;const rows=CMPU.length,gap=6;const rh=Math.min(74,(H-top-foot-edgeH-gap*(rows-1))/rows);
-  for(let k=0;k<rows;k++){const [l,i,typ]=CMPU[k];const y=top+k*(rh+gap);roPanel(c,x0,y,tw,rh);const w=cmpBetter(typ||"rank",A[i],B[i]);const cx=x0+tw/2,lw=Math.min(300,tw*.36);
-    c.textAlign="center";c.fillStyle="rgba(255,255,255,.85)";const lz=fit(c,l.toUpperCase(),"600 $px Oswald",Math.round(rh*.34),lw-10);c.font="600 "+lz+"px Oswald";c.fillText(l.toUpperCase(),cx,y+rh/2+lz*.36);
-    const bw=(tw-lw)/2-rh*1.7;for(const [r,side,tc,isW] of [[A,-1,ta,w===1],[B,1,tb,w===2]]){const v=i===3?(+r[3]).toFixed(1):(r[i]==null||r[i]===""?"—":"#"+r[i]);const frac=i===3?Math.max(.06,Math.min(1,((+r[3])+20)/55)):Math.max(.06,(N-(+r[i])+1)/N);const bx0=side<0?cx-lw/2-8:cx+lw/2+8;const len=bw*frac;
+  for(let k=0;k<rows;k++){const [l,i,typ]=CMPU[k];const y=top+k*(rh+gap);roPanel(c,x0,y,tw,rh);const w=cmpBetter(typ||"rank",A[i],B[i]);const cx=x0+tw/2,lw=Math.min(380,tw*.4);
+    c.textAlign="center";c.fillStyle="rgba(255,255,255,.85)";const lz=fit(c,l.toUpperCase(),"600 $px Oswald",Math.round(rh*.44),lw-10);c.font="600 "+lz+"px Oswald";c.fillText(l.toUpperCase(),cx,y+rh/2+lz*.36);
+    const bw=(tw-lw)/2-rh*2;for(const [r,side,tc,isW] of [[A,-1,ta,w===1],[B,1,tb,w===2]]){const v=i===3?(+r[3]).toFixed(1):(r[i]==null||r[i]===""?"—":"#"+r[i]);const frac=i===3?Math.max(.06,Math.min(1,((+r[3])+20)/55)):Math.max(.06,(N-(+r[i])+1)/N);const bx0=side<0?cx-lw/2-8:cx+lw/2+8;const len=bw*frac;
       c.save();rr(c,side<0?bx0-len:bx0,y+rh*.3,len,rh*.4,rh*.2);c.fillStyle=tc.c1;c.globalAlpha=isW?1:.4;c.fill();c.restore();
-      c.font=Math.round(rh*.5)+"px Anton";c.fillStyle=isW?GS.gold:"rgba(255,255,255,.8)";c.textAlign=side<0?"left":"right";c.fillText(v,side<0?x0+16:x0+tw-16,y+rh/2+rh*.18)}c.textAlign="left"}
+      c.font=Math.round(rh*.62)+"px Anton";c.fillStyle=isW?GS.gold:"rgba(255,255,255,.8)";c.textAlign=side<0?"left":"right";c.fillText(v,side<0?x0+16:x0+tw-16,y+rh/2+rh*.18)}c.textAlign="left"}
   if(showE&&E.length){const ex=wide?x0+tw+30:x0,ew=wide?W-x0-ex:tw;let ey=wide?286:top+rows*(rh+gap)+14;c.font="30px Anton";c.fillStyle=GS.gold;c.fillText("MATCHUP EDGES",ex,ey+28);ey+=46;
     const eh=wide?Math.min(150,(H-foot-ey)/3-12):56;for(const x of E){roPanel(c,ex,ey,ew,eh);const s2=eh-16;await roLogo(c,x.adv,ex+8,ey+8,s2);const t1=x.gap>0?`${T(x.o).abbr} ${x.on} #${x.or} vs ${T(x.d).abbr} ${x.dn} #${x.dr}`:`${T(x.d).abbr} ${x.dn} #${x.dr} vs ${T(x.o).abbr} ${x.on} #${x.or}`;
       c.fillStyle="#fff";c.textAlign="left";const z=fit(c,t1.toUpperCase(),"600 $px Oswald",Math.round(Math.min(26,eh*(wide?.2:.42))),ew-s2-36);c.font="600 "+z+"px Oswald";c.fillText(t1.toUpperCase(),ex+s2+20,ey+eh/2+(wide?-4:z*.36));
