@@ -42,14 +42,14 @@ h1,h2,h3{font-family:var(--display);text-transform:uppercase;letter-spacing:.02e
 h1{font-size:28px}h2{font-size:19px;margin:20px 0 8px;color:var(--accent)}h3{font-size:16px}
 .muted{color:var(--muted)}.small{font-size:13px}
 .view{display:none}.view.on{display:block}
-nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:6;display:grid;grid-template-columns:repeat(9,1fr);background:rgba(19,27,38,.97);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:6;display:grid;grid-template-columns:repeat(10,1fr);background:rgba(19,27,38,.97);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 nav.tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 1px 8px;text-decoration:none;color:var(--muted);font:600 10px var(--display);letter-spacing:.05em;text-transform:uppercase}
 nav.tabs a svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8}
 nav.tabs a[aria-current="page"]{color:var(--accent)}
 :focus-visible{outline:2px solid var(--steel);outline-offset:2px}
 @media (min-width:860px){
   body{padding-bottom:0}
-  nav.tabs{position:sticky;top:62px;bottom:auto;grid-template-columns:repeat(9,auto);justify-content:center;gap:4px;border-top:0;border-bottom:1px solid var(--line)}
+  nav.tabs{position:sticky;top:62px;bottom:auto;grid-template-columns:repeat(10,auto);justify-content:center;gap:4px;border-top:0;border-bottom:1px solid var(--line)}
   nav.tabs a{flex-direction:row;gap:6px;font-size:13px;padding:10px 14px}
 }
 .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
@@ -261,10 +261,10 @@ input,select,textarea{border-color:#3a5fa0}
 /* studio browsers (owner on the public site) also get the Pypeline export */ body.viewer.studio h2.own.exp,body.viewer.studio p.own.exp,body.viewer.studio div.own.exp{display:block!important}body.viewer.studio div.controls.own.exp{display:flex!important}
 /* public visitors: owner tools hidden */
 body.viewer .own,body.viewer nav.tabs a[data-v="graphics"],body.viewer #v-graphics,body.viewer #mtReset,body.viewer #mtGfx,body.viewer #tmEdit,body.viewer #lvOwn,body.viewer [data-lvlog],body.viewer .controls:has(#pkName),body.viewer .controls:has(#pkAddGame),body.viewer .gfxhint{display:none!important}
-body.viewer nav.tabs{grid-template-columns:repeat(8,1fr)}
-body.viewer.studio nav.tabs a[data-v="graphics"]{display:flex!important}body.viewer.studio #v-graphics.on{display:block!important}body.viewer.studio nav.tabs{grid-template-columns:repeat(9,1fr)}
-@media (min-width:860px){body.viewer.studio nav.tabs{grid-template-columns:repeat(9,auto)}}
-@media (min-width:860px){body.viewer nav.tabs{grid-template-columns:repeat(8,auto)}}
+body.viewer nav.tabs{grid-template-columns:repeat(9,1fr)}
+body.viewer.studio nav.tabs a[data-v="graphics"]{display:flex!important}body.viewer.studio #v-graphics.on{display:block!important}body.viewer.studio nav.tabs{grid-template-columns:repeat(10,1fr)}
+@media (min-width:860px){body.viewer.studio nav.tabs{grid-template-columns:repeat(10,auto)}}
+@media (min-width:860px){body.viewer nav.tabs{grid-template-columns:repeat(9,auto)}}
 body.viewer .mtc{cursor:default}
 .d2grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));margin-top:12px}
 .d2u{padding:12px 14px}.d2u h2{margin:0 0 6px}
@@ -912,6 +912,7 @@ tr.llflash td{animation:llFlash 2.4s ease-out}@keyframes llFlash{0%,25%{backgrou
     .cptbd{width:44px;height:44px;border-radius:10px;border:1px dashed var(--line);display:flex;align-items:center;justify-content:center;font:700 16px var(--display);color:var(--muted)}
     .carav{position:relative;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;overflow:hidden;border:2px solid rgba(255,255,255,.8)}.carav img{width:100%;height:100%;object-fit:cover}.carav b{font-family:var(--display)}.carav i{position:absolute;bottom:-1px;left:50%;transform:translateX(-50%);font:700 9px var(--body);font-style:normal;background:#f5c451;color:#0b0f1a;border-radius:6px;padding:0 4px}
     .carnews{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--line)}.cnd{font:600 12px var(--mono);color:var(--muted);min-width:50px}.cnk{font:600 11px var(--body);border-radius:999px;padding:1px 8px}.cnk.c{background:rgba(111,182,255,.18);color:#6fb6ff}.cnk.p{background:rgba(245,196,81,.18);color:#f5c451}.cnl{display:flex;gap:4px}.cnt{flex:1;min-width:220px}
+    @media(max-width:859px){nav.tabs a{letter-spacing:0;font-size:9.5px}}
     @media(max-width:600px){.cpath{grid-template-columns:1fr auto 1.2fr auto 1fr;gap:4px}.cpa{font-size:16px}}
     </style>
   </section>
@@ -2117,13 +2118,13 @@ function carNode(lab,team,txt,st){return `<div class="cpn"><span class="cpl">${l
 function carPath(from,fromText,rum,to,toSt){const R=(rum||[]).filter(r=>r.t!==to||r.k!=="reported");
   return `<div class="cpath">${carNode("Left",from,fromText||"—")}<div class="cpa">→</div><div class="cpn"><span class="cpl">Rumored</span><div class="cprum">${R.length?R.map(r=>`<span class="cpr${r.k==="out"?" off":""}" title="${esc((CARK[r.k]||[r.k])[0]+(r.src?" · "+r.src:""))}">${badge(r.t)}<small>${esc((CARK[r.k]||[r.k||""])[0])}</small></span>`).join(""):'<span class="small muted">None reported</span>'}</div></div><div class="cpa">→</div>${to?carNode(toSt==="reported"?"Headed to":"Landed",to,"",toSt):carNode("Lands","","?")}</div>`}
 const carHit=(q,...xs)=>!q||xs.flat().filter(Boolean).some(v=>String(v).toLowerCase().includes(q));
-function renderCar(){const el=$("carBody");if(!el)return;if(!CAR){el.innerHTML='<p class="small muted">Loading the carousel…</p>';carLoad().then(renderCar);return}
+function renderCar(){const el=$("carBody");if(!el)return;if(!S.teams&&!renderCar._r){renderCar._r=1;setTimeout(()=>{renderCar._r=0;renderCar()},800)}if(!CAR){el.innerHTML='<p class="small muted">Loading the carousel…</p>';carLoad().then(renderCar);return}
   const D=CAR,q=CARQ.trim().toLowerCase();$("carMeta").innerHTML=`Updated ${D.u?new Date(D.u).toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit",timeZone:"America/New_York"})+" ET":"—"} · ${(D.coaches||[]).filter(j=>j.status==="open"||j.status==="pending").length} open FBS jobs · ${(D.coaches||[]).filter(j=>j.status==="hired").length} filled · ${(D.portal||[]).length} portal names`;
   document.querySelectorAll("#carTabs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.c===CARV?"true":"false"));let h="";
   if(CARV==="jobs"){const J=(D.coaches||[]).filter(j=>carHit(q,j.team,j.out,j.hire&&j.hire.name,j.hire&&j.hire.from,(j.links||[]).map(l=>l.name)));const ord={reported:0,pending:1,open:2,hired:3};J.sort((a,b)=>(ord[a.status]??4)-(ord[b.status]??4)||String(b.od).localeCompare(String(a.od)));
     h=J.map(j=>{const H=j.hire;const L=(j.links||[]);return `<div class="card carjob"><div class="cjt">${badge(j.team,true)}<div style="flex:1;min-width:0"><div class="cjn">${esc(j.team)} ${carPill(j.status)}</div><div class="small muted">Out: <b style="color:var(--ink)">${esc(j.out)}</b>${j.rec?" · "+esc(j.rec):""} · ${esc(j.how||"")} ${carD(j.od)}${j.interim?` · Interim: ${esc(j.interim)}`:""}</div></div></div>
       <div class="cjin">${H?`<span class="cpl">${j.status==="reported"?"Headed in":"In"}</span>${H.from?badge(H.from):""}<b>${esc(H.name)}</b><span class="small muted">${esc([H.role,H.from||H.fromText].filter(Boolean).join(", "))}${H.d?" · "+carD(H.d):""}${H.src?" · "+esc(H.src):""}</span>${H.note?`<div class="small muted">${esc(H.note)}</div>`:""}`:`<span class="cpl">In</span><b style="color:#f5c451">Still open</b>`}</div>
-      ${L.length?`<div class="cjl">${L.map(l=>`<span class="cjc${l.kind==="out"?" off":""}">${l.from?badge(l.from):""}<b>${esc(l.name)}</b>${carPill(l.kind,CARK)}<span class="small muted">${esc(l.note||"")}${l.src?" · "+esc(l.src):""}</span></span>`).join("")}</div>`:""}
+      ${L.filter(l=>!(H&&l.kind==="reported"&&l.name===H.name)).length?`<div class="cjl">${L.filter(l=>!(H&&l.kind==="reported"&&l.name===H.name)).map(l=>`<span class="cjc${l.kind==="out"?" off":""}">${l.from?badge(l.from):""}<b>${esc(l.name)}</b>${carPill(l.kind,CARK)}<span class="small muted">${esc(l.note||"")}${l.src?" · "+esc(l.src):""}</span></span>`).join("")}</div>`:""}
       ${j.note?`<p class="small muted" style="margin:6px 0 0">${esc(j.note)}</p>`:""}</div>`}).join("")||'<p class="small muted">No jobs match.</p>'}
   else if(CARV==="moves"){const M=carMoves(D).filter(x=>carHit(q,x.n,x.from,x.to,x.rum.map(r=>r.t)));h=`<p class="small muted">Every coach on the move: the school he's leaving, where he's been reported or linked, and where he lands.</p>`+M.map(x=>`<div class="card carmv"><div class="cjt">${carAv(x.n,x.to||x.from,"HC")}<div><div class="cjn">${esc(x.n)}</div><div class="small muted">${esc(x.role||"")}${x.d?" · "+carD(x.d):""}</div></div></div>${carPath(x.from,x.fromText,x.rum,x.to,x.toSt)}</div>`).join("")}
   else if(CARV==="portal"){const P=(D.portal||[]).filter(p=>carHit(q,p.n,p.pos,p.from,p.to,(p.rum||[]).map(r=>r.t)));h=`<p class="small muted">${esc(D.window||"")}</p>`+(P.map(p=>`<div class="card carmv"><div class="cjt">${carAv(p.n,p.to||p.from,p.pos)}<div style="flex:1"><div class="cjn">${esc(p.n)} ${carPill(p.status)}</div><div class="small muted">${esc([p.pos,p.stars?p.stars+"★":"",p.elig?p.elig+" left":""].filter(Boolean).join(" · "))}${p.d?" · "+carD(p.d):""}${p.src?` · ${p.url?`<a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.src)}</a>`:esc(p.src)}`:""}</div></div></div>${carPath(p.from,"",(p.rum||[]),p.to,p.status==="committed"||p.status==="signed"?p.status:null)}</div>`).join("")||'<p class="small muted">No portal names match.</p>')}
