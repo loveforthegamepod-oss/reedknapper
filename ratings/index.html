@@ -708,7 +708,7 @@ tr.llflash td{animation:llFlash 2.4s ease-out}@keyframes llFlash{0%,25%{backgrou
     <p class="muted small">Pick your team for its injury report, who's actually playing, its index numbers and its next game.</p>
     <div class="gopts tmPickRow"><label for="tmSel">Team</label><select id="tmSel"></select><button class="btn" id="tmBrowse" type="button" aria-expanded="false" aria-controls="tmGrid">Browse by logo ▾</button></div>
     <div class="tmGrid card" id="tmGrid" hidden><input id="tmQ" type="search" placeholder="Search teams…" autocomplete="off"><div class="controls" id="tmConfs" role="group" aria-label="Conference"></div><div class="tmTiles" id="tmTiles"></div></div>
-    <div id="tmHead"></div>
+    <div id="tmHead"></div><div id="tmPre"></div>
     <div id="tmMood"></div>
     <div class="g2" style="display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));margin-top:12px">
       <div class="card" style="padding:14px"><h2 style="margin:0 0 4px">Injury report</h2><div class="small muted" id="tmInjMeta"></div><div id="tmInj"></div>
@@ -1436,13 +1436,25 @@ function injFor(t){const A=(S.injuries&&S.injuries.teams&&S.injuries.teams[t])||
   ((A&&A.players)||[]).forEach(p=>map.set(nk(p.n),Object.assign({},p,{auto:1})));((M&&M.players)||[]).forEach(p=>{if(!p.st)map.delete(nk(p.n));else map.set(nk(p.n),Object.assign({},p,{man:1}))});
   const L=[...map.values()].filter(p=>p.st&&p.st!=="Available").sort((a,b)=>(STO[a.st]??5)-(STO[b.st]??5)||(a.p==="QB"?-1:b.p==="QB"?1:0));return{L,meta:A,man:M}}
 function nextGame(t){return games().filter(g=>(g.a===t||g.h===t)&&!g.done).sort((a,b)=>a.k<b.k?-1:1)[0]||null}
+function renderPre(){const el=$("tmPre");if(!el)return;const D=S.preseason;const P=D&&D.teams&&TM&&D.teams[TM];if(!P||typeof REEDBRAND==="undefined"||!REEDBRAND){el.innerHTML="";return}
+  const gc=g=>/^A/.test(g)?"#43e39b":/^B/.test(g)?"#6fb6ff":/^C/.test(g)?"#f5c451":/^D/.test(g)?"#ff9b54":"#ff6b81";const rec=a=>a&&a.length?a[0]+"-"+a[1]:"—";
+  const off=P.d===0?"Nailed the win total":`Off by <b>${Math.abs(P.d)}</b> win${Math.abs(P.d)===1?"":"s"} (${P.d>0?"won more than projected":"won fewer than projected"})`;
+  const pct=P.k[1]?Math.round(P.k[0]/P.k[1]*100):0;const sm=D.sum||{};
+  const rows=(P.gm||[]).map(x=>{const ok=x[2]==null?null:x[1]===x[2];return `<tr><td>${esc(x[0])}${x[4]?' <span class="lm">swing</span>':""}</td><td style="text-align:center"><b>${x[1]}</b></td><td style="text-align:center">${x[2]==null?'<span class="muted">not played</span>':`<b>${x[2]}</b> <span class="muted small">${esc(x[3])}</span>`}</td><td style="text-align:center;font-weight:700;color:${ok==null?"inherit":ok?"#43e39b":"#ff6b81"}">${ok==null?"—":ok?"✓":"✗"}</td></tr>`}).join("");
+  el.innerHTML=`<div class="card" style="margin-top:12px"><div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">
+   <div style="min-width:78px;height:78px;border-radius:18px;display:flex;align-items:center;justify-content:center;font:800 40px var(--display);color:#0b0f1a;background:${gc(P.g)}">${esc(P.g)}</div>
+   <div style="flex:1;min-width:220px"><div style="font:700 18px var(--display)">Reed's preseason call · ${D.season||2026}</div>
+   <div class="small" style="margin-top:4px">Projected <b>${rec(P.p)}</b>${P.pc&&(P.pc[0]+P.pc[1])?` (conf ${rec(P.pc)})`:""} · Actual <b>${rec(P.a)}</b>${P.ac&&(P.ac[0]+P.ac[1])?` (conf ${rec(P.ac)})`:""}${P.pend?` · ${P.pend} game${P.pend>1?"s":""} still to play`:""}</div>
+   <div class="small" style="margin-top:2px">${off} · Game picks <b>${P.k[0]}/${P.k[1]}</b> (${pct}%) · Score ${P.s}/100</div>
+   <div class="small muted" style="margin-top:2px">Grade: 60% win-total accuracy (−12 per win off) + 40% game picks. Across all ${sm.t||138} teams: ${sm.n?Math.round(sm.r/sm.n*100):"—"}% of picks right, average miss ${sm.t?(sm.ad/sm.t).toFixed(1):"—"} wins, ${sm.ex||0} win totals exact.</div></div></div>
+   <details style="margin-top:10px"><summary class="small" style="cursor:pointer">Game-by-game preseason picks</summary><table style="width:100%;margin-top:8px"><thead><tr><th style="text-align:left">Opponent</th><th>Pick</th><th>Result</th><th></th></tr></thead><tbody>${rows}</tbody></table></details></div>`}
 function renderTeams(){const el=$("tmSel");if(!el)return;const R=((S.ratings&&S.ratings.rows)||[]);if(!R.length)return;const names=R.map(r=>r[1]).sort();
   if(!TM){try{TM=localStorage.getItem("lftg_team")}catch(e){}if(!TM||!names.includes(TM))TM=names.includes("Georgia")?"Georgia":names[0]}
   if(el.options.length!==names.length){el.innerHTML=names.map(n=>`<option ${n===TM?"selected":""}>${esc(n)}</option>`).join("")}if(el.value!==TM)el.value=TM;
   const r=R.find(x=>x[1]===TM)||[];const p=projOf(TM);const g=nextGame(TM);const opp=g?(g.a===TM?g.h:g.a):null;
   let gl="";if(g){const fav=g.model>0?g.a:g.h;gl=`<div class="small" style="margin-top:6px"><b>Next:</b> ${g.a===TM?"at":"vs"} ${badge(opp)} <b>${esc(opp)}</b> · ${esc(kick(g.k))}<br>Index: ${esc(T(fav).abbr)} ${Math.abs(g.model)<.25?"PK":"−"+snN(g.model)}${g.mkt!=null?` · Vegas: ${esc(T(g.mkt>0?g.a:g.h).abbr)} −${snN(g.mkt)}`:""}${g.tier==="Best Bet"||g.tier==="Lean"?` · ${pill(g.tier)} ${esc(g.pick)}`:""}${g.ups&&g.ups.tier?` · <span class="lm">upset ${esc(g.ups.tier.toLowerCase())}</span>`:""}</div>`}
   $("tmHead").innerHTML=`<div class="card tmHeadC${TMANIM!==TM?" go":""}" style="--tc:${T(TM).c1};--tc2:${T(TM).c2}"><div class="tmLogo" style="--tc:${T(TM).c1}">${badge(TM)}</div><div style="flex:1;min-width:220px"><div style="font:700 22px var(--display)">${esc(TM)} <span class="muted small">${esc(r[4]||"")}</span> ${cchip(r[2])}</div><div class="small">Index rank <b>#${r[0]??"—"}</b> · rating ${r[3]!=null?((r[3]>0?"+":"")+(+r[3]).toFixed(1)):"—"} · résumé #${r[15]??"—"}${p?` · playoff odds <b>${pf(p.cfp)}</b> · conf title ${pf(p.champ)}`:""}</div>${gl}</div></div>`;
-  TMANIM=TM;try{renderMood()}catch(e){}try{renderTeamGrid()}catch(e){}
+  TMANIM=TM;try{renderPre()}catch(e){}try{renderMood()}catch(e){}try{renderTeamGrid()}catch(e){}
   const I=injFor(TM);const m=I.meta;$("tmInjMeta").innerHTML=m?`${esc(m.report||"Availability report")}${m.asOf?" · as of "+esc(new Date(m.asOf).toLocaleString(undefined,{weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})):""}${m.src?` · <a href="${esc(m.src)}" target="_blank" rel="noopener">source</a>`:""}`:(S.injuries?"No report found for this team yet.":"This week's first injury report is being compiled from the official availability reports. It appears here automatically when it's done.");
   $("tmInj").innerHTML=I.L.length?`<table style="width:100%;margin-top:8px"><tbody>${I.L.map(x=>`<tr><td><b>${esc(x.n)}</b>${x.num?` <span class="muted small">#${esc(x.num)}</span>`:""}<div class="meta">${esc([x.p,x.d].filter(Boolean).join(" · "))}${x.man?' · <span class="lm">your entry</span>':""}</div></td><td style="text-align:right">${stPill(x.st)}</td></tr>`).join("")}</tbody></table>`:`<div class="status" style="margin-top:8px">${m?"No players listed. In the official reports, not listed means available.":"Nothing reported."}</div>`;
   const D=S.depth&&S.depth[TM];const inj=new Map(I.L.map(x=>[nk(x.n),x.st]));
@@ -4088,8 +4100,8 @@ renderGfxTypes();renderGfxOpts();
   const dat=s=>s&&(typeof s.data==="function"?s.data():s.data);
   try{DB.doc("live/box").onSnapshot(snap=>{LIVEBOX=dat(snap)||null;try{if(location.hash==="#depth")renderDepth();if(location.hash==="#live")renderLiveBoard()}catch(e){}},()=>{})}catch(e){}
   try{for(let i=0;i<4;i++)DB.doc("mood/c"+i).onSnapshot(snap=>{MOODC[i]=dat(snap)||null;moodMerge();try{renderTeams()}catch(e){}},()=>{})}catch(e){}
-  for(const k of ["meta","board","ratings","tracker","backtest","teams","proj","trend","injuries","injuries_manual","potw","espn","heisman","projhist","sgplog"]){
-    try{DB.doc("hub/"+k).onSnapshot(snap=>{const d=dat(snap);if(k==="teams")S.teams=d&&d.t||null;else if(k==="trend"){S.trendDB=d||null;pickTrend()}else S[k]=d||null;if(k==="heisman"&&location.hash==="#heisman")try{renderHeis()}catch(e){}clearTimeout(timer);renderAll()},err=>{})}catch(e){}}
+  for(const k of ["meta","board","ratings","tracker","backtest","teams","proj","trend","injuries","injuries_manual","potw","espn","heisman","projhist","sgplog","preseason"]){
+    try{DB.doc("hub/"+k).onSnapshot(snap=>{const d=dat(snap);if(k==="teams")S.teams=d&&d.t||null;else if(k==="trend"){S.trendDB=d||null;pickTrend()}else S[k]=d||null;if(k==="preseason")try{renderPre()}catch(e){}if(k==="heisman"&&location.hash==="#heisman")try{renderHeis()}catch(e){}clearTimeout(timer);renderAll()},err=>{})}catch(e){}}
   dfetch("data/trend.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{TRF=d;pickTrend();renderGfxOpts(true)}).catch(()=>{});
   try{DB.doc("gfx/logos").onSnapshot(s=>{const d=dat(s);S.logos=(d&&d.map)||{};renderAll();try{brandMark()}catch(e){}queueBuild(500)},()=>{})}catch(e){}
   try{DB.doc("gfx/prev").onSnapshot(s=>{S.prev=dat(s)||null;renderGfxOpts(true);try{renderRatings()}catch(e){}try{renderG6()}catch(e){}},()=>{})}catch(e){}
