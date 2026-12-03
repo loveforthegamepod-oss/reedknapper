@@ -2320,10 +2320,15 @@ function preOpts(){const D=S.preseason;if(!D||!D.teams)return '<p class="small m
   return `<label for="go-preTeam">Team</label>${sel("go-preTeam",L,gopt.preTeam)}${chk("go-preRefl",gopt.preRefl!==false,"Show the season reflection")}`}
 async function preGlow(c,team,x,y,s){const t=T(team);c.save();c.shadowColor=t.c1;c.shadowBlur=s*.45;rr(c,x,y,s,s,s*.18);c.fillStyle=shade(t.c1,-.15);c.fill();c.restore();await roLogo(c,team,x,y,s)}
 function preChip(c,g,x,y,w,h){c.save();c.shadowColor="rgba(0,0,0,.55)";c.shadowBlur=h*.35;c.shadowOffsetY=h*.06;rr(c,x,y,w,h,h*.24);c.fillStyle=PREG_C(g);c.fill();c.restore();c.save();rr(c,x,y,w,h,h*.24);c.lineWidth=Math.max(2,h*.06);c.strokeStyle="rgba(255,255,255,.9)";c.stroke();c.restore();c.fillStyle="#0b0f1a";c.textAlign="center";const z=fit(c,g,"$px Anton",Math.round(h*.7),w*.86);c.font=z+"px Anton";c.fillText(g,x+w/2,y+h/2+z*.36);c.textAlign="left"}
-async function preTile(c,r,xx,yy,cw,ch){roPanel(c,xx,yy,cw,ch);const pad=Math.max(7,ch*.07);const ls=Math.min(ch*.6,cw*.48);await preGlow(c,r.opp,xx+pad,yy+pad,ls);
-  const chH=Math.min(ch*.44,cw*.3),chW=chH*1.3;preChip(c,r.gr,xx+cw-pad-chW,yy+pad,chW,chH);
+async function preTile(c,r,xx,yy,cw,ch){roPanel(c,xx,yy,cw,ch);const pad=Math.max(7,Math.min(ch,cw)*.07);const ls=Math.min(ch*.6,cw*.48);const tall=ch>cw*1.1;if(!tall)await preGlow(c,r.opp,xx+pad,yy+pad,ls);
+  const chH=Math.min(ch*.44,cw*.3),chW=chH*1.3;if(!tall)preChip(c,r.gr,xx+cw-pad-chW,yy+pad,chW,chH);
   const wkT=(r.wk?"WK "+r.wk:"")+(r.home==null?"":r.home?" · HOME":" · AWAY");const rs=r.res==null?"TBD":r.res+" "+(r.score||"");const pk=`PICK ${r.pick} ${r.ok==null?"":r.ok?"✓":"✗"}${r.swing?" · SWING":""}`;const rc=r.res==="W"?"#43e39b":r.res==="L"?"#ff8fa3":"#fff";let z;
-  if(ch-pad*2-ls<ch*.3){// compact (16:9): text to the right of the logo, under the grade chip
+  if(ch>cw*1.1){// tall tile (16:9 live show): big centered logo, grade chip on its corner, text centered underneath
+    const L=Math.min(cw-pad*2,ch*.5);const lx=xx+(cw-L)/2;await preGlow(c,r.opp,lx,yy+pad,L);const gh=L*.4,gw2=gh*1.32;preChip(c,r.gr,Math.min(xx+cw-pad-gw2*.6,lx+L-gw2*.55),yy+pad+L-gh*.62,gw2,gh);
+    let ty=yy+pad+L+gh*.38+4;c.textAlign="center";const tw=cw-pad*2;z=fit(c,rs,"$px Anton",Math.round(ch*.13),tw);c.font=z+"px Anton";c.fillStyle=rc;c.fillText(rs,xx+cw/2,ty+z);ty+=z+6;
+    z=fit(c,pk,"600 $px Oswald",Math.round(ch*.075),tw);c.font="600 "+z+"px Oswald";c.fillStyle="rgba(255,255,255,.88)";c.fillText(pk,xx+cw/2,ty+z);ty+=z+4;
+    z=fit(c,wkT,"600 $px Oswald",Math.round(ch*.065),tw);c.font="600 "+z+"px Oswald";c.fillStyle="rgba(255,255,255,.6)";c.fillText(wkT,xx+cw/2,Math.min(ty+z,yy+ch-pad*.6));c.textAlign="left";return}
+  if(ch-pad*2-ls<ch*.3){// compact: text to the right of the logo, under the grade chip
     const tx=xx+pad+ls+10,tw=cw-pad*2-ls-10;z=fit(c,rs,"$px Anton",Math.round(ch*.2),tw);c.font=z+"px Anton";c.fillStyle=rc;c.textAlign="right";c.fillText(rs,xx+cw-pad,yy+pad+chH+z+6);
     z=fit(c,pk,"600 $px Oswald",Math.round(ch*.115),tw);c.font="600 "+z+"px Oswald";c.fillStyle="rgba(255,255,255,.85)";c.fillText(pk,xx+cw-pad,yy+ch-pad-ch*.13);
     z=fit(c,wkT,"600 $px Oswald",Math.round(ch*.1),tw);c.font="600 "+z+"px Oswald";c.fillStyle="rgba(255,255,255,.6)";c.fillText(wkT,xx+cw-pad,yy+ch-pad*.6);c.textAlign="left";return}
@@ -2340,7 +2345,7 @@ async function gPreRefl(c){const D=S.preseason;const team=gopt.preTeam;const P=D
     const lw=Math.round(W*.27),avail=H-foot-top;const ls=Math.min(Math.round(avail*.5),lw-60);await preGlow(c,team,x0+8,top+4,ls);const gs=Math.round(ls*.6);preChip(c,P.g,x0+8+ls-gs*.55,top+4+ls-gs*.55,gs*1.08,gs);
     const sy=top+4+ls+gs*.45+14,sg=8,sw=(lw-sg*3)/4,sh=Math.min(78,avail-(sy-top)-6);for(let k=0;k<4;k++)stat(x0+k*(sw+sg),sy,sw,sh,k);
     const ry=sy+sh+12;if(showR&&rf.length&&H-foot-ry>40)preLines(c,rf.slice(0,2),x0,ry,lw,15,H-foot+6);
-    const gx=x0+lw+26,gw=W-x0-gx,n=G.length||1,cols=n>12?5:4,rows=Math.ceil(n/cols),gap=10;
+    const gx=x0+lw+26,gw=W-x0-gx,n=G.length||1,rows=2,cols=Math.ceil(n/2),gap=10;
     const cw=(gw-gap*(cols-1))/cols,ch=(avail-gap*(rows-1))/rows;for(let i=0;i<G.length;i++)await preTile(c,G[i],gx+(i%cols)*(cw+gap),top+Math.floor(i/cols)*(ch+gap),cw,ch);
   }else{const ls=Math.min(230,W*.21);await preGlow(c,team,x0,top,ls);const gs=ls*.66;preChip(c,P.g,x0+ls-gs*.6,top+ls-gs*.6,gs*1.08,gs);
     const tx=x0+ls+gs*.55+18,tw=W-x0-tx,tg=12,twi=(tw-tg)/2,th=(ls-tg)/2;for(let k=0;k<4;k++)stat(tx+(k%2)*(twi+tg),top+Math.floor(k/2)*(th+tg),twi,th,k);
