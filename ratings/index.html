@@ -948,7 +948,37 @@ tr.llflash td{animation:llFlash 2.4s ease-out}@keyframes llFlash{0%,25%{backgrou
   <p class="disclaim"><a href="https://reedknapper.com/">About Reed Knapper</a> · <a href="https://www.youtube.com/@ReedKnapperCFB" target="_blank" rel="noopener">YouTube</a> · <a href="https://x.com/ReedKnapperCFB" target="_blank" rel="noopener">X</a> · <a href="https://www.instagram.com/reedknappercfb/" target="_blank" rel="noopener">Instagram</a> · <a href="https://www.tiktok.com/@reedknappercfb" target="_blank" rel="noopener">TikTok</a> · Reed Knapper Ratings · @ReedKnapperCFB. For entertainment and information only, not betting advice. 21+. Gambling problem? Call 1-800-GAMBLER.</p>
 </main>
 
-<script>const REEDBRAND=true;try{const _g=JSON.parse(localStorage.rk_gs||"null");if(_g&&_g.handle==="@ReedKnapper"){_g.handle="@ReedKnapperCFB";localStorage.rk_gs=JSON.stringify(_g)}}catch(_e){}
+<script>const REEDBRAND=true;try{const _g=JSON.parse(localStorage.rk_gs||"null");if(_g&&_g.handle==="@ReedKnapper"){_g.handle="@ReedKnapperCFB";localStorage.rk_gs=JSON.stringify(_g)}}catch(_e){}/* ===== Site look previews (2026-12-02): ?theme=<name> previews a palette without changing the site for anyone else. Nothing is saved; drop the parameter to go back. ===== */
+const SITE_LOOKS={
+ "midnight-gold":{n:"Midnight Gold",d:"Near-black with a warm gold accent: premium, sportsbook-style.",v:{"--paper":"#05070d","--card":"#0e131d","--card2":"#151c29","--ink":"#f3f5f8","--muted":"#9aa6b6","--line":"#232d3c","--accent":"#f2c14e","--steel":"#7cc4ff","--red":"#ef4444"},
+   bg:"radial-gradient(900px 420px at 50% -140px,rgba(242,193,78,.16),rgba(242,193,78,0) 70%),linear-gradient(#0a0e16 0,#05070d 520px)",hd:"linear-gradient(90deg,#0b0f17,#171f2d 55%,#0b0f17)",bar:"linear-gradient(90deg,#f2c14e,#ffdd8a 50%,#f2c14e)",nav:"rgba(8,11,18,.97)",btn:["#f2c14e","#14110a"]},
+ "stadium-lights":{n:"Stadium Lights",d:"Night-game navy with electric cyan and violet: loud, made for video.",v:{"--paper":"#070b18","--card":"#101830","--card2":"#16203d","--ink":"#eef4ff","--muted":"#9fb0d4","--line":"#26335a","--accent":"#22d3ee","--steel":"#a78bfa","--red":"#fb7185"},
+   bg:"radial-gradient(800px 380px at 20% -120px,rgba(34,211,238,.20),rgba(34,211,238,0) 70%),radial-gradient(800px 380px at 85% -120px,rgba(167,139,250,.20),rgba(167,139,250,0) 70%),linear-gradient(#0b1228 0,#070b18 520px)",hd:"linear-gradient(90deg,#0c1430,#1b1a4d 55%,#0c1430)",bar:"linear-gradient(90deg,#22d3ee,#a78bfa)",nav:"rgba(9,13,30,.97)",btn:["#22d3ee","#04121a"]},
+ "crimson-saturday":{n:"Crimson Saturday",d:"Deep burgundy with red and amber: warm, game-day energy.",v:{"--paper":"#10070a","--card":"#1d0f13","--card2":"#27151a","--ink":"#fbf1f2","--muted":"#c9a7ae","--line":"#3d2128","--accent":"#ff4655","--steel":"#ffb86b","--red":"#ff4655"},
+   bg:"radial-gradient(1000px 440px at 50% -140px,rgba(255,70,85,.20),rgba(255,70,85,0) 70%),linear-gradient(#1a0a0f 0,#10070a 520px)",hd:"linear-gradient(90deg,#2a0d14,#4a1220 55%,#2a0d14)",bar:"linear-gradient(90deg,#ff4655,#ffb86b)",nav:"rgba(20,8,12,.97)",btn:["#ff4655","#ffffff"]},
+ "slate-ice":{n:"Slate & Ice",d:"Calm graphite with an icy blue accent: clean, data-first, easy on the eyes.",v:{"--paper":"#0d1117","--card":"#161b22","--card2":"#1c2330","--ink":"#e6edf3","--muted":"#8b949e","--line":"#30363d","--accent":"#58a6ff","--steel":"#79c0ff","--red":"#f85149"},
+   bg:"linear-gradient(#11161d 0,#0d1117 520px)",hd:"linear-gradient(90deg,#11161d,#1a212b 55%,#11161d)",bar:"linear-gradient(90deg,#58a6ff,#79c0ff)",nav:"rgba(13,17,23,.97)",btn:["#58a6ff","#06121f"]},
+ "turf":{n:"Turf",d:"Field green with chalk white and a lime accent: football-first, distinctive.",v:{"--paper":"#06120b","--card":"#0d2116","--card2":"#122b1d","--ink":"#f1f8f2","--muted":"#a5c2ae","--line":"#1f3d2b","--accent":"#b4f05a","--steel":"#ffffff","--red":"#ff6b6b"},
+   bg:"repeating-linear-gradient(180deg,rgba(255,255,255,.025) 0 2px,transparent 2px 90px),radial-gradient(1000px 420px at 50% -140px,rgba(180,240,90,.16),rgba(180,240,90,0) 70%),linear-gradient(#0a1b11 0,#06120b 520px)",hd:"linear-gradient(90deg,#0a1d12,#14351f 55%,#0a1d12)",bar:"linear-gradient(90deg,#ffffff,#b4f05a)",nav:"rgba(6,18,11,.97)",btn:["#b4f05a","#0a1a0f"]}
+};
+(function(){let q=null;try{q=new URLSearchParams(location.search).get("theme")}catch(e){}if(!q)return;const t=SITE_LOOKS[q];
+  const css=t?`html:root{${Object.entries(t.v).map(([k,v])=>k+":"+v).join(";")}}
+   html body{background:${t.bg}!important;background-attachment:fixed!important}
+   header{background:${t.hd}!important}header:after{background:${t.bar}!important}
+   nav.tabs{background:${t.nav}!important}
+   .card,.tile,.mu{background-color:var(--card)!important;border-color:var(--line)!important}
+   .btn.primary,.controls .btn[aria-pressed="true"],.controls button[aria-pressed="true"]{background:${t.btn[0]}!important;color:${t.btn[1]}!important;border-color:${t.btn[0]}!important}
+   nav.tabs a[aria-current]{color:var(--accent)!important}main a:not(.btn){color:var(--steel)!important}`:"";
+  const st=document.createElement("style");st.id="themePreview";st.textContent=css+`
+   #thBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:60;background:rgba(0,0,0,.82);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.2);border-radius:14px;padding:8px 10px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;max-width:94vw;font:600 12px system-ui;color:#fff;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+   #thBar a{color:#fff!important;text-decoration:none;padding:5px 9px;border-radius:9px;border:1px solid rgba(255,255,255,.25)}#thBar a.on{background:#fff;color:#000!important}#thBar small{opacity:.75;flex-basis:100%;text-align:center}
+   @media(min-width:860px){#thBar{bottom:18px}}`;
+  (document.head||document.documentElement).appendChild(st);
+  const mk=()=>{if(document.getElementById("thBar"))return;const b=document.createElement("div");b.id="thBar";const u=k=>{const x=new URL(location.href);if(k)x.searchParams.set("theme",k);else x.searchParams.delete("theme");return x.toString()};
+    b.innerHTML=`<b style="margin-right:4px">Look preview:</b><a href="${u("current")}" class="${q==="current"?"on":""}">Current</a>${Object.entries(SITE_LOOKS).map(([k,x])=>`<a href="${u(k)}" class="${k===q?"on":""}">${x.n}</a>`).join("")}<a href="${u(null)}">✕ Exit</a><small>${t?t.d:"The site as it is today."} Only you see this while the link has ?theme=.</small>`;document.body.appendChild(b)};
+  if(document.body)mk();else document.addEventListener("DOMContentLoaded",mk)})();
+
+
 var PUB=(()=>{try{return /github\.io$/.test(location.hostname)||/[?&]pub=1/.test(location.search)||/lftg|reedknapper/.test(location.hostname)&&!/claude/.test(location.hostname)}catch(e){return false}})();
 
 const S={meta:null,board:null,ratings:null,tracker:null,backtest:null,teams:null,prev:null,games:null,logos:{}};
