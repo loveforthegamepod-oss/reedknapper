@@ -2325,16 +2325,16 @@ async function gPreRefl(c){const D=S.preseason;const team=gopt.preTeam;const P=D
   const ls=wide?190:Math.min(200,W*.19);await roLogo(c,team,x0,y,ls);const gs=ls*.62;c.save();rr(c,x0+ls-gs*.55,y+ls-gs*.55,gs,gs,gs*.22);c.fillStyle=PREG_C(P.g);c.fill();c.restore();c.fillStyle="#0b0f1a";c.textAlign="center";c.font=Math.round(gs*.52)+"px Anton";c.fillText(P.g,x0+ls-gs*.55+gs/2,y+ls-gs*.55+gs*.68);c.textAlign="left";
   const tiles=[["PROJECTED",P.p[0]+"-"+P.p[1]],["ACTUAL",P.a[0]+"-"+P.a[1]],["WINS OFF",P.d===0?"0":(P.d>0?"+":"−")+Math.abs(P.d)],["PICKS",P.k[0]+"/"+P.k[1]]];
   const tx=x0+ls+gs*.5+20,tw=(wide?W*.5:W-x0)-tx,tg=12,twi=(tw-tg*3)/4,th=ls*.62;for(let i=0;i<4;i++){const xx=tx+i*(twi+tg);roPanel(c,xx,y+(ls-th)/2,twi,th);c.textAlign="center";c.fillStyle="rgba(255,255,255,.7)";c.font="600 "+Math.round(th*.17)+"px Oswald";c.fillText(tiles[i][0],xx+twi/2,y+(ls-th)/2+th*.3);c.fillStyle=i===2?(P.d===0?"#43e39b":P.d>0?"#6fb6ff":"#ff9b54"):"#fff";const z=fit(c,tiles[i][1],"$px Anton",Math.round(th*.42),twi-14);c.font=z+"px Anton";c.fillText(tiles[i][1],xx+twi/2,y+(ls-th)/2+th*.78)}c.textAlign="left";
-  y+=ls+24;
+  y+=ls+gs*.45+18;
   // game grid
-  const n=G.length||1,cols=wide?Math.min(6,Math.ceil(n/2)):(n>12?5:4),rows=Math.ceil(n/cols);const gw=wide?W*.5-x0:W-x0*2;const reflH=showR&&rf.length&&!wide?Math.min(300,40+rf.length*58):0;const gap=10;
+  const n=G.length||1,cols=wide?Math.min(6,Math.ceil(n/2)):(n>12?5:4),rows=Math.ceil(n/cols);const gw=wide?W*.5-x0:W-x0*2;const reflH=showR&&rf.length&&!wide?Math.min(340,48+rf.length*50):0;const gap=10;
   const cw=(gw-gap*(cols-1))/cols,ch=Math.min(wide?200:190,(H-foot-y-reflH-gap*(rows-1))/rows);
   for(let i=0;i<G.length;i++){const r=G[i],xx=x0+(i%cols)*(cw+gap),yy=y+Math.floor(i/cols)*(ch+gap);roPanel(c,xx,yy,cw,ch);const s2=Math.min(ch*.42,cw*.4);await roLogo(c,r.opp,xx+10,yy+10,s2);
     c.fillStyle="rgba(255,255,255,.65)";c.font="600 "+Math.round(ch*.1)+"px Oswald";c.textAlign="right";c.fillText((r.wk?"WK "+r.wk:"")+(r.home==null?"":r.home?" · HOME":" · AWAY"),xx+cw-10,yy+ch*.16);
     const gb=ch*.3;c.save();rr(c,xx+cw-gb*1.25-10,yy+ch*.24,gb*1.25,gb,gb*.22);c.fillStyle=PREG_C(r.gr);c.fill();c.restore();c.fillStyle="#0b0f1a";c.textAlign="center";c.font=Math.round(gb*.62)+"px Anton";c.fillText(r.gr,xx+cw-gb*.625-10,yy+ch*.24+gb*.73);
     c.textAlign="left";c.fillStyle="#fff";const rs=r.res==null?"TBD":r.res+" "+(r.score||"");let z=fit(c,rs,"$px Anton",Math.round(ch*.17),cw-20);c.font=z+"px Anton";c.fillStyle=r.res==="W"?"#43e39b":r.res==="L"?"#ff8fa3":"#fff";c.fillText(rs,xx+10,yy+s2+10+ch*.2);
     c.fillStyle="rgba(255,255,255,.8)";const pk=`PICK ${r.pick} ${r.ok==null?"":r.ok?"✓":"✗"}${r.swing?" · SWING":""}`;z=fit(c,pk,"600 $px Oswald",Math.round(ch*.1),cw-20);c.font="600 "+z+"px Oswald";c.fillText(pk,xx+10,yy+ch-12)}
-  if(showR&&rf.length){const rx=wide?W*.5+20:x0,rw=wide?W-x0-rx:W-x0*2;let ry=wide?286+ls+24:y+rows*(ch+gap)+8;c.font="28px Anton";c.fillStyle=GS.gold;c.fillText("SEASON REFLECTION",rx,ry+26);ry+=40;const lines=rf.slice(0,wide?5:4);
+  if(showR&&rf.length){const rx=wide?W*.5+20:x0,rw=wide?W-x0-rx:W-x0*2;let ry=wide?286+ls+24:y+rows*(ch+gap)+8;c.font="28px Anton";c.fillStyle=GS.gold;c.fillText("SEASON REFLECTION",rx,ry+26);ry+=40;const lines=rf.slice(0,5);
     for(const L of lines){c.font="600 "+(wide?24:22)+"px Oswald";c.fillStyle="rgba(255,255,255,.9)";const words=L.split(" ");let line="",yy=ry+22;for(const w of words){const tt=line?line+" "+w:w;if(c.measureText(tt).width>rw-20){c.fillText(line,rx+14,yy);line=w;yy+=26}else line=tt}c.fillText(line,rx+14,yy);c.fillStyle=GS.gold;c.fillRect(rx,ry+8,4,yy-ry);ry=yy+18}}
   chrome(c,W,H);return{W,H}}
 
