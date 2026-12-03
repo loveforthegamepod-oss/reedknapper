@@ -2354,7 +2354,8 @@ function preOpts(){const D=S.preseason;if(!D||!D.teams)return '<p class="small m
   return `<label for="go-preTeam">Team</label>${sel("go-preTeam",L,gopt.preTeam)}${chk("go-preRefl",gopt.preRefl!==false,"Show the season reflection")}`}
 async function preGlow(c,team,x,y,s){const t=T(team);c.save();c.shadowColor=t.c1;c.shadowBlur=s*.45;rr(c,x,y,s,s,s*.18);c.fillStyle=shade(t.c1,-.15);c.fill();c.restore();await roLogo(c,team,x,y,s)}
 function preChip(c,g,x,y,w,h){c.save();c.shadowColor="rgba(0,0,0,.55)";c.shadowBlur=h*.35;c.shadowOffsetY=h*.06;rr(c,x,y,w,h,h*.24);c.fillStyle=PREG_C(g);c.fill();c.restore();c.save();rr(c,x,y,w,h,h*.24);c.lineWidth=Math.max(2,h*.06);c.strokeStyle="rgba(255,255,255,.9)";c.stroke();c.restore();c.fillStyle="#0b0f1a";c.textAlign="center";const z=fit(c,g,"$px Anton",Math.round(h*.7),w*.86);c.font=z+"px Anton";c.fillText(g,x+w/2,y+h/2+z*.36);c.textAlign="left"}
-function preTxt(r){return{wkT:(r.wk?"WK "+r.wk:"")+(r.home==null?"":r.home?" · HOME":" · AWAY"),rs:r.res==null?"TBD":r.res+" "+(r.score||""),pk:`PICK ${r.pick} ${r.ok==null?"":r.ok?"✓":"✗"}${r.swing?" · SWING":""}`}}
+function preTxt(r){return{wkT:(r.wk?"WK "+r.wk:"")+(r.home==null?"":r.home?" · HOME":" · AWAY"),rs:r.res==null?"TBD":r.res+" "+(r.score||""),pk:`PICK ${r.pick} ${r.ok==null?"":r.ok?"✓":"✗"}`}}
+function preSwing(c,x,y,s){const h=Math.max(14,s*.2),t="SWING";c.save();c.font="700 "+Math.round(h*.68)+"px Oswald";const w=c.measureText(t).width+h*.8;rr(c,x+s*.06,y+s-h-s*.06,w,h,h*.3);c.fillStyle="#a5d6ff";c.fill();c.fillStyle="#0b0f1a";c.textAlign="left";c.fillText(t,x+s*.06+h*.4,y+s-s*.06-h*.27);c.restore()}
 function preSz(c,r,cw,ch){const{wkT,rs,pk}=preTxt(r);const pad=Math.max(7,Math.min(ch,cw)*.07);const ls=Math.min(ch*.6,cw*.48);const chH=Math.min(ch*.44,cw*.3),chW=chH*1.3;
   if(ch>cw*.95){const tw=cw-pad*2;return{rs:fit(c,rs,"$px Anton",Math.round(ch*.13),tw),pk:fit(c,pk,"600 $px Oswald",Math.round(ch*.075),tw),wk:fit(c,wkT,"600 $px Oswald",Math.round(ch*.065),tw)}}
   if(ch-pad*2-ls<ch*.3){const tw=cw-pad*2-ls-10;return{rs:fit(c,rs,"$px Anton",Math.round(ch*.2),tw),pk:fit(c,pk,"600 $px Oswald",Math.round(ch*.115),tw),wk:fit(c,wkT,"600 $px Oswald",Math.round(ch*.1),tw)}}
@@ -2363,9 +2364,9 @@ let PRE_ZU=null;// uniform text sizes for one graphic: the smallest fit across e
 function preUni(c,G,cw,ch){const u={rs:1e9,pk:1e9,wk:1e9};for(const r of G){const z=preSz(c,r,cw,ch);for(const k in u)u[k]=Math.min(u[k],z[k])}PRE_ZU=u}
 async function preTile(c,r,xx,yy,cw,ch){roPanel(c,xx,yy,cw,ch);const pad=Math.max(7,Math.min(ch,cw)*.07);const ls=Math.min(ch*.6,cw*.48);const tall=ch>cw*.95;if(!tall)await preGlow(c,r.opp,xx+pad,yy+pad,ls);
   const chH=Math.min(ch*.44,cw*.3),chW=chH*1.3;if(!tall)preChip(c,r.gr,xx+cw-pad-chW,yy+pad,chW,chH);
-  const wkT=(r.wk?"WK "+r.wk:"")+(r.home==null?"":r.home?" · HOME":" · AWAY");const rs=r.res==null?"TBD":r.res+" "+(r.score||"");const pk=`PICK ${r.pick} ${r.ok==null?"":r.ok?"✓":"✗"}${r.swing?" · SWING":""}`;const rc=r.res==="W"?"#43e39b":r.res==="L"?"#ff8fa3":"#fff";let z;
+  const{wkT,rs,pk}=preTxt(r);if(r.swing&&!tall)preSwing(c,xx+pad,yy+pad,ls);const rc=r.res==="W"?"#43e39b":r.res==="L"?"#ff8fa3":"#fff";let z;
   if(tall){// tall tile (16:9 live show): big centered logo, grade chip on its corner, text centered underneath
-    const L=Math.min(cw-pad*2,ch*.5);const lx=xx+(cw-L)/2;await preGlow(c,r.opp,lx,yy+pad,L);const gh=L*.4,gw2=gh*1.32;preChip(c,r.gr,Math.min(xx+cw-pad-gw2*.6,lx+L-gw2*.55),yy+pad+L-gh*.62,gw2,gh);
+    const L=Math.min(cw-pad*2,ch*.5);const lx=xx+(cw-L)/2;await preGlow(c,r.opp,lx,yy+pad,L);if(r.swing)preSwing(c,lx,yy+pad,L);const gh=L*.4,gw2=gh*1.32;preChip(c,r.gr,Math.min(xx+cw-pad-gw2*.6,lx+L-gw2*.55),yy+pad+L-gh*.62,gw2,gh);
     let ty=yy+pad+L+gh*.38+4;c.textAlign="center";const tw=cw-pad*2;z=(PRE_ZU?PRE_ZU.rs:fit(c,rs,"$px Anton",Math.round(ch*.13),tw));c.font=z+"px Anton";c.fillStyle=rc;c.fillText(rs,xx+cw/2,ty+z);ty+=z+6;
     z=(PRE_ZU?PRE_ZU.pk:fit(c,pk,"600 $px Oswald",Math.round(ch*.075),tw));c.font="600 "+z+"px Oswald";c.fillStyle="rgba(255,255,255,.88)";c.fillText(pk,xx+cw/2,ty+z);ty+=z+4;
     z=(PRE_ZU?PRE_ZU.wk:fit(c,wkT,"600 $px Oswald",Math.round(ch*.065),tw));c.font="600 "+z+"px Oswald";c.fillStyle="rgba(255,255,255,.6)";c.fillText(wkT,xx+cw/2,Math.min(ty+z,yy+ch-pad*.6));c.textAlign="left";return}
