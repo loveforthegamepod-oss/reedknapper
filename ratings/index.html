@@ -1968,10 +1968,10 @@ async function gTitleLines(c){const {W,H}=dims();const CN={"SEC":"SEC","Big Ten"
   await roHead(c,W,`WEEK ${wk()} · CONFERENCE CHAMPIONSHIPS`,"TITLE GAME LINES","Vegas spread vs the Reed Knapper Ratings line");
   const sp=(g,v)=>{if(v==null)return"—";if(Math.abs(v)<0.25)return"PK";const f=v<0?g.h:g.a;const n=Math.round(Math.abs(v)*2)/2;return T(f).abbr+" -"+(Number.isInteger(n)?n:n.toFixed(1))};
   const when=k=>{const d=new Date(k);return d.toLocaleDateString("en-US",{weekday:"short",timeZone:"America/New_York"}).toUpperCase()+" "+d.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit",timeZone:"America/New_York"}).replace(":00","")};
-  const cols=W>=H?4:3,gap=18,x0=54,top=rt(282),foot=H>W*1.4?200:120,rows=Math.ceil(G9.length/cols);const cw=(W-x0*2-gap*(cols-1))/cols,ch=Math.min(420,(H-top-foot-gap*(rows-1))/rows);
+  const cols=W>=H?(G9.length>8?5:4):3,gap=18,x0=54,top=rt(282),foot=H>W*1.4?200:120,rows=Math.ceil(G9.length/cols);const cw=(W-x0*2-gap*(cols-1))/cols,ch=Math.min(420,(H-top-foot-gap*(rows-1))/rows);
   for(let i=0;i<G9.length;i++){const g=G9[i],x=x0+(i%cols)*(cw+gap),y=top+Math.floor(i/cols)*(ch+gap);roPanel(c,x,y,cw,ch);c.textAlign="center";
     c.font="26px Anton";c.fillStyle=GS.gold;c.fillText(CN[g.hc]||String(g.hc||"").toUpperCase(),x+cw/2,y+36);c.font="600 17px Oswald";c.fillStyle="rgba(255,255,255,.7)";c.fillText(when(g.k),x+cw/2,y+58);
-    const ls=Math.min((cw-56)/2,ch-190),ly=y+70;await roLogo(c,g.a,x+cw/2-ls-14,ly,ls);await roLogo(c,g.h,x+cw/2+14,ly,ls);c.font="22px Anton";c.fillStyle="#fff";c.textAlign="center";c.fillText(g.n?"VS":"@",x+cw/2,ly+ls/2+8);
+    const ls=Math.max(40,Math.min((cw-56)/2,ch-(ch<300?140:190))),ly=y+70;await roLogo(c,g.a,x+cw/2-ls-14,ly,ls);await roLogo(c,g.h,x+cw/2+14,ly,ls);c.font="22px Anton";c.fillStyle="#fff";c.textAlign="center";c.fillText(g.n?"VS":"@",x+cw/2,ly+ls/2+8);
     const ry=ly+ls+18,rh=(y+ch-10-ry)/2;const line=(lab,val,hi,yy)=>{c.save();rr(c,x+12,yy,cw-24,rh-6,12);c.fillStyle=hi?"rgba(150,190,230,.22)":"rgba(255,255,255,.07)";c.fill();c.restore();
       c.textAlign="left";c.font="600 18px Oswald";c.fillStyle=hi?GS.gold:"rgba(255,255,255,.75)";c.fillText(lab,x+26,yy+rh/2+3);c.textAlign="right";c.font=Math.round(Math.min(32,rh*.62))+"px Anton";c.fillStyle="#fff";c.fillText(val,x+cw-26,yy+rh/2+9)};
     line("VEGAS",sp(g,g.mkt),false,ry);line("RKR MODEL",sp(g,g.model),true,ry+rh);c.textAlign="left"}
@@ -2356,7 +2356,7 @@ async function gPreRefl(c){const D=S.preseason;const team=gopt.preTeam;const P=D
     let y=top+ls+gs*.4+18;const n=G.length||1,cols=n>12?5:4,rows=Math.ceil(n/cols),gap=12;const cw=(W-x0*2-gap*(cols-1))/cols;
     const avail=H-foot-y-gap*(rows-1);const want=showR&&rf.length?Math.min(avail*.8,cw*1.02*rows):avail;const ch=Math.max(90,want/rows);
     for(let i=0;i<G.length;i++)await preTile(c,G[i],x0+(i%cols)*(cw+gap),y+Math.floor(i/cols)*(ch+gap),cw,ch);
-    if(showR&&rf.length)preLines(c,rf,x0,y+rows*(ch+gap)+4,W-x0*2,H>W*1.4?26:22,H-foot+16)}
+    if(showR&&rf.length)preLines(c,rf,x0,y+rows*(ch+gap)+4,W-x0*2,H>W*1.4?26:22,H-foot-14)}
   chrome(c,W,H);return{W,H}}
 const HFONTS={default:["Default (Anton / Archivo Black)"],bebas:["Bebas Neue","'Bebas Neue'",0,1.05],bungee:["Bungee","Bungee",0,.78],teko:["Teko","Teko",700,1.15],russo:["Russo One","'Russo One'",0,.82],graduate:["Graduate (varsity)","Graduate",0,.8],alfa:["Alfa Slab One","'Alfa Slab One'",0,.82],bowlby:["Bowlby One","'Bowlby One'",0,.8],staat:["Staatliches","Staatliches",0,1],bigsh:["Big Shoulders","'Big Shoulders Display'",900,1.05],saira:["Saira Condensed","'Saira Condensed'",800,1],barlowc:["Barlow Condensed","'Barlow Condensed'",800,1],monts:["Montserrat Black","Montserrat",900,.78],blackops:["Black Ops One","'Black Ops One'",0,.82]};
 const TFONTS={default:["Default (Oswald / IBM Plex)"],barlow:["Barlow","Barlow",0,1],barlowc:["Barlow Condensed","'Barlow Condensed'",0,1.08],roboto:["Roboto Condensed","'Roboto Condensed'",0,1.02],monts:["Montserrat","Montserrat",0,.9],inter:["Inter","Inter",0,.95],saira:["Saira Condensed","'Saira Condensed'",0,1.05],teko:["Teko","Teko",0,1.15]};
