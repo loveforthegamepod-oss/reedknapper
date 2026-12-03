@@ -2281,7 +2281,9 @@ function preGG(ok,p){if(ok==null)return["—","Not played"];if(p==null)return ok
 const preNm=x=>String(x||"").toLowerCase().replace(/[^a-z0-9]/g,"");
 function preRecs(J){const R={};for(const g of (J&&J.g)||[]){if(g[2]||g[5]==null||g[6]==null)continue;const a=g[3],h=g[4];R[a]=R[a]||[0,0];R[h]=R[h]||[0,0];if(+g[5]>+g[6]){R[a][0]++;R[h][1]++}else if(+g[6]>+g[5]){R[h][0]++;R[a][1]++}}return R}
 function preGames(team,J){const P=S.preseason&&S.preseason.teams&&S.preseason.teams[team];if(!P)return[];const G=((J&&J.g)||[]).filter(g=>!g[2]&&(g[3]===team||g[4]===team)).sort((a,b)=>a[1]-b[1]);const used=new Set();const REC=preRecs(J);const RK={};((S.ratings&&S.ratings.rows)||[]).forEach(r=>RK[r[1]]=r[0]);
-  return (P.gm||[]).map((x,ix)=>{const opp=x[0];let g=G.find(z=>!used.has(z[0])&&preNm(z[3]===team?z[4]:z[3])===preNm(opp));if(!g)g=G.find(z=>!used.has(z[0])&&(preNm(z[3]===team?z[4]:z[3]).startsWith(preNm(opp).slice(0,5))));if(g)used.add(g[0]);
+  const M=(P.gm||[]).map(x=>{const opp=x[0];let g=G.find(z=>!used.has(z[0])&&preNm(z[3]===team?z[4]:z[3])===preNm(opp));if(!g)g=G.find(z=>!used.has(z[0])&&(preNm(z[3]===team?z[4]:z[3]).startsWith(preNm(opp).slice(0,5))));if(g)used.add(g[0]);return g||null});
+  M.forEach((g,ix)=>{if(g||P.gm[ix][2]==null)return;const prevW=Math.max(0,...M.slice(0,ix).filter(Boolean).map(z=>z[1]));const nextW=Math.min(99,...M.slice(ix+1).filter(Boolean).map(z=>z[1]));const c=G.find(z=>!used.has(z[0])&&z[1]>prevW&&z[1]<nextW);if(c){used.add(c[0]);M[ix]=c}});
+  return (P.gm||[]).map((x,ix)=>{const opp=x[0];const g=M[ix];
     const home=g?g[4]===team:null;const oppN=g?(home?g[3]:g[4]):opp;const L=g&&g[7]!=null&&g[7]!==""?(home?+g[7]:-g[7]):null;const pT=L==null?null:Phi(-L/15.5);const pick=x[1],res=x[2];const p=pT==null?null:(pick==="W"?pT:1-pT);const ok=res==null?null:pick===res;
     const tp=g&&g[5]!=null?(home?+g[6]:+g[5]):null,op=g&&g[5]!=null?(home?+g[5]:+g[6]):null;const mg=tp==null?null:tp-op;const cov=L==null||mg==null?null:(mg+L>0?"Covered":mg+L<0?"Didn't cover":"Push");
     const [gr,lab]=preGG(ok,p);return{ix,opp:oppN,wk:g?g[1]:null,home,pick,res,score:x[3],swing:!!x[4],L,pT,p,ok,mg,cov,gr,lab,orec:REC[oppN]||null,ork:RK[oppN]||null}})}
@@ -2292,7 +2294,7 @@ function preRefl(team,rows){const P=S.preseason.teams[team];const R=rows.filter(
   const bits=[];if(bw)bits.push(`best win: #${bw.ork} ${bw.opp} (${bw.score})`);if(wl)bits.push(`worst loss: #${wl.ork} ${wl.opp} (${wl.score})`);if(bits.length)out.push(bits.join(" · ").replace(/^b/,"B")+".");
   const ats=R.filter(r=>r.cov&&r.cov!=="Push");const ac=ats.filter(r=>r.cov==="Covered").length;out.push(`${up} win${up===1?"":"s"} as an underdog, ${dn} loss${dn===1?"":"es"} as a favorite · ${cw}-${close.length-cw} in one-score games · ${ac}-${ats.length-ac} against the spread.`);
   const right=R.filter(r=>r.ok&&r.p!=null).sort((a,b)=>a.p-b.p)[0],miss=R.filter(r=>r.ok===false&&r.p!=null).sort((a,b)=>b.p-a.p)[0];
-  if(right&&right.p<.65)out.push(`Best call: ${right.pick==="W"?"beating":"losing to"} ${right.opp} (${Math.round(right.p*100)}% by the closing line).`);else if(right)out.push(`Best call: ${right.pick==="W"?"beating":"losing to"} ${right.opp}.`);
+  if(right)out.push(`Best call: ${right.pick==="W"?"the win over":"the loss to"} ${right.opp} (${right.score}), a ${Math.round(right.p*100)}% call by the closing line.`);
   if(miss)out.push(`Biggest miss: ${miss.pick==="W"?"a win over":"a loss to"} ${miss.opp}, ${miss.res==="W"?"won":"lost"} ${miss.score} (${Math.round(miss.p*100)}% for the pick by the closing line).`);
   return out}
 function renderPre(){const el=$("tmPre");if(!el)return;const D=S.preseason;const P=D&&D.teams&&TM&&D.teams[TM];if(!P||typeof REEDBRAND==="undefined"||!REEDBRAND){el.innerHTML="";return}
