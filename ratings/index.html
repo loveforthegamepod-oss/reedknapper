@@ -3575,7 +3575,7 @@ function exportTabs(){const m=S.meta||{},G=curWeekGames(),R=(S.ratings&&S.rating
   const tRows=[["team","abbr","conference","color_primary","color_secondary"],...Object.keys(TT).sort().map(n=>[n,TT[n][0],TT[n][3],TT[n][1],TT[n][2]])];
   const mRows=[["order","heading","text"],...(m.method||[]).map((x,i)=>[i+1,x.h,x.p])];
   const btRows=[["test","detail","sample","result","verdict","grade"],...((S.backtest&&S.backtest.rows)||[])];
-  const metaRows=[["key","value","description"],["feed_version",FEED_VERSION,"Format version of this export"],["model_name",m.name||"Reed Knapper Ratings","Display name"],["season",season,""],["week",m.week??"","Current slate week"],
+  const metaRows=[["key","value","description"],["feed_version",FEED_VERSION,"Format version of this export"],["model_name",(typeof REEDBRAND!=="undefined"&&REEDBRAND)?"Reed Knapper Ratings (RKR)":(m.name||"Reed Knapper Ratings"),"Display name"],["season",season,""],["week",m.week??"","Current slate week"],
     ["updated_utc",m.updated||"","When RKR last ran"],["exported_utc",new Date().toISOString(),"When this file was exported"],["lines_as_of",m.linesAsOf||"","Line snapshot used for edges"],["model_version",m.model||"","Index version"],
     ["spread_sign","home_spread","lftg_home_spread / market_home_spread / open_home_spread: negative = home team favored, positive = away team favored"],
     ["predictor_home_field",2.0,"Points of home field used by the matchup predictor"],["win_prob_sigma",15.5,"Win probability = NormalCDF(margin / 15.5); 13 from Week 12 and in the postseason"],
@@ -3616,6 +3616,15 @@ function buildXlsx(tabs){const names=Object.keys(tabs);
     {name:"xl/styles.xml",data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="10"/><name val="Arial"/></font><font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="Arial"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF131B26"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>'},
     ...all.map(([n,rows],i)=>({name:`xl/worksheets/sheet${i+1}.xml`,data:sheetXml(rows,EXPORT_TEXT[n])}))];
   return zipStore(files)}
+/* ===== Public JSON API (2026-12-04): the Pypeline feed as static files at reedknapper.com/api/v1/. Built here from the same exportTabs() as the download; the Mac pipeline publishes them hourly. ===== */
+function apiFiles(){const tabs=exportTabs();const now=new Date().toISOString();const mv=k=>{const r=(tabs.meta||[]).find(x=>x[0]===k);return r?r[1]:null};
+  const rowsOf=k=>{const [h,...rows]=tabs[k];return{h,rows:rows.map(r=>{const x={};h.forEach((c,i)=>x[c]=r[i]===""?null:r[i]);return x})}};
+  const head={feed_version:FEED_VERSION,exported_utc:now,updated_utc:mv("updated_utc"),season:mv("season"),week:mv("week"),lines_as_of:mv("lines_as_of"),model_version:mv("model_version")};
+  const files={},feed={feed_version:FEED_VERSION,exported_utc:now};const list=[];
+  for(const k in tabs){const {h,rows}=rowsOf(k);feed[k]=rows;files["api/v1/"+k+".json"]=JSON.stringify({...head,table:k,columns:h,count:rows.length,rows});list.push({table:k,url:"https://reedknapper.com/api/v1/"+k+".json",rows:rows.length,columns:h})}
+  files["api/v1/feed.json"]=JSON.stringify(feed);
+  files["api/v1/index.json"]=JSON.stringify({name:"Reed Knapper Ratings API",docs:"https://reedknapper.com/api/",...head,refresh:"About hourly, 9 AM–11 PM ET, plus Sunday refits",feed:"https://reedknapper.com/api/v1/feed.json",tables:list},null,1);
+  return files}
 function exportJson(tabs){const o={feed_version:FEED_VERSION,exported_utc:new Date().toISOString()};for(const k in tabs){const [h,...rows]=tabs[k];o[k]=rows.map(r=>{const x={};h.forEach((c,i)=>x[c]=r[i]===""?null:r[i]);return x})}return new Blob([JSON.stringify(o,null,1)],{type:"application/json"})}
 async function doExport(kind){const tabs=exportTabs();const wk=(S.meta||{}).week??"";const stamp=new Date().toISOString().slice(0,16).replace(/[-:T]/g,"");
   const blob=kind==="json"?exportJson(tabs):buildXlsx(tabs);const name=`lftg-pypeline-week${wk}-${stamp}.${kind==="json"?"json":"xlsx"}`;

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reed Knapper Ratings API</title>
+<meta name="theme-color" content="#0d1117">
+<link rel="icon" href="/rk-favicon.png">
+<style>
+:root{--bg:#0d1117;--card:#161b22;--card2:#1c2330;--ink:#e6edf3;--muted:#8b949e;--line:#30363d;--accent:#58a6ff;--ice:#79c0ff;--ok:#3fb950}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(#11161d 0,#0d1117 520px);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{border-bottom:1px solid var(--line);background:linear-gradient(90deg,#11161d,#1a212b 55%,#11161d)}
+header .in{max-width:960px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;gap:12px}
+header img{width:38px;height:38px;border-radius:50%}
+header a{color:var(--ink);text-decoration:none;font-weight:800;letter-spacing:.02em}
+header small{display:block;color:var(--muted);font-weight:600;font-size:11px;letter-spacing:.12em}
+main{max-width:960px;margin:0 auto;padding:28px 20px 60px}
+h1{font-size:34px;margin:0 0 6px;letter-spacing:-.01em}
+h2{font-size:21px;margin:36px 0 10px;padding-top:6px}
+p,li{color:#c9d1d9}
+.lead{color:var(--muted);font-size:17px;margin:0 0 18px}
+a{color:var(--ice)}
+code,pre{font:13.5px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+code{background:var(--card2);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+pre{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow:auto}
+pre code{background:none;border:0;padding:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.k{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.v{font-size:18px;font-weight:700;margin-top:2px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+details{margin-top:6px}summary{cursor:pointer;color:var(--ice)}
+.cols{color:var(--muted);font:12.5px/1.6 ui-monospace,Menlo,monospace;word-break:break-word}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-right:6px}
+footer{color:var(--muted);font-size:13px;border-top:1px solid var(--line);margin-top:40px;padding-top:16px}
+</style>
+</head>
+<body>
+<header><div class="in"><img src="/rk-logo.png" alt=""><div><a href="/">Reed Knapper</a><small>REED KNAPPER RATINGS · API</small></div></div></header>
+<main>
+<h1>Reed Knapper Ratings API</h1>
+<p class="lead">A read-only JSON feed of the Reed Knapper Ratings (RKR) college football model: picks, every game on the slate, power ratings, the graded record and the method. It has the same tables and columns as the Pypeline export (feed version 1.x), so an importer built for the export file can read this feed instead.</p>
+
+<div class="grid" id="status">
+  <div class="card"><div class="k">Status</div><div class="v" id="st">Loading…</div></div>
+  <div class="card"><div class="k">Model last ran</div><div class="v" id="up">—</div></div>
+  <div class="card"><div class="k">Season · week</div><div class="v" id="wk">—</div></div>
+  <div class="card"><div class="k">Lines as of</div><div class="v" id="ln" style="font-size:15px">—</div></div>
+</div>
+
+<h2>Quick start</h2>
+<p>No key and no sign-up. Send a plain <code>GET</code>. Responses are JSON, served over HTTPS with CORS open (<code>Access-Control-Allow-Origin: *</code>), so browser code can call it directly.</p>
+<pre><code>const res = await fetch("https://reedknapper.com/api/v1/feed.json");
+const feed = await res.json();
+const bestBets = feed.bets.filter(b =&gt; b.tier === "Best Bet" &amp;&amp; b.status === "upcoming");</code></pre>
+<pre><code>import requests
+feed = requests.get("https://reedknapper.com/api/v1/feed.json", timeout=20).json()
+ratings = feed["ratings"]   # list of row objects</code></pre>
+
+<h2>Endpoints</h2>
+<table>
+<thead><tr><th>URL</th><th>What it returns</th></tr></thead>
+<tbody>
+<tr><td><a href="/api/v1/index.json"><code>/api/v1/index.json</code></a></td><td>The manifest: when the model last ran, the current week, every table with its URL, row count and columns. Read this first to check freshness.</td></tr>
+<tr><td><a href="/api/v1/feed.json"><code>/api/v1/feed.json</code></a></td><td>Everything in one file, in the Pypeline JSON export format: <code>{ feed_version, exported_utc, meta: [...], bets: [...], games: [...], … }</code>. Each table is an array of row objects. Empty cells are <code>null</code>.</td></tr>
+<tr><td><code>/api/v1/{table}.json</code></td><td>One table: <code>{ feed_version, exported_utc, updated_utc, season, week, lines_as_of, model_version, table, columns, count, rows }</code>.</td></tr>
+</tbody>
+</table>
+
+<h2>Tables</h2>
+<p>The column list for each table below is read live from the manifest. Column meanings and sign conventions follow the Pypeline model page spec (section 3) and addendum v1.5.</p>
+<table id="tables"><thead><tr><th>Table</th><th class="n">Rows</th><th>What it holds</th></tr></thead><tbody><tr><td colspan="3">Loading…</td></tr></tbody></table>
+
+<h2>Rules to build on</h2>
+<ul>
+<li><b>Spread sign:</b> every <code>*_home_spread</code> column is from the home team's side. A negative number means the home team is favored, a positive number means the away team is favored.</li>
+<li><b>Keys:</b> <code>games.game_id</code> and <code>bets.game_id</code> are CollegeFootballData.com game ids. <code>bets.bet_id</code> is <code>{game_id}-spread</code> or <code>{game_id}-total</code>. Join teams by CFBD school name, with <code>abbr</code> as a fallback.</li>
+<li><b>Picks:</b> the official picks are the <code>bets</code> rows with <code>tier = "Best Bet"</code>. Leans are informational. A pick locks at kickoff at the line shown then. If a later pull drops a bet or changes it to a Lean before kickoff, withdraw it.</li>
+<li><b>Snapshots:</b> each pull is a complete snapshot of the season, so replace the data rather than appending to it. Ignore a response whose <code>exported_utc</code> is older than the data you already have.</li>
+<li><b>Freshness:</b> the model runs about every hour, 9 AM–11 PM ET Monday–Saturday until kickoff, with a full refit on Sunday. These files are republished shortly after each run. Responses can be cached for up to 10 minutes, so poll every 15–60 minutes, not every few seconds.</li>
+<li><b>Stability:</b> new columns or tables may be added at any time, so ignore fields you don't recognize. A breaking change gets a new path (<code>/api/v2/</code>), and <code>v1</code> keeps working for at least a season.</li>
+</ul>
+
+<h2>Attribution</h2>
+<p>Show <b>Reed Knapper Ratings · @ReedKnapperCFB</b> wherever this data appears, and keep the responsible-gaming line with any picks: <i>For entertainment and information only, not betting advice. 21+. Gambling problem? Call 1-800-GAMBLER.</i> Line data comes from CollegeFootballData.com.</p>
+<p>Questions or a column you need? Reach out on X at <a href="https://x.com/ReedKnapperCFB">@ReedKnapperCFB</a>.</p>
+
+<footer>Reed Knapper Ratings API · v1 · <a href="/">reedknapper.com</a> · <a href="/ratings/">The model</a></footer>
+</main>
+<script>
+const DESC={meta:"Feed settings: version, season, week, update times, sign convention, predictor constants, attribution",bets:"This week's Best Bets and Leans (spreads and totals) with line, book, edge, confidence and result",upsets:"Upset Watch: underdogs of 7+ points with real upset chances",upset_record:"Graded record of upset alerts",games:"Every game this week: model line and total, market and opening lines, edges, projected winner, unit ranks for both teams",ratings:"All FBS teams ranked by rating, with unit ranks, record, talent and résumé rank",record:"Live record summary: wins, losses, units, beat-the-close rate",record_bets:"Every graded pick this season, win or lose",teams:"Team reference: name, abbreviation, conference, colors",method:"How the model works, in plain language",backtest:"2021–26 backtest results by rule, plus untouched 2017–19 seasons"};
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const when=t=>{if(!t)return"—";const d=new Date(t);return isNaN(d)?String(t):d.toLocaleString("en-US",{timeZone:"America/New_York",weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})+" ET"};
+fetch("/api/v1/index.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(m=>{
+  const age=(Date.now()-Date.parse(m.exported_utc))/36e5;
+  document.getElementById("st").innerHTML=age<30?'<span class="dot"></span>Live':'<span class="dot" style="background:#d29922"></span>Updated '+Math.round(age)+'h ago';
+  document.getElementById("up").textContent=when(m.updated_utc);
+  document.getElementById("wk").textContent=(m.season||"")+" · Week "+(m.week??"—");
+  document.getElementById("ln").textContent=m.lines_as_of||"—";
+  document.querySelector("#tables tbody").innerHTML=(m.tables||[]).map(t=>`<tr><td><a href="/api/v1/${esc(t.table)}.json"><code>${esc(t.table)}</code></a></td><td class="n">${t.rows}</td><td>${esc(DESC[t.table]||"")}<details><summary>${t.columns.length} columns</summary><div class="cols">${t.columns.map(esc).join(", ")}</div></details></td></tr>`).join("");
+}).catch(()=>{document.getElementById("st").textContent="Not published yet";document.querySelector("#tables tbody").innerHTML='<tr><td colspan="3">The manifest isn\'t available right now. Try again in a few minutes.</td></tr>'});
+</script>
+</body>
+</html>
