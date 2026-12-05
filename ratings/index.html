@@ -4205,7 +4205,8 @@ async function espnPoll(){if(ESPNOK===false)return;const R=espnRev();if(!R)retur
   for(const ev of j.events||[]){const c=ev.competitions&&ev.competitions[0];if(!c||!c.status)continue;const st=c.status.type||{};
     const H=(c.competitors||[]).find(x=>x.homeAway==="home"),A=(c.competitors||[]).find(x=>x.homeAway==="away");if(!H||!A)continue;
     const hn=R[String(H.team.id)],an=R[String(A.team.id)];const kt=new Date(ev.date).getTime();
-    let g=G.find(x=>x.h===hn&&x.a===an)||G.find(x=>x.h===an&&x.a===hn);
+    const near=(L)=>L.length?L.reduce((b,x)=>Math.abs(new Date(x.k).getTime()-kt)<Math.abs(new Date(b.k).getTime()-kt)?x:b):null;/* rematches (title games): pick the meeting closest to this event's date */
+    let g=near(G.filter(x=>x.h===hn&&x.a===an))||near(G.filter(x=>x.h===an&&x.a===hn));if(g&&Math.abs(new Date(g.k).getTime()-kt)>36e5*24*4)g=null;
     if(!g&&(hn||an))g=G.find(x=>{const k=new Date(x.k).getTime();return Math.abs(k-kt)<36e5*30&&(x.h===hn||x.a===hn||x.h===an||x.a===an)});
     if(!g)continue;ESPNEID[String(g.id)]=String(ev.id);if(st.state==="pre")continue;const sw=g.h!==hn&&g.a!==an;
     const hs=+((sw?A:H).score)||0,as=+((sw?H:A).score)||0;
