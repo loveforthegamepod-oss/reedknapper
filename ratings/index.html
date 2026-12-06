@@ -459,6 +459,7 @@ tr.llflash td{animation:llFlash 2.4s ease-out}@keyframes llFlash{0%,25%{backgrou
 @media (prefers-reduced-motion:reduce){.lvtick a.flash{animation:none}}
 .cfpfg{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:6px}.cfps{display:flex;flex-direction:column;gap:2px;font-size:12px;margin:0}.cfps span{color:var(--muted);font-weight:700}.cfps input{width:100%}
 .brwrap{display:grid;grid-template-columns:repeat(4,minmax(200px,1fr));gap:12px;overflow-x:auto}.brc h3{margin:0 0 8px;font-size:14px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}.brg{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:10px}.brl{font-size:11px;color:var(--muted);font-weight:700;margin-bottom:4px}.brt{display:flex;align-items:center;gap:6px;padding:3px 0}.brt b{flex:1;font-size:14px}.brt.fav b{color:var(--accent)}.brs{min-width:18px;text-align:center;font-size:11px;font-weight:800;color:var(--muted)}.brp{font-weight:800;font-variant-numeric:tabular-nums}@media(max-width:860px){.brwrap{grid-template-columns:1fr}}
+.bdBowl{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--steel);margin:8px 0 2px}
 .mark{background-color:transparent!important;border-radius:50%!important;color:transparent!important;box-shadow:0 0 0 2px #ffffff,0 4px 14px rgba(0,0,0,.35)!important}.lvtw{background:#001530!important}main a:not(.btn):not(.wl a){color:#b9d2f0}
 </style>
 </head>
@@ -1041,7 +1042,7 @@ function totalCard(g){const t=g.tot;return `<article class="card" data-gid="${es
   ${t.note?`<div class="note">${esc(t.note)}</div>`:""}${g.wx&&g.wx.flag?`<div class="note">🌬️ ${esc(g.wx.note)}</div>`:""}</article>`}
 
 function renderBets(){const G=games().filter(isLive);const m=S.meta||{};
-  $("betsSub").innerHTML=`Week ${esc(m.week??"?")} · ${llFresh()?`<b>live lines</b>, updated ${esc(llAgo())} (10 books) · <a href="#lines">line movement</a>`:"lines as of "+esc(m.linesAsOf??"?")} · ${esc(m.model??"")}`;
+  $("betsSub").innerHTML=(+m.week>=POSTW?`<span class="note" style="display:block;margin:0 0 8px;padding:8px 10px;border-radius:10px">🏈 <b>Bowl season:</b> no official Reed’s Picks in bowls or the CFP (bowls went 24-26 in testing, and teams change a lot with opt-outs and coaching moves). Every game still gets a model line and win chance, and edges show as leans. See the <a href="#board">Board</a> and the <a href="#bracket">CFP bracket</a>.</span>`:"")+`${esc(wkN(m.week??"?"))} · ${llFresh()?`<b>live lines</b>, updated ${esc(llAgo())} (10 books) · <a href="#lines">line movement</a>`:"lines as of "+esc(m.linesAsOf??"?")} · ${esc(m.model??"")}`;
   const bb=G.filter(g=>g.tier==="Best Bet"),lean=G.filter(g=>g.tier==="Lean"),tb=G.filter(g=>g.tot&&g.tot.tier==="Best Bet");
   const nlm=bb.filter(g=>g.lm).length+tb.filter(g=>g.tot.lm).length;const rec=(S.tracker&&S.tracker.summary)||{};
   $("tiles").innerHTML=`<div class="tile"><div class="k">Reed’s Picks</div><div class="v">${bb.length+tb.length}</div><div class="s">${bb.length} spreads · ${tb.length} totals${nlm?" · "+nlm+" after line move":""}</div></div>
@@ -1412,7 +1413,7 @@ function renderBoard(){try{wkNavSync()}catch(e){}if(BW!=null&&BW!==curWk()){rend
   const dayOf=k=>{const t=Date.parse(k);return isNaN(t)?"Time TBA":new Date(t).toLocaleDateString("en-US",{timeZone:"America/New_York",weekday:"long",month:"short",day:"numeric"})};
   const slotOf=k=>{const t=Date.parse(k);if(isNaN(t))return "";const d=new Date(t);const p=new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",hour:"numeric",minute:"2-digit",hour12:false}).formatToParts(d);const h=+p.find(x=>x.type==="hour").value%24,m=+p.find(x=>x.type==="minute").value;if(h===0&&m===0)return "Time TBA";return d.toLocaleTimeString("en-US",{timeZone:"America/New_York",hour:"numeric",minute:"2-digit"})+" ET"};
   let lastDay=null,lastSlot=null;
-  $("boardList").innerHTML=rows.map(({g,kind})=>{const dy=dayOf(g.k),sl=slotOf(g.k);let hd="";if(dy!==lastDay){hd+=`<div class="bdDay">${esc(dy)}</div>`;lastDay=dy;lastSlot=null}if(sl&&sl!==lastSlot){hd+=`<div class="bdSlot">${esc(sl)}</div>`;lastSlot=sl}return hd+bdRow(g,kind)}).join("")||`<div class="status">No games match.</div>`;
+  $("boardList").innerHTML=rows.map(({g,kind})=>{const dy=dayOf(g.k),sl=slotOf(g.k);let hd="";if(dy!==lastDay){hd+=`<div class="bdDay">${esc(dy)}</div>`;lastDay=dy;lastSlot=null}if(sl&&sl!==lastSlot){hd+=`<div class="bdSlot">${esc(sl)}</div>`;lastSlot=sl}return hd+(g.bowl&&kind!=="t"?`<div class="bdBowl">${esc(g.bowl)}</div>`:"")+bdRow(g,kind)}).join("")||`<div class="status">No games match.</div>`;
 }
 function bdRow(g,kind){{const ico=`<span class="ico">${badge(g.a)}${badge(g.h)}</span>`;
     if(kind==="u"){const u=g.ups;return `<button class="row" data-id="${esc(g.id||g.a+"|"+g.h)}">${ico}<span class="m">${esc(u.dog)} +${u.spread}</span><span class="r">index ${u.idx.toFixed(0)}%</span><span class="meta">${rivTag(g.a,g.h)}${rivOf(g.a,g.h)?" ":""}vs ${esc(u.fav)} · Vegas ${u.vegas.toFixed(0)}% · ${kick(g.k)}</span><span>${upTag(u.tier)}</span></button>`}
@@ -1593,7 +1594,7 @@ function mxBody(g){const R=(S.ratings&&S.ratings.rows)||[];const side=t=>{const 
   const qb=qbxSlot(g);
   return `${f&&!qb?`<div class="mxfinal">FINAL: ${esc(g.a)} ${f.ap} · ${esc(g.h)} ${f.hp}</div>`:""}${qb}${f?"":wp}
    <div class="mxnums"><span><b>RKR line</b>${esc(favTxt(g,g.model))}</span><span><b>Market</b>${esc(favTxt(g,g.mkt))}${g.open!=null&&g.open!==g.mkt?` <small class="muted">(opened ${esc(favTxt(g,g.open))})</small>`:""}</span>${g.tier&&g.tier!=="Pass"&&!f?`<span><b>Play</b>${pill(g.tier)} ${esc(g.pick||"")} ${g.line!=null?ln(g.line):""} · edge ${(+g.edge).toFixed(1)}</span>`:""}${tot}</div>
-   <div class="mxchips">${mt}${g.wx&&g.wx.flag?`<span class="mxchip">🌬️ ${Math.round(g.wx.wind)} mph wind</span>`:""}${g.n?'<span class="mxchip">Neutral site</span>':""}<span class="mxchip">${esc(kick(g.k))}</span></div>
+   <div class="mxchips">${mt}${g.wx&&g.wx.flag?`<span class="mxchip">🌬️ ${Math.round(g.wx.wind)} mph wind</span>`:""}${g.bowl?`<span class="mxchip">🏆 ${esc(g.bowl)}</span>`:""}${g.n?'<span class="mxchip">Neutral site</span>':""}<span class="mxchip">${esc(kick(g.k))}</span></div>
    ${sp}<div class="mxsides">${side(g.a)}${side(g.h)}</div>
    ${(()=>{try{if(!PP&&!PPL)loadProps().then(()=>{document.querySelectorAll("details.mxdd[open]").forEach(d=>{const gg=findGame(d.dataset.mx);const sg=d.querySelector(".mxsgp");if(gg&&sg)sg.innerHTML=sgpHtml(gg,true)})});return `<div class="mxsgp">${sgpHtml(g,true)}</div>`}catch(e){return ""}})()}
    <div class="mxact"><button type="button" class="btn primary" data-mxopen="${esc(g.id||g.a+"|"+g.h)}">Full matchup →</button><a class="btn" href="#notes">Show notes</a><a class="btn" href="#lines">Line movement</a></div>`}
