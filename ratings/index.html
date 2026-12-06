@@ -2360,7 +2360,7 @@ async function gResCmpWide(c,D,stats,o){const {W,H,n,x0,gap,cw,top,foot,showW,sh
       for(let p=0;p<parts.length;p++){const [list,lab,good,mx]=parts[p];const px=cx+p*(pw+sg);roPanel(c,px,y,pw,lrH);c.textAlign="center";const lz=Math.round(Math.min(lrH*.15,18));c.font="600 "+lz+"px Oswald";c.fillStyle=good?GS.gold:"#ff8fa3";c.fillText(lab,px+pw/2,y+lz+5);
         if(!list.length){c.font="600 "+Math.round(lz*1.2)+"px Oswald";c.fillStyle="rgba(255,255,255,.7)";c.fillText(good?"—":"NONE",px+pw/2,y+lrH*.62);continue}
         const k=Math.min(list.length,mx);const s2=Math.min((pw-12-(k-1)*6)/k,lrH-lz-30);const sx=px+(pw-(k*s2+(k-1)*6))/2;
-        for(let j=0;j<k;j++){const g=list[j];const lx=sx+j*(s2+6);await roLogo(c,g.opp,lx,y+lz+10,s2);const rk=d.orank(g.opp);const tag=(rk?"#"+rk+" ":"")+`${g.me}-${g.op}`;const tz=fit(c,tag,"600 $px Oswald",Math.round(Math.min(lrH*.13,16)),s2+8);c.font="600 "+tz+"px Oswald";c.fillStyle="#fff";c.fillText(tag,lx+s2/2,y+lz+10+s2+tz+2)}
+        for(let j=0;j<k;j++){const g=list[j];const lx=sx+j*(s2+6);await roLogo(c,g.opp,lx,y+lz+10,s2);const rk=d.orank(g.opp);const tag=(rk?"#"+rk+" ":"")+`${g.me}-${g.op}`;const tz=fit(c,tag,"600 $px Oswald",Math.round(Math.min(lrH*.13,16)),s2+2);c.font="600 "+tz+"px Oswald";c.fillStyle="#fff";c.fillText(tag,lx+s2/2,y+lz+10+s2+tz+2)}
         if(list.length>k){c.font="600 "+lz+"px Oswald";c.fillStyle="rgba(255,255,255,.7)";c.textAlign="right";c.fillText("+"+(list.length-k),px+pw-6,y+lz+5);c.textAlign="center"}}}
     c.textAlign="left"}
   chrome(c,W,H);return{W,H}}
