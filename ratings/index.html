@@ -2396,7 +2396,7 @@ async function gBracketOdds(c){const B=brField();if(!B||!B.f||B.f.filter(Boolean
     const vx=[.52,.64,.76,.9].map(f=>X+cw*f);[x.qf,x.sf,x.f,x.w].forEach((v,k)=>{c.textAlign="center";c.font=(k===3?"":"600 ")+Math.round(rh*(k===3?.4:.3))+"px "+(k===3?"Anton":"Oswald");c.fillStyle=k===3?GS.gold:"rgba(255,255,255,.88)";c.fillText(pc(v),vx[k],Y+rh/2+rh*.12)});c.textAlign="left"}
   chrome(c,W,H);return{W,H}}
 GT.push({k:"bowlpicks",n:"Bowl picks",d:"Model winner + win % for every bowl"});GT.push({k:"brodds",n:"Bracket odds",d:"CFP teams' chances to reach every round"});
-try{TDEF.bowlpicks=TDEF.bowlpicks||"lftg";SDEF.bowlpicks=["portrait","wide","square","story"];TDEF.brodds=TDEF.brodds||"lftg";SDEF.brodds=["portrait","wide","square","story"]}catch(e){}setTimeout(()=>{try{["rescmp","bowlpicks","brodds"].forEach(k=>NATIVEW.add(k))}catch(e){}},0);
+try{TDEF.bowlpicks=TDEF.bowlpicks||"lftg";SDEF.bowlpicks=["portrait","wide","square","story"];TDEF.brodds=TDEF.brodds||"lftg";SDEF.brodds=["portrait","wide","square","story"]}catch(e){}
 GT.push({k:"rescmp",n:"Résumé comparison",d:"2–4 teams' résumés side by side"});try{TDEF.rescmp=TDEF.rescmp||"lftg";SDEF.rescmp=["portrait","wide","square","story"]}catch(e){}
 try{TDEF.compare=TDEF.compare||"lftg";SDEF.compare=["portrait","story","square","wide"]}catch(e){}
 function cmpOpts(){const R=((S.ratings&&S.ratings.rows)||[]).slice().sort((x,y)=>x[1].localeCompare(y[1]));const P2=cmpPair(gopt.cmpA||CMP.a,gopt.cmpB||CMP.b);if(!P2)return '<p class="small muted">Loading ratings…</p>';gopt.cmpA=P2[0][1];gopt.cmpB=P2[1][1];const L=R.map(r=>[r[1],r[1]]);
