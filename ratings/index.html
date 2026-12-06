@@ -2325,6 +2325,7 @@ async function gResCmp(c){const teams=rsTeams();if(teams.length<2)throw new Erro
   const wide=W>H*1.3,foot=H>W*1.4?190:wide?96:120;const x0=wide?40:44,gap=wide?16:(n>=4?12:16);const cw=(W-x0*2-gap*(n-1))/n;let top=rt(wide?250:286);
   const showW=gopt.rsWins!==false,showL=gopt.rsLoss!==false,showP=gopt.rsPow!==false;
   const stats=[["RECORD",d=>d.rec,d=>d.wins.length/(d.games.length||1),1],...(M.hasCfp?[["CFP RANK",d=>d.cfp?"#"+d.cfp:"NR",d=>d.cfp?-d.cfp:-99,1]]:[]),["RÉSUMÉ RANK",d=>d.sor?"#"+d.sor:"—",d=>d.sor?-d.sor:-999,1],...(showP?[["POWER RANK",d=>d.pr?"#"+d.pr:"—",d=>d.pr?-d.pr:-999,1]]:[]),["SCHEDULE",d=>d.sosR?"#"+d.sosR:"—",d=>d.sosR?-d.sosR:-999,1],["VS TOP 25",d=>`${d.v25[0]}-${d.v25[1]}`,d=>d.v25[0]*10-d.v25[1],1],["AVG MARGIN",d=>(d.mar>=0?"+":"")+d.mar.toFixed(1),d=>d.mar,1]];
+  if(wide)return gResCmpWide(c,D,stats,{W,H,n,x0,gap,cw,top,foot,showW,showL,M});
   const logoRows=(showW?1:0)+(showL?1:0);const avail=H-top-foot;
   // header block per column
   const hb=Math.min(wide?150:230,avail*(wide?.27:.24),cw*.95);const ls=Math.min(hb*.66,cw*.6);
@@ -2344,6 +2345,24 @@ async function gResCmp(c){const teams=rsTeams();if(teams.length<2)throw new Erro
       for(let j=0;j<k;j++){const g=list[j];const lx=sx+j*(s2+8);await roLogo(c,g.opp,lx,y+lz+12,s2);const rk=d.orank(g.opp);const tag=(rk?"#"+rk+" ":"")+`${g.me}-${g.op}`;const tz=fit(c,tag,"600 $px Oswald",Math.round(Math.min(lrH*.15,18)),s2+6);c.font="600 "+tz+"px Oswald";c.fillStyle="#fff";c.fillText(tag,lx+s2/2,y+lz+12+s2+tz+2)}
       if(list.length>k){c.font="600 "+lz+"px Oswald";c.fillStyle="rgba(255,255,255,.7)";c.textAlign="right";c.fillText("+"+(list.length-k),cx+cw-8,y+lz+6);c.textAlign="center"}y+=lrH+10};
     if(showW)await lrow(d.best,"BEST WINS",true);if(showL)await lrow(d.losses.slice().sort((x,z)=>(M.rt[x.opp]??-25)-(M.rt[z.opp]??-25)),"LOSSES",false);c.textAlign="left"}
+  chrome(c,W,H);return{W,H}}
+async function gResCmpWide(c,D,stats,o){const {W,H,n,x0,gap,cw,top,foot,showW,showL,M}=o;const avail=H-top-foot;const hb=Math.min(104,avail*.2);const lrH=(showW||showL)?Math.min(128,avail*.25):0;const rows=Math.ceil(stats.length/2);const sg=6;const sh=Math.min(74,(avail-hb-10-(lrH?lrH+10:0)-(rows-1)*sg)/rows);
+  for(let i=0;i<n;i++){const d=D[i],tm=T(d.team),cx=x0+i*(cw+gap);let y=top;
+    roPanel(c,cx,y,cw,hb);c.save();c.globalAlpha=.25;const gr=c.createLinearGradient(cx,y,cx+cw,y);gr.addColorStop(0,tm.c1);gr.addColorStop(1,"rgba(0,0,0,0)");rr(c,cx,y,cw,hb,Math.min(22,hb*.14));c.fillStyle=gr;c.fill();c.restore();
+    const ls=hb-16;await roLogo(c,d.team,cx+8,y+8,ls);c.textAlign="left";c.fillStyle="#fff";const nm=String(d.team).toUpperCase();const nz=fit(c,nm,"$px Anton",Math.round(hb*.36),cw-ls-30);c.font=nz+"px Anton";c.fillText(nm,cx+ls+20,y+hb/2+nz*.36);
+    y+=hb+10;const hw=(cw-sg)/2;
+    for(let k=0;k<stats.length;k++){const [lab,val,sc]=stats[k];const bx=cx+(k%2)*(hw+sg),by=y+Math.floor(k/2)*(sh+sg);const best=Math.max(...D.map(sc));const isB=sc(d)===best&&D.filter(x=>sc(x)===best).length<n;roPanel(c,bx,by,hw,sh);
+      if(isB){c.save();rr(c,bx,by,hw,sh,Math.min(22,sh*.14));c.strokeStyle=GS.gold;c.lineWidth=3;c.stroke();c.restore()}
+      c.textAlign="center";const lz=Math.round(Math.min(sh*.26,hw*.11,20));c.font="600 "+lz+"px Oswald";c.fillStyle="rgba(255,255,255,.62)";c.fillText(lab,bx+hw/2,by+lz+5);
+      const v=String(val(d));const vz=fit(c,v,"$px Anton",Math.round(Math.min(sh*.58,hw*.3)),hw-10);c.font=vz+"px Anton";c.fillStyle=isB?GS.gold:"#fff";c.fillText(v,bx+hw/2,by+sh-Math.max(6,sh*.12))}
+    y+=rows*(sh+sg)+4;
+    if(lrH){const parts=[showW&&[d.best,"BEST WINS",true,3],showL&&[d.losses.slice().sort((x,z)=>(M.rt[x.opp]??-25)-(M.rt[z.opp]??-25)),"LOSSES",false,3]].filter(Boolean);const pw=(cw-sg*(parts.length-1))/parts.length;
+      for(let p=0;p<parts.length;p++){const [list,lab,good,mx]=parts[p];const px=cx+p*(pw+sg);roPanel(c,px,y,pw,lrH);c.textAlign="center";const lz=Math.round(Math.min(lrH*.15,18));c.font="600 "+lz+"px Oswald";c.fillStyle=good?GS.gold:"#ff8fa3";c.fillText(lab,px+pw/2,y+lz+5);
+        if(!list.length){c.font="600 "+Math.round(lz*1.2)+"px Oswald";c.fillStyle="rgba(255,255,255,.7)";c.fillText(good?"—":"NONE",px+pw/2,y+lrH*.62);continue}
+        const k=Math.min(list.length,mx);const s2=Math.min((pw-12-(k-1)*6)/k,lrH-lz-30);const sx=px+(pw-(k*s2+(k-1)*6))/2;
+        for(let j=0;j<k;j++){const g=list[j];const lx=sx+j*(s2+6);await roLogo(c,g.opp,lx,y+lz+10,s2);const rk=d.orank(g.opp);const tag=(rk?"#"+rk+" ":"")+`${g.me}-${g.op}`;const tz=fit(c,tag,"600 $px Oswald",Math.round(Math.min(lrH*.13,16)),s2+8);c.font="600 "+tz+"px Oswald";c.fillStyle="#fff";c.fillText(tag,lx+s2/2,y+lz+10+s2+tz+2)}
+        if(list.length>k){c.font="600 "+lz+"px Oswald";c.fillStyle="rgba(255,255,255,.7)";c.textAlign="right";c.fillText("+"+(list.length-k),px+pw-6,y+lz+5);c.textAlign="center"}}}
+    c.textAlign="left"}
   chrome(c,W,H);return{W,H}}
 GT.push({k:"rescmp",n:"Résumé comparison",d:"2–4 teams' résumés side by side"});try{TDEF.rescmp=TDEF.rescmp||"lftg";SDEF.rescmp=["portrait","wide","square","story"];NATIVEW.add("rescmp")}catch(e){}
 try{TDEF.compare=TDEF.compare||"lftg";SDEF.compare=["portrait","story","square","wide"]}catch(e){}
