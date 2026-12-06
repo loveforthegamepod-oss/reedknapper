@@ -2442,11 +2442,13 @@ async function gBreaking(c){await bnLoadSaved();const {W,H}=dims();const head=(g
   // live dot
   c.beginPath();c.arc(tx0+tagW+24,y+(wide?31:38),10,0,7);c.fillStyle=red;c.fill();
   y+=(wide?62:76)+26;
-  const footer=wide?110:150;const maxHeadH=(H-footer-y)*(sub?.66:.9);
-  const hw=bnWrap(c,head.toUpperCase(),tw,"$px Anton",wide?92:118,wide?4:4);let hz=hw.z;while(hw.L.length*hz*1.04>maxHeadH&&hz>24){hz-=4;const r=bnWrap(c,head.toUpperCase(),tw,"$px Anton",hz,4);hw.L=r.L;hz=r.z}
-  c.font=hz+"px Anton";c.fillStyle="#fff";for(const l of hw.L){y+=hz;c.fillText(l,tx0,y);y+=hz*.06}
-  if(sub){y+=hz*.35;const sw=bnWrap(c,sub,tw,"600 $px Oswald",wide?38:46,3);c.font="600 "+sw.z+"px Oswald";c.fillStyle="rgba(255,255,255,.86)";for(const l of sw.L){y+=sw.z*1.1;c.fillText(l,tx0,y)}}
-  if(gopt.bnSrc){const sr=String(gopt.bnSrc);c.font="600 "+(wide?24:28)+"px Oswald";c.fillStyle=GS.gold;c.fillText(sr.toUpperCase(),tx0,H-footer+(wide?20:28))}
+  const footer=wide?110:150;const bottom=H-footer-10;const src=String(gopt.bnSrc||"").trim().toUpperCase();
+  let hz0=wide?92:118,sz0=wide?38:46;const srz=wide?24:28;let HW,SW,tot;
+  for(let k=0;k<30;k++){HW=bnWrap(c,head.toUpperCase(),tw,"$px Anton",hz0,4);SW=sub?bnWrap(c,sub,tw,"600 $px Oswald",sz0,3):{L:[],z:0};
+    tot=HW.L.length*HW.z*1.06+(sub?HW.z*.35+SW.L.length*SW.z*1.1:0)+(src?srz*1.9:0);if(y+tot<=bottom||hz0<=28)break;hz0-=4;if(sz0>24&&k%2)sz0-=2}
+  const hz=HW.z;c.font=hz+"px Anton";c.fillStyle="#fff";for(const l of HW.L){y+=hz;c.fillText(l,tx0,y);y+=hz*.06}
+  if(sub){y+=hz*.35;c.font="600 "+SW.z+"px Oswald";c.fillStyle="rgba(255,255,255,.86)";for(const l of SW.L){y+=SW.z*1.1;c.fillText(l,tx0,y)}}
+  if(src){y+=srz*1.7;c.font="600 "+srz+"px Oswald";c.fillStyle=GS.gold;let st=src;while(c.measureText(st).width>tw&&st.length>4)st=st.slice(0,-2);if(st!==src)st=st.replace(/.$/,"…");c.fillText(st,tx0,y)}
   chrome(c,W,H);return{W,H}}
 GT.push({k:"breaking",n:"Breaking news",d:"Your photo + headline, BREAKING banner"});try{TDEF.breaking=TDEF.breaking||"lftg";SDEF.breaking=["portrait","square","story","wide"]}catch(e){}
 function bnOpen(it){gsel="breaking";Object.keys(gopt).forEach(k=>delete gopt[k]);Object.assign(gopt,{bnHead:it.t||"",bnSub:it.s||"",bnTeam:(it.teams||[])[0]||"",bnTeam2:(it.teams||[])[1]||"",bnSrc:it.src?("Source: "+it.src):"",bnTag:it.k==="portal"||it.k==="coach"?(/report|expected|target/i.test(it.t||"")?"REPORT":"BREAKING"):"BREAKING"});location.hash="#graphics";setTimeout(()=>{try{renderGfxTypes();renderGfxOpts();queueBuild(0)}catch(e){}},120)}
