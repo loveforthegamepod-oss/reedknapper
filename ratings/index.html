@@ -2165,7 +2165,7 @@ function renderGfxOpts(soft){if(soft&&document.activeElement&&($("gfxOpts").cont
   else if(gsel==="proj"){h=`<label for="go-prCount">How many teams</label>${sel("go-prCount",[[12,"Top 12"],[16,"Top 16"],[25,"Top 25"]],gopt.prCount)}<label for="go-prWhat">Sort by</label>${sel("go-prWhat",[["cfp","Playoff odds"],["natl","National title odds"]],gopt.prWhat)}`}
   else {h=`<label for="go-rtCount">How many teams</label>${sel("go-rtCount",[[10,"Top 10"],[25,"Top 25"]],gopt.rtCount)}${chk("go-rtG6",gopt.rtG6,"Group of 6 only")}`}
   if(PAGEABLE.has(gsel))h+=`<label for="go-perImg">Split into multiple images</label>${sel("go-perImg",[[0,"No, one image"],[4,"4 per image"],[5,"5 per image"],[6,"6 per image"],[8,"8 per image"],[10,"10 per image"],[13,"13 per image"],[15,"15 per image"],[20,"20 per image"]],+gopt.perImg||0)}<p class="small muted" style="margin:2px 0 8px">Use this when a list is too long to read on one graphic. Each image gets “1 OF 3” in its top line; use the arrows under the preview, or save them all at once.</p>`;
-  h+=`<label for="go-title">Headline</label>${txt("go-title",gopt.title,defTitle())}<label for="go-kicker">Top line</label>${txt("go-kicker",gopt.kicker,"Default: season · week")}`;
+  if(gsel!=="breaking")h+=`<label for="go-title">Headline</label>${txt("go-title",gopt.title,defTitle())}<label for="go-kicker">Top line</label>${txt("go-kicker",gopt.kicker,"Default: season · week")}`;
   $("gfxOpts").innerHTML=h;const bs=$("go-base");if(bs)bs.textContent=S.prev&&S.prev.saved?("Baseline: "+new Date(S.prev.saved).toLocaleDateString()):"No baseline yet";
   renderStyle();
 }
