@@ -3574,29 +3574,27 @@ async function gCFPWide(c,F){const {W,H}=dims();bg(c,W,H);const G=GS.gold;const 
   const T1=String(gopt.title||"").trim().toUpperCase()||"COLLEGE FOOTBALL PLAYOFF";c.textAlign="center";
   inB(c,"head",()=>{const z=fitLine(c,T1,"$px Anton",112*(+GS.titleScale||100)/100,1500,118,"center");c.font=z+"px Anton";c.fillStyle="#fff";c.save();c.shadowColor="rgba(0,0,0,.5)";c.shadowBlur=16;c.fillText(T1,960,118);c.restore();
     const kt=String(gopt.kicker||"").trim().toUpperCase()||(off?"OFFICIAL BRACKET · "+(Number(gopt.season)||new Date().getFullYear()):"BRACKETOLOGY · "+wkN(wk()).toUpperCase());c.font="600 30px Oswald";c.fillStyle=G;c.fillText(kt,960,162)});
-  c.textAlign="left";const bw=232,bh=96,r=14;
+  c.textAlign="left";const bw=262,bh=114,r=16,gx=34;
   const line=(pts)=>{c.strokeStyle=G;c.lineWidth=5;c.lineJoin="round";c.beginPath();c.moveTo(pts[0][0],pts[0][1]);for(const q of pts.slice(1))c.lineTo(q[0],q[1]);c.stroke()};
   async function box(x,y,w,h,n,seed,label){c.save();c.shadowColor="rgba(0,0,0,.45)";c.shadowBlur=18;c.shadowOffsetY=5;rr(c,x,y,w,h,r);c.fillStyle=n?teamFill(c,n,x,y,w,h):"rgba(8,10,16,.72)";c.fill();c.restore();
     c.save();rr(c,x,y,w,h,r);c.strokeStyle=G;c.lineWidth=4;c.stroke();c.restore();
-    if(!n){if(label){c.font="600 22px Oswald";c.fillStyle="rgba(255,255,255,.32)";c.textAlign="center";c.fillText(label,x+w/2,y+h/2+8);c.textAlign="left"}return}
-    const t=T(n),ink=lum(t.c1)>.55?"#111":"#fff";c.font="64px Anton";c.fillStyle=seed<=4?(lum(t.c1)>.55?"#111":G):ink;c.textAlign="center";c.fillText(String(seed),x+46,y+h/2+23);c.textAlign="left";
-    c.save();rr(c,x,y,w,h,r);c.clip();await logoOrMono(c,n,x+(92+w)/2,y+h/2,h*.9);c.restore()}
+    if(!n){if(label){c.font="600 24px Oswald";c.fillStyle="rgba(255,255,255,.32)";c.textAlign="center";c.fillText(label,x+w/2,y+h/2+9);c.textAlign="left"}return}
+    const t=T(n),light=lum(t.c1)>.55;const sw=seed>=10?62:44;c.font="54px Anton";c.fillStyle=seed<=4?(light?"#111":G):(light?"#111":"#fff");c.textAlign="center";c.fillText(String(seed),x+10+sw/2,y+h/2+20);c.textAlign="left";
+    const lx0=x+sw+14,lw=w-sw-20;c.save();rr(c,x,y,w,h,r);c.clip();await logoOrMono(c,n,lx0+lw/2,y+h/2,Math.min(lw,h)*1.02);c.restore()}
   const X=(x,w,R)=>R?1920-x-w:x;
-  // one quarter of the bracket: bye seed vs winner of a/b
-  async function quarter(R,top,a,b,bye,byeBelow){const y0=top;const ya=y0,yb=y0+bh+30,yw=(ya+yb)/2,yby=byeBelow?yw+bh+32:yw-bh-32,yq=(yw+yby)/2;
-    const c0=X(60,bw,R),c1=X(332,bw,R),c2=X(604,bw,R);
+  async function quarter(R,ya,a,b,bye,byeBelow){const yb=ya+bh+24,yw=(ya+yb)/2,yby=byeBelow?yw+bh+26:yw-bh-26,yq=(yw+yby)/2;
+    const c0=X(40,bw,R),c1=X(40+bw+gx,bw,R),c2=X(40+2*(bw+gx),bw,R);
     await box(c0,ya,bw,bh,F[a-1],a);await box(c0,yb,bw,bh,F[b-1],b);await box(c1,yw,bw,bh,null,0,`${a}/${b} WINNER`);await box(c1,yby,bw,bh,F[bye-1],bye);await box(c2,yq,bw,bh,null,0,"QUARTERFINAL");
-    const e0=R?c0:c0+bw,m0=R?c0-20:c0+bw+20,s1=R?c1+bw:c1;line([[e0,ya+bh/2],[m0,ya+bh/2],[m0,yb+bh/2],[e0,yb+bh/2]]);line([[m0,yw+bh/2],[s1,yw+bh/2]]);
-    const e1=R?c1:c1+bw,m1=R?c1-20:c1+bw+20,s2=R?c2+bw:c2;line([[e1,yw+bh/2],[m1,yw+bh/2],[m1,yby+bh/2],[e1,yby+bh/2]]);line([[m1,yq+bh/2],[s2,yq+bh/2]]);
+    const e0=R?c0:c0+bw,m0=R?c0-gx/2:c0+bw+gx/2,s1=R?c1+bw:c1;line([[e0,ya+bh/2],[m0,ya+bh/2],[m0,yb+bh/2],[e0,yb+bh/2]]);line([[m0,yw+bh/2],[s1,yw+bh/2]]);
+    const e1=R?c1:c1+bw,m1=R?c1-gx/2:c1+bw+gx/2,s2=R?c2+bw:c2;line([[e1,yw+bh/2],[m1,yw+bh/2],[m1,yby+bh/2],[e1,yby+bh/2]]);line([[m1,yq+bh/2],[s2,yq+bh/2]]);
     return {x:c2,y:yq}}
-  const L1=await quarter(false,216,9,8,1,true),L2=await quarter(false,676,12,5,4,false),R1=await quarter(true,216,10,7,2,true),R2=await quarter(true,676,11,6,3,false);
-  // semifinals → finalists → champion
-  const fy=(L1.y+L2.y)/2,fw=190;const fl=960-14-fw,fr=960+14;
+  const L1=await quarter(false,198,9,8,1,true),L2=await quarter(false,618,12,5,4,false),R1=await quarter(true,198,10,7,2,true),R2=await quarter(true,618,11,6,3,false);
+  const fy=(L1.y+L2.y)/2,fw=168,fh=bh-14;const fl=960-8-fw,fr=960+8;
   for(const [A,B,R] of [[L1,L2,false],[R1,R2,true]]){const cx=A.x+bw/2;line([[cx,A.y+bh],[cx,B.y]]);line([[cx,fy+bh/2],[R?fr+fw:fl,fy+bh/2]])}
-  await box(fl,fy,fw,bh,null,0,"FINALIST");await box(fr,fy,fw,bh,null,0,"FINALIST");
-  line([[fl+fw,fy+bh/2],[fr,fy+bh/2]]);const chy=fy+bh+60,chw=226,chh=112;line([[960,fy+bh/2],[960,chy]]);
-  c.save();c.shadowColor="rgba(0,0,0,.5)";c.shadowBlur=22;rr(c,960-chw/2,chy,chw,chh,r);c.fillStyle="rgba(8,10,16,.8)";c.fill();c.restore();c.save();rr(c,960-chw/2,chy,chw,chh,r);c.strokeStyle=G;c.lineWidth=6;c.stroke();c.restore();
-  c.textAlign="center";c.font="600 24px Oswald";c.fillStyle=G;c.fillText("NATIONAL CHAMPION",960,chy+chh/2+9);c.textAlign="left";
+  line([[960,fy+bh/2],[960,860]]);
+  await box(fl,fy+7,fw,fh,null,0,"FINALIST");await box(fr,fy+7,fw,fh,null,0,"FINALIST");
+  const chy=860,chw=250,chh=104;c.save();c.shadowColor="rgba(0,0,0,.5)";c.shadowBlur=22;rr(c,960-chw/2,chy,chw,chh,r);c.fillStyle="rgba(8,10,16,.82)";c.fill();c.restore();c.save();rr(c,960-chw/2,chy,chw,chh,r);c.strokeStyle=G;c.lineWidth=6;c.stroke();c.restore();
+  c.textAlign="center";c.font="600 26px Oswald";c.fillStyle=G;c.fillText("NATIONAL CHAMPION",960,chy+chh/2+10);c.textAlign="left";
   c.restore();chrome(c,W,H);return{W,H}}
 {const _k=kicker,_t=titleText,_c=chrome,_bg=bg,_bb=brandBadge;kicker=(c,...a)=>inB(c,"head",()=>_k(c,...a));titleText=(c,...a)=>inB(c,"head",()=>_t(c,...a));chrome=(c,...a)=>inB(c,"foot",()=>_c(c,...a));bg=(c,...a)=>inB(c,"bg",()=>_bg(c,...a));brandBadge=(c,...a)=>inBA(c,"badge",()=>_bb(c,...a))}
 let lastBlob=null,lastName="";
