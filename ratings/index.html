@@ -3580,8 +3580,7 @@ async function gCFPWide(c,F){const {W,H}=dims();bg(c,W,H);const G=GS.gold;const 
     c.save();rr(c,x,y,w,h,r);c.strokeStyle=G;c.lineWidth=4;c.stroke();c.restore();
     if(!n){if(label){c.font="600 22px Oswald";c.fillStyle="rgba(255,255,255,.32)";c.textAlign="center";c.fillText(label,x+w/2,y+h/2+8);c.textAlign="left"}return}
     const t=T(n),ink=lum(t.c1)>.55?"#111":"#fff";c.font="64px Anton";c.fillStyle=seed<=4?(lum(t.c1)>.55?"#111":G):ink;c.textAlign="center";c.fillText(String(seed),x+46,y+h/2+23);c.textAlign="left";
-    c.save();rr(c,x,y,w,h,r);c.clip();await logoOrMono(c,n,x+w-h*.62-8,y+h/2,h*.86);c.restore();
-    const ab=(t.abbr||n).toUpperCase();const z=fit(c,ab,"$px Anton",26,86);c.font=z+"px Anton";c.fillStyle=ink;c.globalAlpha=.9;c.fillText(ab,x+86,y+h/2+z*.36);c.globalAlpha=1}
+    c.save();rr(c,x,y,w,h,r);c.clip();await logoOrMono(c,n,x+(92+w)/2,y+h/2,h*.9);c.restore()}
   const X=(x,w,R)=>R?1920-x-w:x;
   // one quarter of the bracket: bye seed vs winner of a/b
   async function quarter(R,top,a,b,bye,byeBelow){const y0=top;const ya=y0,yb=y0+bh+30,yw=(ya+yb)/2,yby=byeBelow?yw+bh+32:yw-bh-32,yq=(yw+yby)/2;
