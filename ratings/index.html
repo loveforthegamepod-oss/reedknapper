@@ -3580,7 +3580,7 @@ async function gCFPWide(c,F){const {W,H}=dims();bg(c,W,H);const G=GS.gold;const 
     c.save();rr(c,x,y,w,h,r);c.strokeStyle=G;c.lineWidth=4;c.stroke();c.restore();
     if(!n){if(label){c.font="600 24px Oswald";c.fillStyle="rgba(255,255,255,.32)";c.textAlign="center";c.fillText(label,x+w/2,y+h/2+9);c.textAlign="left"}return}
     const t=T(n),light=lum(t.c1)>.55;const sw=seed>=10?62:44;c.font="54px Anton";c.fillStyle=seed<=4?(light?"#111":G):(light?"#111":"#fff");c.textAlign="center";c.fillText(String(seed),x+10+sw/2,y+h/2+20);c.textAlign="left";
-    const lx0=x+sw+14,lw=w-sw-20;c.save();rr(c,x,y,w,h,r);c.clip();await logoOrMono(c,n,lx0+lw/2,y+h/2,Math.min(lw,h)*1.02);c.restore()}
+    const lx0=x+sw+14,lw=w-sw-20;c.save();rr(c,x,y,w,h,r);c.clip();await logoOrMono(c,n,lx0+lw/2,y+h/2,Math.min(lw*1.08,h*1.32));c.restore()}
   const X=(x,w,R)=>R?1920-x-w:x;
   async function quarter(R,ya,a,b,bye,byeBelow){const yb=ya+bh+24,yw=(ya+yb)/2,yby=byeBelow?yw+bh+26:yw-bh-26,yq=(yw+yby)/2;
     const c0=X(40,bw,R),c1=X(40+bw+gx,bw,R),c2=X(40+2*(bw+gx),bw,R);
