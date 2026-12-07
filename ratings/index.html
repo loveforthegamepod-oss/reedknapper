@@ -3553,7 +3553,7 @@ async function gRatings(c){if(dims().native)return gRatingsWide(c);let N=gopt.rt
     const fs=Math.min(rh*.6,60);c.fillStyle="#fff";c.font=Math.round(fs)+"px Anton";c.fillText(String(r[0]),84,y+rh/2+fs*.36);const bs=Math.min(rh-10,100);c.save();rr(c,136,y+(rh-bs)/2,bs,bs,8);c.fillStyle=teamFill(c,r[1],136,y,bs,bs);c.fill();c.clip();await logoOrMono(c,r[1],136+bs/2,y+rh/2,bs*.8);c.restore();
     c.fillStyle="#fff";fit(c,r[1].toUpperCase(),"$px Anton",fs*.93,650-24-(150+bs));c.fillText(r[1].toUpperCase(),150+bs,y+rh/2+fs*.33);c.font=Math.round(fs*.8)+"px 'IBM Plex Mono'";c.fillStyle="rgba(255,255,255,.75)";c.fillText(r[4],650,y+rh/2+fs*.3);c.fillStyle=GS.gold;c.fillText((r[3]>0?"+":"")+(+r[3]).toFixed(1),770,y+rh/2+fs*.3);c.fillStyle="rgba(255,255,255,.75)";c.fillText("#"+r[5],880,y+rh/2+fs*.3);c.fillText("#"+r[6],970,y+rh/2+fs*.3)}
   chrome(c,W,H);return{W,H}}
-async function gCFP(c){const F=gopt.field.split("\n").map(s=>s.trim()).filter(Boolean).slice(0,12);const O=gopt.ffo.split("\n").map(s=>s.trim()).filter(Boolean).slice(0,4);const {W,H}=dims();bg(c,W,H);const G=GS.gold;
+async function gCFP(c){const F=gopt.field.split("\n").map(s=>s.trim()).filter(Boolean).slice(0,12);const O=gopt.ffo.split("\n").map(s=>s.trim()).filter(Boolean).slice(0,4);const {W,H}=dims();if(W>H*1.3)return gCFPWide(c,F);bg(c,W,H);const G=GS.gold;
   const story=H>1600;const h=story?96:70,gap=10,blk=2*h+gap+(story?56:42);
   if(S.logos.__cfp)ob(45,155,90,90);c.textAlign="center";inB(c,"head",()=>{{const T1=head("CFP BRACKETOLOGY");const s=fitLine(c,T1,"$px Anton",(story?140:120)*(+GS.titleScale||100)/100,W/2,150,"center");c.font=s+"px Anton";c.fillStyle="#fff";c.fillText(T1,W/2,150)}{const kt=kick2(`${wkN(wk()).toUpperCase()} EDITION`);fitLine(c,kt,"$px 'Archivo Black'",44,W/2,212,"center");c.fillStyle=G;c.textAlign="center";c.fillText(kt,W/2,212)}});c.textAlign="left";if(S.logos.__cfp)await logoOrMono(c,"__cfp",90,200,90);
   let y=story?330:300;c.font="24px 'Archivo Black'";c.fillStyle="#9aa3b5";c.fillText("FIRST ROUND",40,y-20);c.fillText("FIRST-ROUND BYE",560,y-20);
@@ -3568,6 +3568,37 @@ async function gCFP(c){const F=gopt.field.split("\n").map(s=>s.trim()).filter(Bo
     y+=blk}
   y+=14;c.font="24px 'Archivo Black'";c.fillStyle="#9aa3b5";c.fillText("FIRST FOUR OUT",40,y+6);const oh=story?70:52;for(let i=0;i<O.length;i++){const x=i%2?560:40,yy=y+24+Math.floor(i/2)*(oh+10);await slot(O[i],i+1,x,yy,480,oh)}
   chrome(c,W,H);return{W,H}}
+/* 2026-12-06: full-screen 16:9 CFP bracket (live show). Drawn in a 1920x1080 space and scaled. */
+async function gCFPWide(c,F){const {W,H}=dims();bg(c,W,H);const G=GS.gold;const off=!!cfpFieldNow();
+  c.save();c.scale(W/1920,H/1080);
+  const T1=String(gopt.title||"").trim().toUpperCase()||"COLLEGE FOOTBALL PLAYOFF";c.textAlign="center";
+  inB(c,"head",()=>{const z=fitLine(c,T1,"$px Anton",112*(+GS.titleScale||100)/100,1500,118,"center");c.font=z+"px Anton";c.fillStyle="#fff";c.save();c.shadowColor="rgba(0,0,0,.5)";c.shadowBlur=16;c.fillText(T1,960,118);c.restore();
+    const kt=String(gopt.kicker||"").trim().toUpperCase()||(off?"OFFICIAL BRACKET · "+(Number(gopt.season)||new Date().getFullYear()):"BRACKETOLOGY · "+wkN(wk()).toUpperCase());c.font="600 30px Oswald";c.fillStyle=G;c.fillText(kt,960,162)});
+  c.textAlign="left";const bw=232,bh=96,r=14;
+  const line=(pts)=>{c.strokeStyle=G;c.lineWidth=5;c.lineJoin="round";c.beginPath();c.moveTo(pts[0][0],pts[0][1]);for(const q of pts.slice(1))c.lineTo(q[0],q[1]);c.stroke()};
+  async function box(x,y,w,h,n,seed,label){c.save();c.shadowColor="rgba(0,0,0,.45)";c.shadowBlur=18;c.shadowOffsetY=5;rr(c,x,y,w,h,r);c.fillStyle=n?teamFill(c,n,x,y,w,h):"rgba(8,10,16,.72)";c.fill();c.restore();
+    c.save();rr(c,x,y,w,h,r);c.strokeStyle=G;c.lineWidth=4;c.stroke();c.restore();
+    if(!n){if(label){c.font="600 22px Oswald";c.fillStyle="rgba(255,255,255,.32)";c.textAlign="center";c.fillText(label,x+w/2,y+h/2+8);c.textAlign="left"}return}
+    const t=T(n),ink=lum(t.c1)>.55?"#111":"#fff";c.font="64px Anton";c.fillStyle=seed<=4?(lum(t.c1)>.55?"#111":G):ink;c.textAlign="center";c.fillText(String(seed),x+46,y+h/2+23);c.textAlign="left";
+    c.save();rr(c,x,y,w,h,r);c.clip();await logoOrMono(c,n,x+w-h*.62-8,y+h/2,h*.86);c.restore();
+    const ab=(t.abbr||n).toUpperCase();const z=fit(c,ab,"$px Anton",26,86);c.font=z+"px Anton";c.fillStyle=ink;c.globalAlpha=.9;c.fillText(ab,x+86,y+h/2+z*.36);c.globalAlpha=1}
+  const X=(x,w,R)=>R?1920-x-w:x;
+  // one quarter of the bracket: bye seed vs winner of a/b
+  async function quarter(R,top,a,b,bye,byeBelow){const y0=top;const ya=y0,yb=y0+bh+30,yw=(ya+yb)/2,yby=byeBelow?yw+bh+32:yw-bh-32,yq=(yw+yby)/2;
+    const c0=X(60,bw,R),c1=X(332,bw,R),c2=X(604,bw,R);
+    await box(c0,ya,bw,bh,F[a-1],a);await box(c0,yb,bw,bh,F[b-1],b);await box(c1,yw,bw,bh,null,0,`${a}/${b} WINNER`);await box(c1,yby,bw,bh,F[bye-1],bye);await box(c2,yq,bw,bh,null,0,"QUARTERFINAL");
+    const e0=R?c0:c0+bw,m0=R?c0-20:c0+bw+20,s1=R?c1+bw:c1;line([[e0,ya+bh/2],[m0,ya+bh/2],[m0,yb+bh/2],[e0,yb+bh/2]]);line([[m0,yw+bh/2],[s1,yw+bh/2]]);
+    const e1=R?c1:c1+bw,m1=R?c1-20:c1+bw+20,s2=R?c2+bw:c2;line([[e1,yw+bh/2],[m1,yw+bh/2],[m1,yby+bh/2],[e1,yby+bh/2]]);line([[m1,yq+bh/2],[s2,yq+bh/2]]);
+    return {x:c2,y:yq}}
+  const L1=await quarter(false,216,9,8,1,true),L2=await quarter(false,676,12,5,4,false),R1=await quarter(true,216,10,7,2,true),R2=await quarter(true,676,11,6,3,false);
+  // semifinals → finalists → champion
+  const fy=(L1.y+L2.y)/2+bh/2-bh/2,fw=212;const fl=960-24-fw,fr=960+24;
+  for(const [A,B,R] of [[L1,L2,false],[R1,R2,true]]){const cx=A.x+bw/2;line([[cx,A.y+bh],[cx,B.y]]);const tx=R?fr+fw:fl;line([[cx,fy+bh/2],[R?fr+fw:fl,fy+bh/2]].map((q,i)=>i?[R?fr+fw:fl,q[1]]:q))}
+  await box(fl,fy,fw,bh,null,0,"SEMIFINAL WINNER");await box(fr,fy,fw,bh,null,0,"SEMIFINAL WINNER");
+  line([[fl+fw,fy+bh/2],[fr,fy+bh/2]]);const chy=fy+bh+70,chw=250,chh=118;line([[960,fy+bh/2],[960,chy]]);
+  c.save();c.shadowColor="rgba(0,0,0,.5)";c.shadowBlur=22;rr(c,960-chw/2,chy,chw,chh,r);c.fillStyle="rgba(8,10,16,.8)";c.fill();c.restore();c.save();rr(c,960-chw/2,chy,chw,chh,r);c.strokeStyle=G;c.lineWidth=6;c.stroke();c.restore();
+  c.textAlign="center";c.font="600 24px Oswald";c.fillStyle=G;c.fillText("NATIONAL CHAMPION",960,chy+chh/2+9);c.textAlign="left";
+  c.restore();chrome(c,W,H);return{W,H}}
 {const _k=kicker,_t=titleText,_c=chrome,_bg=bg,_bb=brandBadge;kicker=(c,...a)=>inB(c,"head",()=>_k(c,...a));titleText=(c,...a)=>inB(c,"head",()=>_t(c,...a));chrome=(c,...a)=>inB(c,"foot",()=>_c(c,...a));bg=(c,...a)=>inB(c,"bg",()=>_bg(c,...a));brandBadge=(c,...a)=>inBA(c,"badge",()=>_bb(c,...a))}
 let lastBlob=null,lastName="";
 
