@@ -3592,10 +3592,10 @@ async function gCFPWide(c,F){const {W,H}=dims();bg(c,W,H);const G=GS.gold;const 
     return {x:c2,y:yq}}
   const L1=await quarter(false,216,9,8,1,true),L2=await quarter(false,676,12,5,4,false),R1=await quarter(true,216,10,7,2,true),R2=await quarter(true,676,11,6,3,false);
   // semifinals → finalists → champion
-  const fy=(L1.y+L2.y)/2+bh/2-bh/2,fw=212;const fl=960-24-fw,fr=960+24;
-  for(const [A,B,R] of [[L1,L2,false],[R1,R2,true]]){const cx=A.x+bw/2;line([[cx,A.y+bh],[cx,B.y]]);const tx=R?fr+fw:fl;line([[cx,fy+bh/2],[R?fr+fw:fl,fy+bh/2]].map((q,i)=>i?[R?fr+fw:fl,q[1]]:q))}
-  await box(fl,fy,fw,bh,null,0,"SEMIFINAL WINNER");await box(fr,fy,fw,bh,null,0,"SEMIFINAL WINNER");
-  line([[fl+fw,fy+bh/2],[fr,fy+bh/2]]);const chy=fy+bh+70,chw=250,chh=118;line([[960,fy+bh/2],[960,chy]]);
+  const fy=(L1.y+L2.y)/2,fw=190;const fl=960-14-fw,fr=960+14;
+  for(const [A,B,R] of [[L1,L2,false],[R1,R2,true]]){const cx=A.x+bw/2;line([[cx,A.y+bh],[cx,B.y]]);line([[cx,fy+bh/2],[R?fr+fw:fl,fy+bh/2]])}
+  await box(fl,fy,fw,bh,null,0,"FINALIST");await box(fr,fy,fw,bh,null,0,"FINALIST");
+  line([[fl+fw,fy+bh/2],[fr,fy+bh/2]]);const chy=fy+bh+60,chw=226,chh=112;line([[960,fy+bh/2],[960,chy]]);
   c.save();c.shadowColor="rgba(0,0,0,.5)";c.shadowBlur=22;rr(c,960-chw/2,chy,chw,chh,r);c.fillStyle="rgba(8,10,16,.8)";c.fill();c.restore();c.save();rr(c,960-chw/2,chy,chw,chh,r);c.strokeStyle=G;c.lineWidth=6;c.stroke();c.restore();
   c.textAlign="center";c.font="600 24px Oswald";c.fillStyle=G;c.fillText("NATIONAL CHAMPION",960,chy+chh/2+9);c.textAlign="left";
   c.restore();chrome(c,W,H);return{W,H}}
@@ -3659,7 +3659,7 @@ async function gMatchWide(c,g,best){const {W,H}=dims();const ta=T(g.a),th=T(g.h)
   if(extra.length){const t=extra.map(e=>e.t).join("   ·   ");const sz=fit(c,t,"600 $px Oswald",Math.min(34,lh*.6),W-260);c.font="600 "+sz+"px Oswald";c.fillStyle=extra[0].col;c.textAlign="center";c.fillText(t,W/2,by+12+lh*(L.length+.5)+sz*.36)}c.textAlign="left";
   chrome(c,W,H);return{W,H}}
 /* ---------- Widescreen (16:9) live-show frame for tall templates ---------- */
-const NATIVEW=new Set(["meter","bestbet","matchup","poll","conf","bottom25","ratings","proj"]);const FRAMED=new Set(["upset","cfp","props","pickem","parlay","propparlay"]);let FRAMEGATE=false;
+const NATIVEW=new Set(["meter","bestbet","matchup","poll","conf","bottom25","ratings","proj","cfp"]);const FRAMED=new Set(["upset","props","pickem","parlay","propparlay"]);let FRAMEGATE=false;
 function frameGate(c){if(c.__fg)return;c.__fg=1;for(const m of ["fill","stroke","fillRect","strokeRect","fillText","strokeText","drawImage","putImageData"]){const o=c[m].bind(c);c[m]=(...a)=>{if(FRAMEGATE&&CURB!=="body")return;return o(...a)}}}
 function wideSub(){const g=curGame();if((gsel==="matchup"||gsel==="bestbet")&&g)return `${g.a.toUpperCase()} ${g.n?"VS":"AT"} ${g.h.toUpperCase()}${g.k?" · "+kick(g.k).toUpperCase():""}`;return `${wkN(wk()).toUpperCase()} · ${new Date().getFullYear()} SEASON`}
 function wideBgCols(){if(themeCols())return null;const g=curGame();if((gsel==="matchup"||gsel==="bestbet")&&g){const t=gsel==="bestbet"&&gopt.betkind!=="total"?T(g.pick):T(g.h);return teamBg(t.c1)}return null}
