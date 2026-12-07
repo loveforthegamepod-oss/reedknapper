@@ -1021,7 +1021,9 @@ function lum(h){h=String(h).replace("#","");if(h.length<6)return .5;const c=[0,2
 function fg(t){const a=lum(t.c1),b=lum(t.c2);const cr=(x,y)=>(Math.max(x,y)+.05)/(Math.min(x,y)+.05);return cr(a,b)>=2.2?t.c2:(a>.45?"#111111":"#ffffff")}
 const CONFESPN={"ACC":1,"Big 12":4,"Big Ten":5,"SEC":8,"Pac-12":9,"Conference USA":12,"Mid-American":15,"Mountain West":17,"FBS Independents":18,"Sun Belt":37,"American Athletic":151};const logoURL=(n,alt)=>{if(String(n).startsWith("conf|")){const L0=S.logos||{};if(!PUB&&L0[n])return "/_blob/"+L0[n];const ci=CONFESPN[String(n).slice(5)];return ci?`https://a.espncdn.com/i/teamlogos/ncaa_conf/500/${ci}.png`:null}if(PUB){if(n==="__brand")return "rk-logo.png?v=1";const E=S.espn&&S.espn.t;const id=E&&E[n];return id?`https://a.espncdn.com/i/teamlogos/ncaa/500/${id}.png`:null}const L=S.logos;const id=(alt??(typeof gopt!=="undefined"&&gopt.alt))&&L[n+"|alt"]?L[n+"|alt"]:L[n];return id?("/_blob/"+id):null};
 function badge(n,lg){const t=T(n),u=logoURL(n,false);return `<span class="tb${lg?" lg":""}" style="background:${u?"linear-gradient(160deg,"+t.c1+","+shade(t.c1,-.35)+")":t.c1};color:${fg(t)}" title="${esc(n)} · open team center" data-tm="${esc(n)}">${u?`<span class="lgx" style="--u:url('${u}')"><img src="${u}" alt="" data-n="${esc(n)}"></span>`:esc(t.abbr)}</span>`}
-const TRIM={};function trimURL(n){if(TRIM[n])return TRIM[n];TRIM[n]=loadImg(n).then(cv=>{if(!cv||!cv.getContext)return null;const o=document.createElement("canvas");o.width=o.height=192;const x=o.getContext("2d");x.imageSmoothingQuality="high";x.drawImage(cv,0,0,192,192);return o.toDataURL("image/png")}).catch(()=>null);return TRIM[n]}
+const TRIM={};function trimURL(n){if(TRIM[n])return TRIM[n];TRIM[n]=loadImg(n).then(cv=>{if(!cv||!cv.getContext)return null;const o=document.createElement("canvas");o.width=o.height=192;const x=o.getContext("2d");x.imageSmoothingQuality="high";
+  if(!String(n).startsWith("__")&&!String(n).startsWith("conf|")&&!document.documentElement.classList.contains("lg-no3d")){try{const sc=Math.min(150/cv.width,150/cv.height),w=cv.width*sc,h=cv.height*sc;const F=logoFx(cv,w,h,false,true,false);const fw=F.cv.width/F.k,fh=F.cv.height/F.k;const z=Math.min(192/fw,192/fh);x.drawImage(F.cv,(192-fw*z)/2,(192-fh*z)/2,fw*z,fh*z);return o.toDataURL("image/png")}catch(e){x.clearRect(0,0,192,192)}}
+  x.drawImage(cv,0,0,192,192);return o.toDataURL("image/png")}).catch(()=>null);return TRIM[n]}
 function fixLogos(){document.querySelectorAll(".lgx img[data-n]:not([data-t])").forEach(im=>{im.dataset.t="1";trimURL(im.dataset.n).then(u=>{if(!u)return;im.src=u;if(im.parentNode)im.parentNode.style.setProperty("--u",`url('${u}')`)})})}
 try{let FLT=null;new MutationObserver(()=>{clearTimeout(FLT);FLT=setTimeout(fixLogos,60)}).observe(document.documentElement,{childList:true,subtree:true})}catch(e){}
 function applyLogoCls(){const d=document.documentElement;d.classList.toggle("lg-no3d",GS.logo3d===false);d.classList.toggle("lg-noborder",GS.logoBorder===false)}
@@ -2921,16 +2923,27 @@ async function brandBadge(c,x,y,r){if(!GS.badge)return;[x,y,r]=bPos(x,y,r);const
   if(u){const i=await loadImg("__brand");if(i){const s=Math.max(2*r/i.width,2*r/i.height);c.drawImage(i,x-i.width*s/2,y-i.height*s/2,i.width*s,i.height*s)}}
   else{const g=c.createLinearGradient(x-r,y-r,x+r,y+r);g.addColorStop(0,"#58a6ff");g.addColorStop(1,"#161b22");c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r);c.fillStyle="#fff";c.textAlign="center";c.font=Math.round(r*.62)+"px Anton";c.fillText("RK",x,y+r*.12);c.font="700 "+Math.round(r*.2)+"px Oswald";c.fillText("REED KNAPPER",x,y+r*.48);c.textAlign="left"}
   c.restore();if(GS.badgeRing!=="none"){rr(c,x-r,y-r,2*r,2*r,R);c.lineWidth=Math.max(4,r*.07);c.strokeStyle=GS.badgeRing==="gold"?GS.gold:"#ffffff";c.stroke()}}
+/* 2026-12-06: sculpted bevel ("3D geometric" logos): height map from the logo's shape + its color edges, lit from the top-left. */
+function bevelize(cv,r,str){const W=cv.width,H=cv.height;const x=cv.getContext("2d",{willReadFrequently:true});let im;try{im=x.getImageData(0,0,W,H)}catch(e){return}const d=im.data,N=W*H;
+  let h=new Float32Array(N);for(let p=0;p<N;p++){const a=d[p*4+3]/255;const l=(d[p*4]*.3+d[p*4+1]*.59+d[p*4+2]*.11)/255;h[p]=a*(1+.45*l)}
+  const blur=(src,R)=>{const t=new Float32Array(N),o=new Float32Array(N),k=1/(2*R+1);
+    for(let y=0;y<H;y++){let acc=0;const row=y*W;for(let i=-R;i<=R;i++)acc+=src[row+Math.min(W-1,Math.max(0,i))];for(let xx=0;xx<W;xx++){t[row+xx]=acc*k;acc+=src[row+Math.min(W-1,xx+R+1)]-src[row+Math.max(0,xx-R)]}}
+    for(let xx=0;xx<W;xx++){let acc=0;for(let i=-R;i<=R;i++)acc+=t[Math.min(H-1,Math.max(0,i))*W+xx];for(let y=0;y<H;y++){o[y*W+xx]=acc*k;acc+=t[Math.min(H-1,y+R+1)*W+xx]-t[Math.max(0,y-R)*W+xx]}}return o};
+  h=blur(blur(h,r),Math.max(1,r>>1));const S=(str||1)*r*1.15;
+  for(let y=1;y<H-1;y++)for(let xx=1;xx<W-1;xx++){const p=y*W+xx,a=d[p*4+3];if(!a)continue;const gx=h[p+1]-h[p-1],gy=h[p+W]-h[p-W];let sh=(gx*.85+gy)*S;
+    if(sh>0){const f=Math.min(.62,sh);d[p*4]+= (255-d[p*4])*f;d[p*4+1]+=(255-d[p*4+1])*f;d[p*4+2]+=(255-d[p*4+2])*f}
+    else if(sh<0){const f=Math.min(.55,-sh);d[p*4]*=1-f;d[p*4+1]*=1-f;d[p*4+2]*=1-f}}
+  x.putImageData(im,0,0)}
 function logoFx(i,w,h,brd,d3,alt){const key=`${Math.round(w)}x${Math.round(h)}|${brd?1:0}${d3?1:0}${alt?1:0}`;i._fx=i._fx||{};if(i._fx[key])return i._fx[key];
-  const k=2,W0=Math.max(1,Math.round(w*k)),H0=Math.max(1,Math.round(h*k)),sz=Math.max(w,h);const t=brd?Math.max(1.5,sz*.03)*k:0,dep=d3?Math.max(3,sz*.075)*k:0,pad=Math.ceil(t+2*k);
+  const k=2,W0=Math.max(1,Math.round(w*k)),H0=Math.max(1,Math.round(h*k)),sz=Math.max(w,h);const t=brd?Math.max(1.5,sz*.03)*k:0,dep=d3?Math.max(3,sz*.06)*k:0,pad=Math.ceil(t+2*k);
   const cw=W0+2*pad+Math.ceil(dep*.5),ch=H0+2*pad+Math.ceil(dep);const mk=()=>{const c=document.createElement("canvas");c.width=cw;c.height=ch;return c};
   const sil=logoSil(i);const shape=mk(),sx=shape.getContext("2d");if(t){for(let a=0;a<24;a++){const an=a*Math.PI/12;sx.drawImage(sil,pad+Math.cos(an)*t,pad+Math.sin(an)*t,W0,H0)}for(let a=0;a<12;a++){const an=a*Math.PI/6;sx.drawImage(sil,pad+Math.cos(an)*t*.5,pad+Math.sin(an)*t*.5,W0,H0)}}sx.drawImage(sil,pad,pad,W0,H0);
   const tint=(src,col)=>{const c=mk(),x=c.getContext("2d");x.drawImage(src,0,0);x.globalCompositeOperation="source-in";x.fillStyle=col;x.fillRect(0,0,cw,ch);return c};
   const out=mk(),o=out.getContext("2d");
-  if(d3){const dk=tint(shape,"#0d0f14"),md=tint(shape,"#2b2f38");const steps=Math.max(4,Math.round(dep/k));for(let s2=steps;s2>=1;s2--){const f=s2/steps;o.drawImage(s2===1?md:dk,dep*.5*f,dep*f)}}
+  if(d3){const dk=(()=>{const c=mk(),x=c.getContext("2d");if(t)x.drawImage(tint(shape,"#0d0f14"),0,0);x.drawImage(i,pad,pad,W0,H0);x.globalCompositeOperation="source-atop";x.fillStyle="rgba(5,7,12,.72)";x.fillRect(0,0,cw,ch);return c})();const steps=Math.max(4,Math.round(dep/k));for(let s2=steps;s2>=1;s2--){const f=s2/steps;o.drawImage(dk,dep*.35*f,dep*.75*f)}}
   if(t){o.drawImage(tint(shape,alt?rimCol(i):"#ffffff"),0,0)}
   {const lg=document.createElement("canvas");lg.width=cw;lg.height=ch;const lx=lg.getContext("2d");lx.drawImage(i,pad,pad,W0,H0);
-   if(d3){lx.globalCompositeOperation="source-atop";const g=lx.createLinearGradient(0,pad,0,pad+H0);g.addColorStop(0,"rgba(255,255,255,.42)");g.addColorStop(.38,"rgba(255,255,255,.08)");g.addColorStop(.5,"rgba(255,255,255,0)");g.addColorStop(1,"rgba(0,0,0,.28)");lx.fillStyle=g;lx.fillRect(0,0,cw,ch)}
+   if(d3){bevelize(lg,Math.max(2,Math.round(sz*k*.032)));lx.globalCompositeOperation="source-atop";const g=lx.createLinearGradient(pad,pad,pad+W0*.6,pad+H0);g.addColorStop(0,"rgba(255,255,255,.22)");g.addColorStop(.45,"rgba(255,255,255,.04)");g.addColorStop(.55,"rgba(255,255,255,0)");g.addColorStop(1,"rgba(0,0,0,.16)");lx.fillStyle=g;lx.fillRect(0,0,cw,ch)}
    o.drawImage(lg,0,0)}
   if(d3&&t){/* subtle highlight on the top edge of the white rim */o.save();o.globalCompositeOperation="source-atop";const g2=o.createLinearGradient(0,0,0,ch);g2.addColorStop(0,"rgba(255,255,255,.0)");g2.addColorStop(1,"rgba(0,0,0,.12)");o.fillStyle=g2;o.fillRect(0,0,cw,ch);o.restore()}
   const res={cv:out,pad:pad/k,k};i._fx[key]=res;return res}
