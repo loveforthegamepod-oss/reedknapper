@@ -2496,11 +2496,11 @@ async function gHeisCmp(c){await hcStatsLoad();if(!HSO)try{await heisOdds()}catc
     ["TOTAL YARDS",d=>d.has?hcFmt(d.ty):"—",d=>d.has?d.ty:-1,1],
     ["TOTAL TOUCHDOWNS",d=>d.has?String(d.ttd):"—",d=>d.has?d.ttd:-1,1],
     ...(any(d=>d.py)?[["PASSING",d=>d.py?`${hcFmt(d.py)} YDS · ${d.ptd||0} TD · ${d.int||0} INT`:"—",d=>d.py||-1,1],["COMP % · YDS/ATT",d=>d.pct?`${(d.pct*100).toFixed(1)}% · ${d.ypa!=null?d.ypa.toFixed(1):"—"}`:"—",d=>d.ypa??-1,1]]:[]),
-    ...(any(d=>d.ry&&d.car>=20?d.ry:null)?[["RUSHING",d=>d.car?`${hcFmt(d.ry)} YDS · ${d.rtd||0} TD`:"—",d=>d.car?d.ry:-1e9,1]]:[]),
+    ...(any(d=>d.ry&&d.car>=20?d.ry:null)?[["RUSHING",d=>d.car>=10?`${hcFmt(d.ry)} YDS · ${d.rtd||0} TD`:"—",d=>d.car>=10?d.ry:-1e9,1]]:[]),
     ...(any(d=>d.recs>=10?d.cy:null)?[["RECEIVING",d=>d.recs>=5?`${d.recs} REC · ${hcFmt(d.cy)} YDS · ${d.ctd||0} TD`:"—",d=>d.recs>=5?d.cy:-1,1]]:[]),
     ["PRODUCTION RANK",d=>d.r.srk||d.r.prev?`#${d.r.srk||d.r.prev} · ${(+d.r.tot||0).toFixed(0)} PPA`:"—",d=>-(d.r.srk||d.r.prev||999),1]];
   const lr=rows.map(R=>{const v=D.map(d=>R[2](d));const mx=Math.max(...v);return v.map(x=>x===mx&&mx>-1&&v.filter(y=>y===mx).length<n)});
-  const side=W>=H,foot=H>W*1.4?190:side?128:130;const x0=side?40:40,gap=side?18:14;const top=rt(side?(W>H*1.3?236:240):276);
+  const side=W>=H,foot=H>W*1.4?200:150;const x0=40,gap=side?18:14;const top=rt(side?(W>H*1.3?262:250):276);
   const lw=side?(W>H*1.3?300:240):0;const cw=(W-x0*2-lw-(side?gap:0)-gap*(n-1))/n;const avail=H-foot-top;
   const ph=Math.round(avail*(side?.44:.42));const rowsTop=top+ph+(side?16:20);const rh=(H-foot-rowsTop)/rows.length;
   for(let i=0;i<n;i++){const d=D[i],r=d.r;const X=x0+lw+(side?gap:0)+i*(cw+gap),Y=top;const t=T(r.team||"");
@@ -2524,7 +2524,7 @@ async function gHeisCmp(c){await hcStatsLoad();if(!HSO)try{await heisOdds()}catc
     const cy0=side?y+3:y+rh*.32,chh=side?rh-6:rh*.64;
     for(let i=0;i<n;i++){const X=x0+lw+(side?gap:0)+i*(cw+gap);const lead=lr[k][i];c.save();rr(c,X,cy0,cw,chh,12);c.fillStyle=lead?"rgba(121,192,255,.2)":"rgba(0,0,0,.3)";c.fill();if(lead){c.strokeStyle=GS.gold;c.lineWidth=2.5;c.stroke()}c.restore();
       const v=String(R[1](D[i]));const z=fit(c,v,"$px Anton",Math.min(side?34:36,chh*.62),cw-22);c.font=z+"px Anton";c.fillStyle=lead?GS.gold:"#fff";c.textAlign="center";c.fillText(v,X+cw/2,cy0+chh/2+z*.36);c.textAlign="left"}}
-  {const t=`Stats: ${HSTATS&&HSTATS.src?HSTATS.src:"CFBD"} · odds = live Heisman market, % = Reed's blend (85% odds + 15% production) · photos: owner-supplied`;const z=fit(c,t,"$px 'IBM Plex Sans'",18,W-128);c.font=z+"px 'IBM Plex Sans'";c.fillStyle="rgba(255,255,255,.5)";c.fillText(t,64,H-foot+34)}
+  {const t=`Stats: ${HSTATS&&HSTATS.src?HSTATS.src:"CFBD"} · odds = live Heisman market, % = Reed's blend (85% odds + 15% production) · photos: owner-supplied`;const z=fit(c,t,"$px 'IBM Plex Sans'",18,W-128);c.font=z+"px 'IBM Plex Sans'";c.fillStyle="rgba(255,255,255,.5)";c.fillText(t,64,H-foot+26)}
   chrome(c,W,H);return{W,H}}
 GT.push({k:"heiscmp",n:"Heisman résumé comparison",d:"2–4 candidates side by side, with your photos"});try{TDEF.heiscmp=TDEF.heiscmp||"lftg";SDEF.heiscmp=["portrait","wide","square","story"]}catch(e){}
 GT.push({k:"rescmp",n:"Résumé comparison",d:"2–4 teams' résumés side by side"});try{TDEF.rescmp=TDEF.rescmp||"lftg";SDEF.rescmp=["portrait","wide","square","story"]}catch(e){}
