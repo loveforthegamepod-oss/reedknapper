@@ -2474,7 +2474,7 @@ let HSTATS=null,HSTATSP=null;
 function hcStatsLoad(){if(HSTATS)return Promise.resolve(HSTATS);if(!HSTATSP)HSTATSP=dfetch("data/heisstats.json",{cache:"no-store"}).then(r=>r&&r.ok?r.json():null).catch(()=>null).then(j=>{HSTATS=j||{p:{}};return HSTATS});return HSTATSP}
 function hcList(){let B=[];try{B=heisBlend()}catch(e){}const R=(S.heisman&&S.heisman.rows)||[];const seen=new Set(),out=[];for(const r of [...B,...R]){const k=r.n+"|"+r.team;if(seen.has(k))continue;seen.add(k);out.push(r)}return out}
 function hcSel(){const L=hcList();const K=["hc1","hc2","hc3","hc4"].map(k=>gopt[k]).filter(x=>x&&x!=="—");return K.map(k=>L.find(r=>r.n+"|"+r.team===k)).filter(Boolean)}
-function hcOpts(){const L=hcList();if(!L.length)return '<p class="small muted">Loading the Reed’s Heisman Watch…</p>';if(!gopt.hc1&&!gopt.hc2){L.slice(0,4).forEach((r,i)=>gopt["hc"+(i+1)]=r.n+"|"+r.team)}
+function hcOpts(){if(typeof HSO!=="undefined"&&!HSO&&!hcOpts._w){hcOpts._w=1;heisOdds().then(()=>{if(gopt.hcAuto){delete gopt.hc1;delete gopt.hc2}if(gsel==="heiscmp"){renderGfxOpts();try{queueBuild(0)}catch(_){}}}).catch(()=>{})}const L=hcList();if(!L.length)return '<p class="small muted">Loading the Reed’s Heisman Watch…</p>';if(!gopt.hc1&&!gopt.hc2){L.slice(0,4).forEach((r,i)=>gopt["hc"+(i+1)]=r.n+"|"+r.team);gopt.hcAuto=!HSO}
   const opts=[["—","— none —"],...L.map(r=>[r.n+"|"+r.team,`${r.n} · ${r.pos} · ${r.team}`])];
   const one=i=>{const k="hc"+i,cur=gopt[k]&&gopt[k]!=="—"?gopt[k].split("|")[0]:"";const has=cur&&HEADS[pnk(cur)];return `<div class="hcSlot"><label for="go-${k}">Player ${i}</label>${sel("go-"+k,opts,gopt[k]||"—")}<div class="controls" style="margin-top:4px"><input type="file" accept="image/*" id="hcF${i}" data-i="${i}" style="max-width:220px"><button class="btn" type="button" data-hcdel="${i}"${has?"":" disabled"}>Remove photo</button></div><p class="small muted" style="margin:2px 0 8px">${cur?(has?"Photo saved for "+esc(cur)+".":"No photo for "+esc(cur)+" yet: shows the team logo."):""}</p></div>`};
   return `<p class="small muted">Up to four Heisman candidates side by side: odds, team record, season stats and production. Highlighted = best in the row. Upload a photo for each player (one you have the rights to use). Photos stay on this device only and are reused whenever that player appears.</p>${[1,2,3,4].map(one).join("")}
@@ -2511,11 +2511,12 @@ async function gHeisCmp(c){await hcStatsLoad();if(!HSO)try{await heisOdds()}catc
     const fd=c.createLinearGradient(0,Y+imgH*.55,0,Y+imgH);fd.addColorStop(0,"rgba(8,10,16,0)");fd.addColorStop(1,"rgba(8,10,16,.92)");c.fillStyle=fd;c.fillRect(X,Y+imgH*.55,cw,imgH*.45+1);
     c.fillStyle="rgba(8,10,16,.92)";c.fillRect(X,Y+imgH,cw,plate);c.fillStyle=t.c1;c.fillRect(X,Y+imgH,cw,5);
     const parts=String(r.n).split(" ");const first=parts.length>1?parts.slice(0,-1).join(" "):"",last=parts[parts.length-1];
-    const z1=fit(c,first.toUpperCase(),"600 $px Oswald",Math.min(30,plate*.26),cw-28);c.font="600 "+z1+"px Oswald";c.fillStyle="rgba(255,255,255,.8)";c.textAlign="center";if(first)c.fillText(first.toUpperCase(),X+cw/2,Y+imgH-plate*.02-Math.min(56,plate*.62)*.95);
-    const z2=fit(c,last.toUpperCase(),"$px Anton",Math.min(60,plate*.55),cw-28);c.font=z2+"px Anton";c.fillStyle="#fff";c.fillText(last.toUpperCase(),X+cw/2,Y+imgH-10);
+    const z2=fit(c,last.toUpperCase(),"$px Anton",Math.min(60,plate*.55),cw-28);const lb=Y+imgH-12;c.textAlign="center";
+    const z1=fit(c,first.toUpperCase(),"600 $px Oswald",Math.min(28,plate*.24),cw-28);c.font="600 "+z1+"px Oswald";c.fillStyle="rgba(255,255,255,.85)";if(first){c.save();c.shadowColor="rgba(0,0,0,.6)";c.shadowBlur=6;c.fillText(first.toUpperCase(),X+cw/2,lb-z2*1.02-4);c.restore()}
+    c.font=z2+"px Anton";c.fillStyle="#fff";c.save();c.shadowColor="rgba(0,0,0,.6)";c.shadowBlur=8;c.fillText(last.toUpperCase(),X+cw/2,lb);c.restore();
     const sub=`${r.pos||""}${r.team?" · "+(t.abbr||r.team).toUpperCase():""}`;const z3=fit(c,sub,"600 $px Oswald",Math.min(28,plate*.3),cw-28);c.font="600 "+z3+"px Oswald";c.fillStyle=GS.gold;c.fillText(sub,X+cw/2,Y+imgH+5+plate*.5+z3*.36);c.textAlign="left";
     c.restore();
-    if(r.team){const ls=Math.min(84,cw*.24);c.save();await logoOrMono(c,r.team,X+ls*.62,Y+ls*.62,ls);c.restore()}
+    if(r.team&&HEADS[pnk(r.n)]){const ls=Math.min(84,cw*.24);c.save();await logoOrMono(c,r.team,X+ls*.62,Y+ls*.62,ls);c.restore()}
     c.save();rr(c,X,Y,cw,ph,18);c.strokeStyle=i===0?GS.gold:"rgba(255,255,255,.22)";c.lineWidth=i===0?0:2;if(i>0)c.stroke();c.restore()}
   for(let k=0;k<rows.length;k++){const R=rows[k],y=rowsTop+k*rh;
     if(side){c.save();rr(c,x0,y+3,lw,rh-6,12);c.fillStyle="rgba(0,0,0,.38)";c.fill();c.restore();const z=fit(c,R[0],"600 $px Oswald",Math.min(28,rh*.4),lw-28);c.font="600 "+z+"px Oswald";c.fillStyle="rgba(255,255,255,.82)";c.fillText(R[0],x0+18,y+rh/2+z*.36)}
