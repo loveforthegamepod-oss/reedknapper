@@ -2424,7 +2424,7 @@ async function gBrPath(c){const B=brField();if(!B||!B.f||B.f.filter(Boolean).len
       c.font="600 "+Math.round(ls*.42)+"px Oswald";c.fillStyle="rgba(255,255,255,.6)";c.textAlign="center";c.fillText(String(F.indexOf(t)+1),X+pad+ls*.3,y+rh/2+ls*.15);c.textAlign="left";
       await roLogo(c,t,X+pad+ls*.68,y+(rh-ls)/2,ls);
       const pct=pc(p);const pz=Math.round(Math.min(rh*.66,wide?56:36));c.font=pz+"px Anton";const pw=c.measureText(pct).width;c.fillStyle=fav?GS.gold:"rgba(255,255,255,.9)";c.textAlign="right";c.fillText(pct,X+cw-pad,y+rh/2+pz*.36);c.textAlign="left";
-      const nm=nameMode==="name"?String(t).toUpperCase():String(T(t).abbr||t).toUpperCase();const nx=X+pad+ls*1.78;const nz=fit(c,nm,"$px Anton",Math.round(Math.min(rh*.56,wide?46:28)),X+cw-pad-pw-12-nx);c.font=nz+"px Anton";c.fillStyle=fav?GS.gold:"#fff";c.fillText(nm,nx,y+rh/2+nz*.36)}
+      if(nameMode!=="name")continue;const nm=String(t).toUpperCase();const nx=X+pad+ls*1.78;const nz=fit(c,nm,"$px Anton",Math.round(Math.min(rh*.56,wide?46:28)),X+cw-pad-pw-12-nx);c.font=nz+"px Anton";c.fillStyle=fav?GS.gold:"#fff";c.fillText(nm,nx,y+rh/2+nz*.36)}
     if(note){const z=fit(c,note,"500 $px 'IBM Plex Sans'",nzH*.8,cw-pad*2);c.font="500 "+z+"px 'IBM Plex Sans'";c.fillStyle="rgba(255,255,255,.55)";c.fillText(note,X+pad,Y+h-pad)}}
   // first round
   for(let i=0;i<4;i++){const m=R.r1[i];const p=brP(m.a,m.b,m.a);const g=brGame(m.a,m.b);let note=null;
