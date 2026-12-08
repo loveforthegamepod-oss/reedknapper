@@ -2418,8 +2418,8 @@ async function gBrPath(c){const B=brField();if(!B||!B.f||B.f.filter(Boolean).len
   const pc=x=>x>=.995?">99%":x<.005&&x>0?"<1%":Math.round(x*100)+"%";const top2=D=>Object.entries(D).sort((a,b)=>b[1]-a[1]).slice(0,2);
   const hz=wide?26:20;c.font="600 "+hz+"px Oswald";c.fillStyle="rgba(255,255,255,.7)";(wide?["FIRST ROUND · WIN %","QUARTERFINALS · TO REACH SEMIS","SEMIFINALS · TO REACH FINAL","TITLE · TO WIN IT ALL"]:["FIRST ROUND","QUARTERS","SEMIS","TITLE"]).forEach((l,i)=>{const lz=fit(c,l,"600 $px Oswald",hz,cw-8);c.font="600 "+lz+"px Oswald";c.fillText(l,x0+i*(cw+gap)+4,top+hz*.9)});
   const t0=top+hz*1.6,vg=wide?14:10,ch=(H-foot-t0-vg*3)/4;const nameMode=cw>330?"name":"abbr";
-  async function card(X,Y,h,label,rows,note){roPanel(c,X,Y,cw,h);const pad=wide?18:10;const lz=fit(c,label,"600 $px Oswald",wide?19:14,cw-pad*2);c.font="600 "+lz+"px Oswald";c.fillStyle="rgba(255,255,255,.6)";c.fillText(label,X+pad,Y+pad+lz*.85);
-    const nzH=note?(wide?22:15):0;const ry0=Y+pad+lz*1.35,rh=(h-(ry0-Y)-pad-nzH-(note?6:0))/2;
+  async function card(X,Y,h,label,rows,note){roPanel(c,X,Y,cw,h);const pad=wide?14:9;const lz=fit(c,label,"600 $px Oswald",wide?17:13,cw-pad*2);c.font="600 "+lz+"px Oswald";c.fillStyle="rgba(255,255,255,.6)";c.fillText(label,X+pad,Y+pad+lz*.85);
+    const nzH=note?(wide?19:13):0;const ry0=Y+pad+lz*1.2,rh=(h-(ry0-Y)-pad-nzH-(note?6:0))/2;
     for(let i=0;i<rows.length;i++){const [t,p,fav]=rows[i];const y=ry0+i*rh;const ls=Math.min(rh*.92,wide?92:70);
       c.font="600 "+Math.round(ls*.42)+"px Oswald";c.fillStyle="rgba(255,255,255,.6)";c.textAlign="center";c.fillText(String(F.indexOf(t)+1),X+pad+ls*.3,y+rh/2+ls*.15);c.textAlign="left";
       await roLogo(c,t,X+pad+ls*.68,y+(rh-ls)/2,ls);
