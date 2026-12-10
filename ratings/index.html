@@ -1434,9 +1434,10 @@ async function wkBox(eid,box){if(!box.hidden){box.hidden=true;return}box.hidden=
 function wkNavSync(){const cw=curWk();const w=BW??cw;$("wkLbl").textContent=w?(BW==null||BW===cw?`${wkN(w)} · this week`:`${wkN(w)}`):"This week";$("wkPrev").disabled=!w||w<=1;$("wkNext").disabled=!w||wkStep(w,1)==null;$("wkNow").hidden=BW==null||BW===cw;
   document.querySelectorAll("#v-board .controls").forEach(c=>c.style.display=(BW==null||BW===cw)?"":"none")}
 /* step between weeks; the postseason (week POSTW) sits right after the last regular week (16) */
-function wkStep(w,d){const cw=curWk(),last=16,post=cw&&cw>=POSTW?cw:null;
+function wkLast(){let m=0;try{for(const q of (WKJ&&WKJ.g)||[])if(!q[2]&&q[1]>m)m=q[1]}catch(e){}const cw=curWk();if(cw&&cw<POSTW&&cw>m)m=cw;return Math.min(16,Math.max(m,15))}
+function wkStep(w,d){const cw=curWk(),last=wkLast(),post=cw&&cw>=POSTW?cw:null;
   if(d<0){if(w>=POSTW)return last;return w>1?w-1:null}
-  if(w<last)return w+1;if(w===last&&post)return post;return null}
+  if(w>=POSTW)return null;if(w<last)return w+1;if(w===last&&post)return post;return null}
 function wkGo(w){const cw=curWk();BW=(w===cw)?null:w;wkNavSync();renderBoard()}
 try{$("wkPrev").addEventListener("click",()=>{const n=wkStep(BW??curWk(),-1);if(n!=null)wkGo(n)});$("wkNext").addEventListener("click",()=>{const n=wkStep(BW??curWk(),1);if(n!=null)wkGo(n)});$("wkNow").addEventListener("click",()=>wkGo(curWk()));
   $("boardList").addEventListener("click",e=>{const r=e.target.closest(".row.arc");if(!r)return;const b=$("bx_"+r.dataset.eid);if(b)wkBox(r.dataset.eid,b)})}catch(e){}
