@@ -1597,10 +1597,13 @@ $("ieSave").addEventListener("click",async()=>{const n=$("ieName").value.trim();
 const GHR={o:"loveforthegamepod-oss",r:"lftg-feed",b:"data"};
 let GHRL=0;/* api.github.com rate-limited until this time (ms); go straight to raw until then */
 function ghRaw(f){return fetch(`https://raw.githubusercontent.com/${GHR.o}/${GHR.r}/${GHR.b}/${f}?t=${Date.now()}`,{cache:"no-store"})}
-function ghApi(f){if(Date.now()<GHRL)return ghRaw(f);
-  /* no cache-buster + no-cache: the browser revalidates with the ETag, so an unchanged file comes back 304 (no body, not counted against GitHub's hourly limit) */
-  return fetch(`https://api.github.com/repos/${GHR.o}/${GHR.r}/contents/${f}?ref=${GHR.b}`,{headers:{Accept:"application/vnd.github.raw+json"},cache:"no-cache"}).then(r=>{if(r.ok)return r;
-    if(r.status===403||r.status===429){const t=+r.headers.get("x-ratelimit-reset");GHRL=t>0?t*1000:Date.now()+15*60e3}return ghRaw(f)}).catch(()=>ghRaw(f))}
+function ghApi(f){
+  /* Only the 90-second live feed needs the API's freshness. Everything else (hourly core data, page files) comes from raw.githubusercontent.com, which has no hourly cap; the API is its backup. GitHub allows 60 API calls per hour per visitor IP, and an unchanged file still counts. */
+  const api=()=>fetch(`https://api.github.com/repos/${GHR.o}/${GHR.r}/contents/${f}?ref=${GHR.b}`,{headers:{Accept:"application/vnd.github.raw+json"},cache:"no-cache"}).then(r=>{if(!r.ok&&(r.status===403||r.status===429)){const t=+r.headers.get("x-ratelimit-reset");GHRL=t>0?t*1000:Date.now()+15*60e3}return r});
+  if(f!=="live.json")return ghRaw(f).then(r=>r.ok||Date.now()<GHRL?r:api().catch(()=>r)).catch(()=>Date.now()<GHRL?null:api());
+  /* live: API first (no cache-buster, so the browser revalidates by ETag and an unchanged file has no body), raw if the API is capped or down */
+  if(Date.now()<GHRL)return ghRaw(f);
+  return api().then(r=>r.ok?r:ghRaw(f)).catch(()=>ghRaw(f))}
 function dfetch(u,o){if(PUB&&/^data\//.test(u))return ghApi("files/"+u.slice(5));return fetch(u,o)}
 let PUBU=null;
 /* header stamp: flag the feed when it hasn't refreshed in 3 h */
