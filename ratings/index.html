@@ -1431,10 +1431,14 @@ async function wkBox(eid,box){if(!box.hidden){box.hidden=true;return}box.hidden=
     const L=(j.leaders||[]);if(L.length){h+='<h4>Leaders</h4><div class="ld">'+L.map(t=>`<div><b>${esc(nm(t.team))}</b>`+(t.leaders||[]).slice(0,3).map(c=>{const x=(c.leaders||[])[0];return x?`<div>${esc(c.displayName)}: ${esc((x.athlete||{}).displayName||"")} — ${esc(x.displayValue||"")}</div>`:""}).join("")+`</div>`).join("")+'</div>'}
     if(WKINFO[eid])h=gameRecap(WKINFO[eid],j)+h;h+=`<div class="muted small" style="margin-top:6px">Source: ESPN</div>`;
     if(comp.status&&comp.status.type&&comp.status.type.completed)BXC[eid]=h;box.innerHTML=h}catch(e){box.innerHTML='<span class="muted">Box score not available right now.</span>'}}
-function wkNavSync(){const cw=curWk();const w=BW??cw;$("wkLbl").textContent=w?(BW==null||BW===cw?`${wkN(w)} · this week`:`${wkN(w)}`):"This week";$("wkPrev").disabled=!w||w<=1;$("wkNext").disabled=!w||w>=16;$("wkNow").hidden=BW==null||BW===cw;
+function wkNavSync(){const cw=curWk();const w=BW??cw;$("wkLbl").textContent=w?(BW==null||BW===cw?`${wkN(w)} · this week`:`${wkN(w)}`):"This week";$("wkPrev").disabled=!w||w<=1;$("wkNext").disabled=!w||wkStep(w,1)==null;$("wkNow").hidden=BW==null||BW===cw;
   document.querySelectorAll("#v-board .controls").forEach(c=>c.style.display=(BW==null||BW===cw)?"":"none")}
+/* step between weeks; the postseason (week POSTW) sits right after the last regular week (16) */
+function wkStep(w,d){const cw=curWk(),last=16,post=cw&&cw>=POSTW?cw:null;
+  if(d<0){if(w>=POSTW)return last;return w>1?w-1:null}
+  if(w<last)return w+1;if(w===last&&post)return post;return null}
 function wkGo(w){const cw=curWk();BW=(w===cw)?null:w;wkNavSync();renderBoard()}
-try{$("wkPrev").addEventListener("click",()=>{const w=(BW??curWk());if(w>1)wkGo(w-1)});$("wkNext").addEventListener("click",()=>{const w=(BW??curWk());if(w<16)wkGo(w+1)});$("wkNow").addEventListener("click",()=>wkGo(curWk()));
+try{$("wkPrev").addEventListener("click",()=>{const n=wkStep(BW??curWk(),-1);if(n!=null)wkGo(n)});$("wkNext").addEventListener("click",()=>{const n=wkStep(BW??curWk(),1);if(n!=null)wkGo(n)});$("wkNow").addEventListener("click",()=>wkGo(curWk()));
   $("boardList").addEventListener("click",e=>{const r=e.target.closest(".row.arc");if(!r)return;const b=$("bx_"+r.dataset.eid);if(b)wkBox(r.dataset.eid,b)})}catch(e){}
 let bf="all";
 function renderBoard(){try{wkNavSync()}catch(e){}if(BW!=null&&BW!==curWk()){renderArchive(BW);return}const q=$("boardQ").value.trim().toLowerCase();let G=games();if(q)G=G.filter(g=>(g.a+" "+g.h).toLowerCase().includes(q));
