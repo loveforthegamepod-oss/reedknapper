@@ -977,6 +977,8 @@ td,th,.num,input[type=number]{font-variant-numeric:tabular-nums}
 }
 .pill.p-bb::after{animation-iteration-count:2}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
+#stamp .stale{color:#f5b84d;font-weight:600}
+.ppFinal{display:block;margin:0 0 8px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:color-mix(in srgb,var(--accent) 10%,transparent);color:var(--text,#e6edf3);font-weight:600}
 </style>
   </section>
 
@@ -1048,7 +1050,9 @@ function applyLogoCls(){const d=document.documentElement;d.classList.toggle("lg-
 function shade(h,p){h=String(h).replace("#","");if(h.length<6)return "#"+h;const n=[0,2,4].map(i=>parseInt(h.substr(i,2),16));const r=n.map(v=>Math.round(p<0?v*(1+p):v+(255-v)*p));return "#"+r.map(v=>Math.max(0,Math.min(255,v)).toString(16).padStart(2,"0")).join("")}
 const hfv=v=>{const r=Math.round(Math.abs(+v)*2)/2;return r%1?r.toFixed(1):String(r)},hfs=v=>v==null||v===""||isNaN(+v)?v:(+v<0?"−":"")+hfv(v),favTxt=(g,m)=>m==null?"—":Math.round(Math.abs(m)*2)===0?"Pick'em":m>0?`${g.a} −${hfv(m)}`:`${g.h} −${hfv(m)}`;
 const isLive=g=>!g.done&&(!g.k||new Date(g.k).getTime()>Date.now());
-function allGames(){let G=(S.games&&S.games.length?S.games:(S.board&&S.board.games)||[]).slice();G.sort((x,y)=>String(x.k).localeCompare(String(y.k)));G=llApply(G);/* ESPN finals mark games done right away; the hub confirms within the hour */try{if(typeof ESPNL!=="undefined"&&ESPNL.u&&Date.now()-ESPNL.u<20*60e3){G=G.map(g=>{if(g.done)return g;const e=ESPNL.g[String(g.id)];return e&&e.done?Object.assign({},g,{done:true,final:{ap:e.as,hp:e.hs},espnFinal:true}):g})}}catch(e){}return G}
+function allGames(){let G=(S.games&&S.games.length?S.games:(S.board&&S.board.games)||[]).slice();G.sort((x,y)=>String(x.k).localeCompare(String(y.k)));G=llApply(G);/* games past kickoff the hub never closed (night games): take the CFBD final from weeks.json by game id. Scores only; pre-kickoff numbers untouched */
+  try{if(WKJ&&WKJ.g&&WKJ.g.length){if(!WKJ.byId){WKJ.byId={};for(const q of WKJ.g)WKJ.byId[q[0]]=q}const now=Date.now();G=G.map(g=>{if(g.done&&g.final)return g;const q=WKJ.byId[String(g.id)];return q&&q[5]!=null&&q[6]!=null&&Date.parse(g.k)<now?Object.assign({},g,{done:true,final:{ap:q[5],hp:q[6]},cfbdFinal:true}):g})}else if(!WKJP&&typeof wkArchive==="function"){wkArchive().then(d=>{if(d&&d.g&&d.g.length)setTimeout(()=>{try{renderAll()}catch(e){}},0)})}}catch(e){}
+  /* ESPN finals mark games done right away; the hub confirms within the hour */try{if(typeof ESPNL!=="undefined"&&ESPNL.u&&Date.now()-ESPNL.u<20*60e3){G=G.map(g=>{if(g.done)return g;const e=ESPNL.g[String(g.id)];return e&&e.done?Object.assign({},g,{done:true,final:{ap:e.as,hp:e.hs},espnFinal:true}):g})}}catch(e){}return G}
 function games(){return curWeekGames()}
 
 /* Confidence: each pick's backtest bucket (2021–26, graded at the opener) */
@@ -1375,7 +1379,7 @@ function gameRecap(info,j){try{const bt=((j.boxscore||{}).teams||[]);const A=bt.
 let BW=null;const WKC={},BXC={},WKINFO={};
 const SEASONY=(d=>d.getUTCMonth()<6?d.getUTCFullYear()-1:d.getUTCFullYear())(new Date());
 function curWk(){const w=+((S.meta&&S.meta.week)||0);return w||null}
-let WKJ=null,WKJP=null;function wkArchive(){if(WKJ)return Promise.resolve(WKJ);if(!WKJP)WKJP=dfetch("data/weeks.json",{cache:"no-store"}).then(r=>r&&r.ok?r.json():null).then(d=>{WKJ=d||{g:[]};return WKJ}).catch(()=>{WKJ={g:[]};return WKJ});return WKJP}
+let WKJ=null,WKJP=null;function wkArchive(){if(WKJ)return Promise.resolve(WKJ);if(!WKJP)WKJP=dfetch("data/weeks.json",{cache:"no-store"}).then(r=>r&&r.ok?r.json():null).then(d=>{if(d&&d.g){WKJ=d;return WKJ}WKJP=null;return {g:[]}}).catch(()=>{WKJP=null;return {g:[]}});return WKJP}
 async function wkLoad(w){if(WKC[w]&&Date.now()-WKC[w].t<120e3)return WKC[w];const R=espnRev()||{};
   const r=await fetch(`https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?groups=80&limit=300&seasontype=2&week=${w}&dates=${SEASONY}`,{cache:"no-store"});if(!r.ok)throw new Error("ESPN "+r.status);const j=await r.json();
   const nm=t=>R[String(t.id)]||t.location||t.displayName||"?";const out=[];
@@ -1591,14 +1595,32 @@ $("ieSave").addEventListener("click",async()=>{const n=$("ieName").value.trim();
   try{await DB.doc("hub/injuries_manual").set(cur);S.injuries_manual=cur;$("ieMsg").textContent="Saved.";["ieName","iePos","ieDet"].forEach(i=>$(i).value="");renderTeams()}catch(e){$("ieMsg").textContent="Couldn't save: only the hub owner can edit."}});
 /* ---------- public mirror mode (GitHub Pages) ---------- */
 const GHR={o:"loveforthegamepod-oss",r:"lftg-feed",b:"data"};
-function ghApi(f){return fetch(`https://api.github.com/repos/${GHR.o}/${GHR.r}/contents/${f}?ref=${GHR.b}&t=${Date.now()}`,{headers:{Accept:"application/vnd.github.raw+json"},cache:"no-store"}).then(r=>r.ok?r:fetch(`https://raw.githubusercontent.com/${GHR.o}/${GHR.r}/${GHR.b}/${f}?t=${Date.now()}`,{cache:"no-store"})).catch(()=>fetch(`https://raw.githubusercontent.com/${GHR.o}/${GHR.r}/${GHR.b}/${f}?t=${Date.now()}`,{cache:"no-store"}))}
+let GHRL=0;/* api.github.com rate-limited until this time (ms); go straight to raw until then */
+function ghRaw(f){return fetch(`https://raw.githubusercontent.com/${GHR.o}/${GHR.r}/${GHR.b}/${f}?t=${Date.now()}`,{cache:"no-store"})}
+function ghApi(f){if(Date.now()<GHRL)return ghRaw(f);
+  /* no cache-buster + no-cache: the browser revalidates with the ETag, so an unchanged file comes back 304 (no body, not counted against GitHub's hourly limit) */
+  return fetch(`https://api.github.com/repos/${GHR.o}/${GHR.r}/contents/${f}?ref=${GHR.b}`,{headers:{Accept:"application/vnd.github.raw+json"},cache:"no-cache"}).then(r=>{if(r.ok)return r;
+    if(r.status===403||r.status===429){const t=+r.headers.get("x-ratelimit-reset");GHRL=t>0?t*1000:Date.now()+15*60e3}return ghRaw(f)}).catch(()=>ghRaw(f))}
 function dfetch(u,o){if(PUB&&/^data\//.test(u))return ghApi("files/"+u.slice(5));return fetch(u,o)}
 let PUBU=null;
+/* header stamp: flag the feed when it hasn't refreshed in 3 h */
+function pubFresh(){const st=$("stamp");if(!st||!PUBU)return;let x=st.querySelector(".stale");const old=Date.now()-Date.parse(PUBU)>3*36e5;
+  if(old&&!x){x=document.createElement("span");x.className="stale";x.textContent=" · data delayed";x.title="The data feed last refreshed "+new Date(PUBU).toLocaleString();st.appendChild(x)}else if(!old&&x)x.remove()}
+setInterval(()=>{try{pubFresh()}catch(e){}},5*60e3);
 function staticDB(){const docs={},sig={},subs=[];
   const call=(s)=>{try{if(s.kind==="doc")s.cb({data:docs[s.path]??null,exists:docs[s.path]!=null});else{const pre=s.path+"/";s.cb({docs:Object.keys(docs).filter(k=>k.startsWith(pre)&&!k.slice(pre.length).includes("/")).map(k=>({id:k.slice(pre.length),data:docs[k]}))})}}catch(e){}};
-  const load=async f=>{try{const r=await ghApi(f);if(!r||!r.ok)return;const b=await r.json();if(!b||!b.docs)return;const ch=new Set();for(const k in b.docs){const j=JSON.stringify(b.docs[k]);if(sig[k]!==j){sig[k]=j;docs[k]=b.docs[k];ch.add(k)}}if(b.u&&(!PUBU||b.u>PUBU))PUBU=b.u;
-      for(const s of subs){if(s.kind==="doc"?ch.has(s.path):[...ch].some(k=>k.startsWith(s.path+"/")))call(s)}}catch(e){}};
-  const ready=Promise.all([load("core.json"),load("live.json")]);setInterval(()=>load("live.json"),90000);setInterval(()=>load("core.json"),8*60000);
+  const lastU={},lastT={};
+  const load=async f=>{try{const r=await ghApi(f);if(!r||!r.ok)return false;const b=await r.json();if(!b||!b.docs)return false;lastT[f]=Date.now();
+      if(b.u&&lastU[f]===b.u)return true;lastU[f]=b.u;/* unchanged file: skip re-diffing every doc */
+      const ch=new Set();for(const k in b.docs){const j=JSON.stringify(b.docs[k]);if(sig[k]!==j){sig[k]=j;docs[k]=b.docs[k];ch.add(k)}}if(b.u&&(!PUBU||b.u>PUBU))PUBU=b.u;
+      for(const s of subs){if(s.kind==="doc"?ch.has(s.path):[...ch].some(k=>k.startsWith(s.path+"/")))call(s)}try{pubFresh()}catch(e){}return true}catch(e){return false}};
+  /* first load: retry 5 s / 15 s / 45 s and say so, instead of sitting on "Loading…" */
+  const first=async()=>{for(const w of [0,5e3,15e3,45e3]){if(w){await new Promise(r=>setTimeout(r,w))}if(await load("core.json"))return;try{const st=$("stamp");if(st&&!PUBU)st.textContent="Couldn't reach the data feed. Retrying…"}catch(e){}}};
+  const ready=Promise.all([first(),load("live.json")]);
+  /* poll only while the tab is visible; catch up at once when it comes back */
+  const IV={"live.json":90e3,"core.json":8*60e3};
+  setInterval(()=>{if(document.hidden)return;for(const f in IV)if(Date.now()-(lastT[f]||0)>=IV[f]-500)load(f)},15e3);
+  document.addEventListener("visibilitychange",()=>{if(document.hidden)return;for(const f in IV)if(Date.now()-(lastT[f]||0)>=IV[f])load(f)});
   const ro=()=>Promise.reject(new Error("read-only"));
   return {doc:p=>({onSnapshot:(cb)=>{const s={kind:"doc",path:p,cb};subs.push(s);if(p in docs)call(s);return()=>{}},get:async()=>{await ready;return {data:docs[p]??null}},set:ro,update:ro,delete:ro}),
     collection:p=>({onSnapshot:(cb)=>{const s={kind:"col",path:p,cb};subs.push(s);if(Object.keys(docs).some(k=>k.startsWith(p+"/")))call(s);return()=>{}},doc:()=>({set:ro,get:async()=>({data:null})})})}}
@@ -1890,7 +1912,8 @@ function ppFmt(mk,v){if(v==null)return "—";if(mk==="atd")return Math.round(v*1
 function renderProps(){const L=$("ppList");if(!L)return;
   if(!PP){$("ppSub").textContent="Player prop projections haven't been published for this week yet. They post after the weekly rebuild.";$("ppTiles").innerHTML="";L.innerHTML="";$("ppRec").innerHTML="";return}
   const hasLines=PP.ln&&Object.keys(PP.ln).length;$("ppTitle").textContent=`Reed’s Props · ${wkN(PP.wk)}`;
-  $("ppSub").innerHTML=`Projections for every starting QB, the top running backs and top receivers on each FBS team, built from game logs, opponent defense and the expected game script. Updated ${new Date(PP.u).toLocaleString([], {weekday:"short",hour:"numeric",minute:"2-digit"})}. ${hasLines?`Book lines: <b>${esc(PP.lnSrc||"DraftKings / FanDuel")}</b>. Each read blends the model with the market (40% model, 60% book) so only real disagreements show up. <b>Strong</b> = 8%+ edge and 4%+ expected value at the posted price; <b>Lean</b> = 6%+ edge. <b>Units</b> scale with edge and price: Strong plays 0.5–1u, Leans 0.25u, long prices (+200 or longer) max 0.5u, injury-watch plays 0.25u, capped at 1u until the live record proves the model.`:`<b>Sportsbook lines aren't connected yet</b>, so tap any player and type the line you see to get the model's read.`}`;
+  let ppDone=false;try{const K=new Map(allGames().map(g=>[String(g.id),g]));const GG=PP.g||[];ppDone=GG.length>0&&GG.every(q=>{const g=K.get(String(q[0]));return g?(g.done||Date.parse(g.k)<Date.now()):Date.now()-Date.parse(PP.u)>5*864e5})}catch(e){}
+  $("ppSub").innerHTML=(ppDone?`<span class="ppFinal">${esc(wkN(PP.wk))} props are final: every game on this slate has been played. New props post when the next games get lines.</span> `:"")+`Projections for every starting QB, the top running backs and top receivers on each FBS team, built from game logs, opponent defense and the expected game script. Updated ${new Date(PP.u).toLocaleString([], {weekday:"short",hour:"numeric",minute:"2-digit"})}. ${hasLines?`Book lines: <b>${esc(PP.lnSrc||"DraftKings / FanDuel")}</b>. Each read blends the model with the market (40% model, 60% book) so only real disagreements show up. <b>Strong</b> = 8%+ edge and 4%+ expected value at the posted price; <b>Lean</b> = 6%+ edge. <b>Units</b> scale with edge and price: Strong plays 0.5–1u, Leans 0.25u, long prices (+200 or longer) max 0.5u, injury-watch plays 0.25u, capped at 1u until the live record proves the model.`:`<b>Sportsbook lines aren't connected yet</b>, so tap any player and type the line you see to get the model's read.`}`;
   const P=ppPlayers();const ev=[];if(hasLines)for(const x of P)for(const mk in x.m){const b=ppBook(x,mk);if(!b)continue;const e=ppEval(x,mk,b[0],b[1],b[2]);if(e&&(e.tier==="Strong"||e.tier==="Lean"))ev.push(e)}
   const bt=PP.bt||{};const rb=bt.ry&&bt.ry.tiers&&bt.ry.tiers[0];
   $("ppTiles").innerHTML=`<div class="tile"><div class="k">Players</div><div class="v">${P.length}</div><div class="s">${PP.g.length} games</div></div><div class="tile"><div class="k">Book lines</div><div class="v">${hasLines?Object.keys(PP.ln).length:"—"}</div><div class="s">${hasLines?"matched to players":"not connected"}</div></div><div class="tile"><div class="k">Plays</div><div class="v">${hasLines?ev.filter(e=>e.tier==="Strong").length+"/"+ev.length:"—"}</div><div class="s">${hasLines?"strong / total plays · "+fmtU(Math.round(ev.reduce((t,e)=>t+(e.u||0),0)*4)/4)+" total":"needs book lines"}</div></div><div class="tile"><div class="k">Live record</div><div class="v">${PP.rec&&PP.rec.n?PP.rec.w+"-"+(PP.rec.n-PP.rec.w):"0-0"}</div><div class="s">vs real lines, since launch</div></div>`;
@@ -1926,7 +1949,7 @@ $("ppMk").addEventListener("click",e=>{const b=e.target.closest("button[data-m]"
 $("ppQ").addEventListener("input",()=>renderProps());$("ppSort").addEventListener("change",()=>renderProps());
 $("ppList").addEventListener("input",e=>{const d=e.target.closest("details.pp");if(d)ppCheck(d)});$("ppList").addEventListener("change",e=>{const d=e.target.closest("details.pp");if(d)ppCheck(d)});
 let rq=0;function renderAll(){cancelAnimationFrame(rq);rq=requestAnimationFrame(()=>{if(!games().length&&!S.ratings)return;if(!ANFIRST){ANFIRST=1;setTimeout(()=>animView(ANV),0)}$("loadmsg").hidden=true;
-  const m=S.meta||{};$("stamp").textContent=m.updated?("Updated "+new Date(m.updated).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})):"";
+  const m=S.meta||{};$("stamp").textContent=m.updated?("Updated "+new Date(m.updated).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})):"";try{if(typeof PUB!=="undefined"&&PUB)pubFresh()}catch(e){}
   renderBets();renderUpsets();renderBoard();renderMuList();renderRatings();try{if(location.hash==="#bracket")renderBracket()}catch(e){}try{if(location.hash==="#news"&&NEWS)renderNews()}catch(e){}try{renderProj()}catch(e){}try{renderNotes()}catch(e){}try{renderPickem()}catch(e){}try{renderLive()}catch(e){}try{renderTotals()}catch(e){}try{renderG6()}catch(e){}try{renderPotw()}catch(e){}try{if(location.hash==="#windows")renderWindows()}catch(e){}try{renderRundown()}catch(e){}try{renderTeams()}catch(e){}try{if(location.hash==="#depth")renderDepth()}catch(e){}try{renderParlays()}catch(e){}try{mtSub();if(location.hash==="#meter")renderMeter();else mtSnap()}catch(e){}try{if(location.hash==="#scenarios")renderScn()}catch(e){}renderRecord();renderMethod();renderGfxOpts(true);renderLogoStatus();renderPredict(true)})}
 
 function route(){let v=(location.hash||"#bets").slice(1);if(!$("v-"+v))v="bets";if((v==="computers"||v==="scenarios")&&!bcsOn())v="ratings";if(v==="graphics"&&document.body.classList.contains("viewer")&&!document.body.classList.contains("studio"))v="bets";document.querySelectorAll(".view").forEach(s=>s.classList.toggle("on",s.id==="v-"+v));if(ANV!==v){ANV=v;setTimeout(()=>animView(v),0)}if(v==="g6")try{renderG6()}catch(e){}if(v==="potw")try{renderPotw()}catch(e){}if(v==="heisman")try{renderHeis()}catch(e){}if(v==="computers")try{renderBcs()}catch(e){}if(v==="scenarios")try{renderScn()}catch(e){}if(v==="bracket")try{renderBracket()}catch(e){console.log(e)}const nv=v==="carousel"?"news":v==="bracket"||v==="proj"||v==="computers"||v==="scenarios"||v==="g6"||v==="potw"||v==="heisman"?"ratings":v==="notes"||v==="rundown"?"matchups":v==="parlays"||v==="props"||v==="pickem"||v==="live"||v==="totals"||v==="windows"||v==="propparlays"||v==="meter"||v==="lines"?"bets":v==="depth"?"teams":v==="compare"?"predict":v;if(v==="propparlays")try{renderPropParlays()}catch(e){}if(v==="windows")try{renderWindows()}catch(e){}if(v==="totals")try{renderTotals()}catch(e){}if(v==="live")try{renderLive()}catch(e){}if(v==="props")loadProps();if(v==="lines")try{renderLines()}catch(e){}if(v==="depth")try{renderDepth()}catch(e){}if(v==="meter")try{renderMeter()}catch(e){}if(v==="rundown")try{renderRundown()}catch(e){}if(v==="pickem")try{renderPickem()}catch(e){}if(v==="carousel")try{renderCar()}catch(e){}if(v==="news")try{renderNews()}catch(e){console.log(e)}if(v==="compare")try{renderCompare()}catch(e){}document.querySelectorAll("nav.tabs a").forEach(a=>a.toggleAttribute("aria-current",a.dataset.v===nv))}
