@@ -713,7 +713,7 @@ tr.llflash td{animation:llFlash 2.4s ease-out}@keyframes llFlash{0%,25%{backgrou
     <p class="muted small">Pick your team for its injury report, who's actually playing, its index numbers and its next game.</p>
     <div class="gopts tmPickRow"><label for="tmSel">Team</label><select id="tmSel"></select><button class="btn" id="tmBrowse" type="button" aria-expanded="false" aria-controls="tmGrid">Browse by logo ▾</button></div>
     <div class="tmGrid card" id="tmGrid" hidden><input id="tmQ" type="search" placeholder="Search teams…" autocomplete="off"><div class="controls" id="tmConfs" role="group" aria-label="Conference"></div><div class="tmTiles" id="tmTiles"></div></div>
-    <div id="tmHead"></div><div id="tmPre"></div><div id="tmCar"></div>
+    <div id="tmHead"></div><div id="tmPre"></div><div id="tmCar"></div><div id="tmCoach"></div>
     <div id="tmMood"></div>
     <div class="g2" style="display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));margin-top:12px">
       <div class="card" style="padding:14px"><h2 style="margin:0 0 4px">Injury report</h2><div class="small muted" id="tmInjMeta"></div><div id="tmInj"></div>
@@ -940,7 +940,7 @@ tr.llflash td{animation:llFlash 2.4s ease-out}@keyframes llFlash{0%,25%{backgrou
     <div class="controls" role="group" aria-label="News views"><a class="btn " href="#news">Latest news</a><a class="btn primary" href="#carousel">Coaching carousel &amp; portal</a></div>
     <h1>Coaching carousel &amp; transfer portal</h1>
     <p class="small muted" id="carMeta"></p>
-    <div class="controls" id="carTabs" role="group" aria-label="Carousel views"><button type="button" data-c="jobs" aria-pressed="true">Jobs</button><button type="button" data-c="moves">Coach moves</button><button type="button" data-c="portal">Portal</button><button type="button" data-c="news">News</button></div>
+    <div class="controls" id="carTabs" role="group" aria-label="Carousel views"><button type="button" data-c="jobs" aria-pressed="true">Jobs</button><button type="button" data-c="moves">Coach moves</button><button type="button" data-c="portal">Portal</button><button type="button" data-c="news">News</button><button type="button" data-c="cgrade">Coach grades</button><button type="button" data-c="hgrade">Hire grades</button></div>
     <input id="carQ" type="search" placeholder="Filter by team, coach or player" aria-label="Filter carousel" style="width:100%;max-width:420px;margin:8px 0 12px">
     <div id="carBody"></div>
     <style>
@@ -979,6 +979,11 @@ svg.rk-ic{display:inline-block;width:1.05em;height:1.05em;vertical-align:-.17em;
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
 #stamp .stale{color:#f5b84d;font-weight:600}
 .ppFinal{display:block;margin:0 0 8px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:color-mix(in srgb,var(--accent) 10%,transparent);color:var(--text,#e6edf3);font-weight:600}
+.cgch{display:inline-block;min-width:34px;padding:2px 7px;border-radius:8px;font:800 14px var(--display);color:#0b0f1a;text-align:center}.cgch.big{min-width:58px;padding:6px 10px;border-radius:14px;font-size:26px}
+.cgtab tr[data-cg]{cursor:pointer}.cgtab td{vertical-align:middle}.cgdet td{background:rgba(255,255,255,.03)}
+.cgdw{display:grid;grid-template-columns:minmax(220px,1fr) 1.4fr;gap:14px;align-items:start}.cgdw ul{margin:0 0 0 18px;line-height:1.55}@media(max-width:640px){.cgdw{grid-template-columns:1fr}}
+.cgbar{display:grid;grid-template-columns:118px 1fr 30px;gap:8px;align-items:center;font:600 12px var(--body);color:var(--muted);margin:5px 0}.cgbar i{display:block;height:8px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}.cgbar i b{display:block;height:100%;border-radius:99px}.cgbar em{font:700 13px var(--display);color:var(--ink,#fff);font-style:normal;text-align:right}
+.hgcard .cjt{align-items:center}
 </style>
   </section>
 
@@ -1576,7 +1581,7 @@ function renderTeams(){const el=$("tmSel");if(!el)return;const R=((S.ratings&&S.
   const r=R.find(x=>x[1]===TM)||[];const p=projOf(TM);const g=nextGame(TM);const opp=g?(g.a===TM?g.h:g.a):null;
   let gl="";if(g){const fav=g.model>0?g.a:g.h;gl=`<div class="small" style="margin-top:6px"><b>Next:</b> ${g.a===TM?"at":"vs"} ${badge(opp)} <b>${esc(opp)}</b> · ${esc(kick(g.k))}<br>Index: ${esc(T(fav).abbr)} ${Math.abs(g.model)<.25?"PK":"−"+snN(g.model)}${g.mkt!=null?` · Vegas: ${esc(T(g.mkt>0?g.a:g.h).abbr)} −${snN(g.mkt)}`:""}${g.tier==="Best Bet"||g.tier==="Lean"?` · ${pill(g.tier)} ${esc(g.pick)}`:""}${g.ups&&g.ups.tier?` · <span class="lm">upset ${esc(g.ups.tier.toLowerCase())}</span>`:""}</div>`}
   $("tmHead").innerHTML=`<div class="card tmHeadC${TMANIM!==TM?" go":""}" style="--tc:${T(TM).c1};--tc2:${T(TM).c2}"><div class="tmLogo" style="--tc:${T(TM).c1}">${badge(TM)}</div><div style="flex:1;min-width:220px"><div style="font:700 22px var(--display)">${esc(TM)} <span class="muted small">${esc(r[4]||"")}</span> ${cchip(r[2])}</div><div class="small">Index rank <b>#${r[0]??"—"}</b> · rating ${r[3]!=null?((r[3]>0?"+":"")+(+r[3]).toFixed(1)):"—"} · résumé #${r[15]??"—"}${p?` · playoff odds <b>${pf(p.cfp)}</b> · conf title ${pf(p.champ)}`:""}</div>${gl}</div></div>`;
-  TMANIM=TM;try{renderPre()}catch(e){}try{renderCarTeam()}catch(e){}try{renderMood()}catch(e){}try{renderTeamGrid()}catch(e){}
+  TMANIM=TM;try{renderPre()}catch(e){}try{renderCarTeam()}catch(e){}try{cgTeamCard()}catch(e){}try{renderMood()}catch(e){}try{renderTeamGrid()}catch(e){}
   const I=injFor(TM);const m=I.meta;$("tmInjMeta").innerHTML=m?`${esc(m.report||"Availability report")}${m.asOf?" · as of "+esc(new Date(m.asOf).toLocaleString(undefined,{weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})):""}${m.src?` · <a href="${esc(m.src)}" target="_blank" rel="noopener">source</a>`:""}`:(S.injuries?"No report found for this team yet.":"This week's first injury report is being compiled from the official availability reports. It appears here automatically when it's done.");
   $("tmInj").innerHTML=I.L.length?`<table style="width:100%;margin-top:8px"><tbody>${I.L.map(x=>`<tr><td><b>${esc(x.n)}</b>${x.num?` <span class="muted small">#${esc(x.num)}</span>`:""}<div class="meta">${esc([x.p,x.d].filter(Boolean).join(" · "))}${x.man?' · <span class="lm">your entry</span>':""}</div></td><td style="text-align:right">${stPill(x.st)}</td></tr>`).join("")}</tbody></table>`:`<div class="status" style="margin-top:8px">${m?"No players listed. In the official reports, not listed means available.":"Nothing reported."}</div>`;
   const D=S.depth&&S.depth[TM];const inj=new Map(I.L.map(x=>[nk(x.n),x.st]));
@@ -2213,6 +2218,7 @@ function renderGfxOpts(soft){if(soft&&document.activeElement&&($("gfxOpts").cont
   else if(gsel==="compare"&&typeof cmpOpts==="function"){h=cmpOpts()}
   else if(gsel==="rescmp"){h=rsOpts()}
   else if(gsel==="heiscmp"){h=hcOpts()}
+  else if(gsel==="coachgr"){h=cgOpts()}else if(gsel==="hiregr"){h=hgOpts()}
   else if(gsel==="breaking"){h=bnOpts()}
   else if(gsel==="bowlpicks"){h=bwOpts()}
   else if(gsel==="brpath"){h=cfpFieldHTML("gfx")+`<p class="small muted">The CFP bracket page as a graphic: first-round win chances with the model and Vegas lines, then the most likely team to come out of each quarterfinal, semifinal and the title game. Finished games use the final score. Built for 16:9 (live show); portrait works for social.</p>`}
@@ -2250,6 +2256,7 @@ const carHit=(q,...xs)=>!q||xs.flat().filter(Boolean).some(v=>String(v).toLowerC
 function renderCar(){const el=$("carBody");if(!el)return;if(!S.teams&&!renderCar._r){renderCar._r=1;setTimeout(()=>{renderCar._r=0;renderCar()},800)}if(!CAR){el.innerHTML='<p class="small muted">Loading the carousel…</p>';carLoad().then(renderCar);return}
   const D=CAR,q=CARQ.trim().toLowerCase();$("carMeta").innerHTML=`Updated ${D.u?new Date(D.u).toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit",timeZone:"America/New_York"})+" ET":"—"} · ${(D.coaches||[]).filter(j=>j.status==="open"||j.status==="pending").length} open FBS jobs · ${(D.coaches||[]).filter(j=>j.status==="hired").length} filled · ${(D.portal||[]).length} portal names`;
   document.querySelectorAll("#carTabs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.c===CARV?"true":"false"));let h="";
+  {const qb=$("carQ");if(qb)qb.hidden=CARV==="cgrade"||CARV==="hgrade"}if(CARV==="cgrade"){renderCoachGrades(el);return}if(CARV==="hgrade"){renderHireGrades(el);return}
   if(CARV==="jobs"){const J=(D.coaches||[]).filter(j=>carHit(q,j.team,j.out,j.hire&&j.hire.name,j.hire&&j.hire.from,(j.links||[]).map(l=>l.name)));const ord={reported:0,pending:1,open:2,hired:3};J.sort((a,b)=>(ord[a.status]??4)-(ord[b.status]??4)||String(b.od).localeCompare(String(a.od)));
     h=J.map(j=>{const H=j.hire;const L=(j.links||[]);return `<div class="card carjob"><div class="cjt">${badge(j.team,true)}<div style="flex:1;min-width:0"><div class="cjn">${esc(j.team)} ${carPill(j.status)}</div><div class="small muted">Out: <b style="color:var(--ink)">${esc(j.out)}</b>${j.rec?" · "+esc(j.rec):""} · ${esc(j.how||"")} ${carD(j.od)}${j.interim?` · Interim: ${esc(j.interim)}`:""}</div></div></div>
       <div class="cjin">${H?`<span class="cpl">${j.status==="reported"?"Headed in":"In"}</span>${H.from?badge(H.from):""}<b>${esc(H.name)}</b><span class="small muted">${esc([H.role,H.from||H.fromText].filter(Boolean).join(", "))}${H.d?" · "+carD(H.d):""}${H.src?" · "+esc(H.src):""}</span>${H.note?`<div class="small muted">${esc(H.note)}</div>`:""}`:`<span class="cpl">In</span><b style="color:#f5c451">Still open</b>`}</div>
@@ -2268,6 +2275,194 @@ function renderCarTeam(){const el=$("tmCar");if(!el)return;if(!TM){el.innerHTML=
    ${N.map(x=>`<div class="small muted" style="margin-top:6px">${carD(x.d)} · ${esc(x.t)}</div>`).join("")}</div>`}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("#carTabs button");if(b){CARV=b.dataset.c;renderCar()}});
 document.addEventListener("input",e=>{if(e.target&&e.target.id==="carQ"){CARQ=e.target.value;renderCar()}});
+/* ===== Coach grades + Hire grader (Dec 11, 2026) =====
+   Coach grade: how each head coach did in 2026 against Reed's preseason call and against what the market expected each week.
+   Hire grade: the model's read on each new head-coach hire from the carousel (résumé, current form, fit). */
+let COACH=null,COACHP=null,CGC=null,CGQ="",CGF="",HGQ="";
+function coachLoad(){if(COACH)return Promise.resolve(COACH);if(!COACHP)COACHP=dfetch("data/coaches.json",{cache:"no-store"}).then(r=>r&&r.ok?r.json():null).then(d=>{if(d&&d.c26){COACH=d;CGC=null;return COACH}COACHP=null;return null}).catch(()=>{COACHP=null;return null});return COACHP}
+const CG_SCALE=[[93,"A+"],[90,"A"],[87,"A−"],[83,"B+"],[80,"B"],[77,"B−"],[73,"C+"],[70,"C"],[67,"C−"],[63,"D+"],[60,"D"],[0,"F"]];
+const cgLetter=s=>(CG_SCALE.find(x=>s>=x[0])||[0,"F"])[1];
+const cgClamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const CG_P4=new Set(["SEC","Big Ten","Big 12","ACC"]);
+const cgLvl=t=>CG_P4.has(T(t).conf)||t==="Notre Dame"?"P4":"G5";
+const cgSgn=(v,d)=>(v>0?"+":v<0?"−":"")+Math.abs(v).toFixed(d==null?1:d);
+const cgRec=a=>a[0]+"-"+a[1];
+/* approximate game dates from week numbers, anchored on a game we know the kickoff of */
+function cgWeekDate(){if(cgWeekDate._a)return cgWeekDate._a;const by=(WKJ&&WKJ.byId)||null;let a=null;if(by)for(const g of S.games||[]){const q=by[String(g.id)];if(q&&!q[2]&&g.k){a=[q[1],Date.parse(g.k)];break}}if(a)cgWeekDate._a=a;return a}
+function cgDate(w){const a=cgWeekDate();if(!a)return null;return a[1]+(w-a[0])*7*864e5}
+function cgTeamGames(team){const out=[];for(const g of (WKJ&&WKJ.g)||[]){if(g[5]==null||g[6]==null)continue;if(g[3]!==team&&g[4]!==team)continue;const home=g[4]===team;const tp=home?+g[6]:+g[5],op=home?+g[5]:+g[6];const L=g[7]!=null&&g[7]!==""?(home?+g[7]:-g[7]):null;const pT=L==null?null:Phi(-L/15.5);
+  out.push({id:String(g[0]),wk:g[1],post:!!g[2],home,opp:home?g[3]:g[4],tp,op,mg:tp-op,L,pT,win:tp>op,d:cgDate(g[1])})}return out.sort((a,b)=>a.wk-b.wk||(a.post?1:0)-(b.post?1:0))}
+/* who coached which games: CFBD's 2026 coach, split at a mid-season change when the carousel names an interim */
+function cgTenures(team){const C=(COACH&&COACH.c26)||[];const main=(C.find(c=>c.t===team)||{}).n;if(!main)return[];const Gs=cgTeamGames(team);const J=((CAR&&CAR.coaches)||[]).find(j=>j.team===team&&j.interim&&j.od);
+  if(J&&J.out===main){const cut=Date.parse(String(J.od).slice(0,10)+"T12:00:00Z");const a=Gs.filter(g=>g.d==null||g.d<cut),b=Gs.filter(g=>g.d!=null&&g.d>=cut);
+    if(b.length)return [{n:main,team,games:a,out:J.how,od:J.od},{n:String(J.interim).replace(/\s*\(.*\)$/,""),team,games:b,interim:true}]}
+  const J2=((CAR&&CAR.coaches)||[]).find(j=>j.team===team&&j.out===main);return [{n:main,team,games:Gs,out:J2?J2.how:null,od:J2?J2.od:null}]}
+function cgTrendAt(team,wk,last){const D=S.trend&&S.trend.t&&S.trend.t[team],W=S.trend&&S.trend.weeks;if(!D||!W)return null;let ix=-1;for(let i=0;i<W.length;i++){if(!D[i])continue;if(last?W[i]<=wk:W[i]>=wk){ix=i;if(!last)break}}if(ix<0)for(let i=0;i<W.length;i++)if(D[i]){ix=i;if(!last)break}return ix<0?null:{w:W[ix],rk:D[ix][0],r:D[ix][1]}}
+function cgScore(tn){const gm=tn.games;if(!gm.length)return null;const team=tn.team;const reg=gm.filter(g=>!g.post);const ids=new Set(reg.map(g=>g.wk));
+  /* 1. vs Reed's preseason call (regular season games this coach coached) */
+  let pre=null;try{if(S.preseason&&S.preseason.teams&&S.preseason.teams[team]){const rows=preGames(team,WKJ).filter(r=>r.res!=null&&(r.wk==null||ids.has(r.wk)));if(rows.length){const pw=rows.filter(r=>r.pick==="W").length,aw=rows.filter(r=>r.res==="W").length;pre={pw,pl:rows.length-pw,aw,al:rows.length-aw,d:aw-pw}}}}catch(e){}
+  /* 2. against the spread, 3. wins above the closing-line expectation */
+  const ln=gm.filter(g=>g.L!=null);const atsM=ln.length?ln.reduce((s,g)=>s+g.mg+g.L,0)/ln.length:null;const cov=ln.filter(g=>g.mg+g.L>0).length,ncov=ln.filter(g=>g.mg+g.L<0).length;
+  const wae=ln.length?ln.reduce((s,g)=>s+(g.win?1:0)-g.pT,0):null;const dogW=ln.filter(g=>g.win&&g.pT<.5).length,favL=ln.filter(g=>!g.win&&g.pT>.5).length;
+  /* 4. rating growth over his weeks */
+  const w0=gm[0].wk,w1=gm[gm.length-1].wk;const t0=cgTrendAt(team,Math.max(1,w0-1),false),t1=cgTrendAt(team,w1,true);const grow=t0&&t1&&t1.w>t0.w?{d:t1.r-t0.r,r0:t0.rk,r1:t1.rk,w0:t0.w,w1:t1.w}:null;
+  /* 5. one-score games */
+  const cl=gm.filter(g=>Math.abs(g.mg)<=8);const cw=cl.filter(g=>g.win).length;
+  const P=[[35,pre?cgClamp(80+8*pre.d,30,100):null],[25,atsM==null?null:cgClamp(80+1.6*atsM,30,100)],[15,grow?cgClamp(80+2*grow.d,30,100):null],[15,wae==null?null:cgClamp(80+6*wae,30,100)],[10,cgClamp(80+4*(cw-(cl.length-cw)),30,100)]];
+  const A=P.filter(p=>p[1]!=null);const score=A.reduce((s,p)=>s+p[0]*p[1],0)/A.reduce((s,p)=>s+p[0],0);
+  const w=gm.filter(g=>g.win).length;
+  return {n:tn.n,team,interim:!!tn.interim,out:tn.out,od:tn.od,g:gm.length,rec:[w,gm.length-w],pre,atsM,ats:[cov,ncov],wae,dogW,favL,grow,close:[cw,cl.length-cw],parts:P.map(p=>p[1]),score:Math.round(score*10)/10,grade:cgLetter(score)}}
+function cgAll(){if(CGC)return CGC;if(!COACH||!WKJ||!S.ratings)return null;WKJ.byId=WKJ.byId||(()=>{const o={};for(const q of WKJ.g)o[q[0]]=q;return o})();const L=[];
+  for(const r of S.ratings.rows){for(const tn of cgTenures(r[1])){const s=cgScore(tn);if(s)L.push(Object.assign(s,{conf:r[2]}))}}
+  const R=L.filter(x=>x.g>=6).sort((a,b)=>b.score-a.score);R.forEach((x,i)=>x.rk=i+1);CGC={L,R,n:R.length};return CGC}
+function cgWhy(x){const out=[];const p=x.pre;
+  if(p)out.push(p.d===0?`Matched Reed's preseason call exactly: projected ${p.pw}-${p.pl}, went ${p.aw}-${p.al}.`:p.d>0?`Beat Reed's preseason call by ${p.d} win${p.d>1?"s":""}: projected ${p.pw}-${p.pl}, went ${p.aw}-${p.al}.`:`Fell ${-p.d} win${p.d<-1?"s":""} short of Reed's preseason call: projected ${p.pw}-${p.pl}, went ${p.aw}-${p.al}.`);
+  if(x.atsM!=null)out.push(`${x.atsM>=0?"Beat":"Missed"} the closing spread by ${Math.abs(x.atsM).toFixed(1)} points a game (${x.ats[0]}-${x.ats[1]} ATS).`);
+  if(x.wae!=null){const a=Math.abs(x.wae).toFixed(1);out.push(`Won ${a} ${x.wae>=0?"more":"fewer"} games than the closing lines expected · ${x.dogW} win${x.dogW===1?"":"s"} as an underdog, ${x.favL} loss${x.favL===1?"":"es"} as a favorite.`)}
+  if(x.grow)out.push(`Rating ${x.grow.d>=0?"up":"down"} ${Math.abs(x.grow.d).toFixed(1)} points from Week ${x.grow.w0} to Week ${x.grow.w1} (#${x.grow.r0} → #${x.grow.r1}).`);
+  out.push(`${x.close[0]}-${x.close[1]} in one-score games.`);return out}
+/* ---------- hire grader ---------- */
+function hgTeamIn(s){const R=((S.ratings&&S.ratings.rows)||[]).map(r=>r[1]).sort((a,b)=>b.length-a.length);s=String(s||"");return R.find(t=>s.toLowerCase().startsWith(t.toLowerCase()))||null}
+function hgRank(team,col){const r=((S.ratings&&S.ratings.rows)||[]).find(r=>r[1]===team);return r?+r[col]:null}
+function hgGrade(j){const H=j.hire;if(!H||!H.name)return null;const nm=H.name,BG=(COACH&&COACH.bg&&COACH.bg[nm])||{},hist=(COACH&&COACH.hist&&COACH.hist[nm])||[];const CG=cgAll();
+  const fromT=H.from||hgTeamIn(H.fromText);const roleTx=[H.role,H.fromText,BG.note].filter(Boolean).join(" ");const newL=cgLvl(j.team);const why=[];
+  /* résumé */
+  let A,kind,rec=null,lift=null,stops=[];const mine=CG?CG.L.filter(x=>x.n===nm):[];
+  const fbs=BG.lvl==="Asst"?[]:hist.filter(s=>s.y<2026&&(s.g>=8||s.w+s.l>=8));
+  if(BG.lvl!=="Asst"&&(fbs.length||mine.length)){kind="FBS";let w=fbs.reduce((s,x)=>s+x.w,0),l=fbs.reduce((s,x)=>s+x.l,0);for(const m of mine){w+=m.rec[0];l+=m.rec[1]}rec=[w,l];const wp=w/Math.max(1,w+l);
+    const H2=hist.slice().sort((a,b)=>a.y-b.y);const runs=[];for(const s of H2){const r=runs[runs.length-1];if(r&&r.t===s.t&&s.y-r.y1<=1){r.S.push(s);r.y1=s.y}else runs.push({t:s.t,y0:s.y,y1:s.y,S:[s]})}const L=[];for(const r of runs){const full=r.S.filter(s=>s.g>=8||s.y===2026);if(!full.length)continue;const p=COACH.pre[(r.y0-1)+"|"+r.t];const last=r.S[r.S.length-1].srs;if(p!=null&&last!=null){L.push(last-p);stops.push({t:r.t,from:p,to:last,y0:r.y0,y1:r.y1})}}
+    lift=L.length?L.reduce((a,b)=>a+b,0)/L.length:null;const n=fbs.length+(mine.length?1:0);
+    A=cgClamp(55+60*(wp-.5)+cgClamp(lift||0,-20,20)+Math.min(n,6)*.5,25,100);
+    const schools=[...new Set(hist.filter(s=>s.g>=8||s.y===2026).map(s=>s.t))];why.push(`FBS head coach record ${w}-${l} (${(wp).toFixed(3).replace(/^0/,"")}) at ${schools.join(", ")}.`);
+    if(stops.length){const b=stops.slice().sort((a,b)=>(b.to-b.from)-(a.to-a.from))[0];why.push(`Program lift: ${b.t} went from ${cgSgn(b.from)} SRS the year before he arrived to ${cgSgn(b.to)}${stops.length>1?` (average across ${stops.length} stops ${cgSgn(lift)})`:""}.`)}}
+  else if(BG.w!=null&&BG.lvl&&BG.lvl!=="Asst"){kind=BG.lvl;const base={FCS:52,"D-II":46,HS:40,NFL:55}[BG.lvl]??45;let wp=BG.w/Math.max(1,BG.w+BG.l);if(BG.part)wp=.5+(wp-.5)*.5;rec=[BG.w,BG.l];A=cgClamp(base+50*(wp-.5),25,100);
+    why.push(`${{FCS:"FCS",["D-II"]:"Division II",HS:"High school",NFL:"NFL"}[BG.lvl]} head coach: ${BG.w}-${BG.l}${BG.part?" (recent seasons only)":""} · ${BG.stop||""}${BG.note?". "+BG.note:""}.`.replace(/\.\./g,"."))}
+  else{kind="Asst";A=45;why.push(`First head-coaching job${BG.note?" · "+BG.note:H.role?" · "+H.role+(fromT?", "+fromT:""):""}.`)}
+  /* current form */
+  let B,formTx="";const cur=mine.find(x=>!x.interim);
+  if(cur&&cur.g>=4){B=cur.score;formTx=`2026 coach grade at ${cur.team}: ${cur.grade} (${cur.score.toFixed(0)}), ${cgRec(cur.rec)}.`}
+  else if(fromT&&(/coordinator|associate|\bDBs\b|\bOC\b|\bDC\b/i.test(roleTx)||kind==="Asst")){const off=/offens|\bOC\b/i.test(roleTx);const rk=hgRank(fromT,off?5:6);if(rk!=null){let b=cgClamp(95-.3*(rk-1),50,95);if(!/coordinator|\bOC\b|\bDC\b/i.test(roleTx))b=70+(b-70)*.5;B=b;formTx=`${fromT} ${off?"offense":"defense"} ranks #${rk} of 138 in our unit ranks (success rate, opponent-adjusted)${/coordinator|\bOC\b|\bDC\b/i.test(roleTx)?"":"; he coached one position group there, so it counts half"}.`}}
+  if(B==null&&BG.last){const wp=BG.last[0]/Math.max(1,BG.last[0]+BG.last[1]);B=cgClamp(50+50*(wp-.5),40,80);formTx=`${BG.last[0]}-${BG.last[1]} in 2026 at his last stop.`}
+  if(B==null&&BG.part){const wp=BG.w/Math.max(1,BG.w+BG.l);B=cgClamp(50+50*(wp-.5),40,80);formTx=`${BG.w}-${BG.l} over the last two seasons.`}
+  if(B==null){B=BG.lvl==="NFL"?55:BG.lvl==="HS"?62:60;formTx=BG.lvl==="NFL"?"Hasn't coached a game since the 2023 NFL season.":"No 2026 results we can measure, so this part is neutral."}
+  why.push(formTx);
+  /* fit */
+  let C=75;const fitTx=[];const prevL=kind==="FBS"||kind==="Asst"?(fromT?cgLvl(fromT):null):kind;const confN=T(j.team).conf||"";
+  if(kind==="HS"){C-=18;fitTx.push(`High school straight to ${newL==="P4"?"a power-conference":"an FBS"} job: the biggest jump there is`)}
+  else if(kind==="D-II"){C-=newL==="P4"?16:12;fitTx.push(`Division II to FBS (${confN})`)}
+  else if(kind==="FCS"){C-=newL==="P4"?10:6;fitTx.push(`FCS head coach moving up to ${confN}`)}
+  else if(kind==="NFL"){C-=6;fitTx.push("NFL to college: recruiting, the portal and NIL are new to him")}
+  else if(kind==="Asst"){C-=4;if(prevL==="G5"&&newL==="P4")C-=2;fitTx.push(`Coordinator/assistant to head coach${prevL&&prevL!==newL?` (${prevL} staff → ${newL} job)`:""}`)}
+  else if(!cur&&/coordinator/i.test(roleTx)){fitTx.push(`Back to head coaching after working as a coordinator${fromT?" at "+fromT:""} in 2026`)}
+  else if(prevL==="G5"&&newL==="P4"){C-=4;fitTx.push(`Steps up from the Group of 5 to the ${confN}`)}
+  else if(prevL==="P4"&&newL==="G5"){C+=4;fitTx.push(`Power-conference head coach taking a Group of 5 job`)}
+  else if(prevL)fitTx.push(`Lateral move (${prevL} to ${newL})`);
+  const stA=COACH&&COACH.st||{};if(fromT&&stA[fromT]&&stA[fromT]===stA[j.team]){C+=4;fitTx.push(`stays in ${stA[j.team]} recruiting ground`)}
+  if(BG.ties){C+=8;fitTx.push(BG.ties)}
+  C=cgClamp(C,30,95);why.push(fitTx.join(" · ")+".");
+  const score=.45*A+.30*B+.25*C;const adj=Math.round((score+5)*10)/10;/* +5 so a solid, proven hire lands in the B range */
+  return {nm,team:j.team,from:fromT,fromText:H.fromText||"",role:H.role||"",status:j.status,d:H.d,src:H.src,note:H.note,bgSrc:BG.src,kind,rec,lift,A:Math.round(A),B:Math.round(B),C:Math.round(C),score:adj,grade:cgLetter(adj),why,out:j.out}}
+function hgAll(){if(!CAR||!COACH)return[];return (CAR.coaches||[]).filter(j=>j.hire&&j.hire.name&&(j.status==="hired"||j.status==="reported")).map(hgGrade).filter(Boolean).sort((a,b)=>b.score-a.score)}
+/* ---------- pages ---------- */
+const cgChip=(g,big)=>`<span class="cgch${big?" big":""}" style="background:${PREG_C(g)}">${esc(g)}</span>`;
+function cgBar(lab,v){const c=v>=85?"#43e39b":v>=75?"#6fb6ff":v>=65?"#f5c451":"#ff9b54";return `<div class="cgbar"><span>${esc(lab)}</span><i><b style="width:${cgClamp(v,0,100)}%;background:${c}"></b></i><em>${Math.round(v)}</em></div>`}
+function renderCoachGrades(el){if(!COACH||!WKJ||!CAR){el.innerHTML='<p class="small muted">Loading coach data…</p>';Promise.all([coachLoad(),wkArchive(),carLoad()]).then(()=>{CGC=null;if(CARV==="cgrade")renderCar()});return}
+  const A=cgAll();if(!A){el.innerHTML='<p class="small muted">Loading ratings…</p>';return}const q=CGQ.trim().toLowerCase();
+  const confs=[...new Set(A.L.map(x=>x.conf))].sort();let L=A.L.slice().sort((a,b)=>b.score-a.score);if(CGF)L=L.filter(x=>x.conf===CGF);if(q)L=L.filter(x=>(x.n+" "+x.team).toLowerCase().includes(q));
+  const P=["Preseason call","Against the spread","Rating growth","Wins vs the line","One-score games"];
+  el.innerHTML=`<p class="small muted">How every FBS head coach did in 2026, graded against <b>Reed's preseason call</b> (projected vs actual wins in the games he coached) and against what the betting market expected each week. B = an average season. Coaches who changed mid-season are split at the change; interims with fewer than 6 games are graded but not ranked.</p>
+   <div class="controls" id="cgConf" style="margin:8px 0">${["",...confs].map(c=>`<button type="button" data-cf="${esc(c)}" aria-pressed="${CGF===c}">${c?esc(CONFS[c]||c):"All"}</button>`).join("")}</div>
+   <input id="cgQ" type="search" placeholder="Find a coach or team" value="${esc(CGQ)}" style="width:100%;max-width:420px;margin:0 0 10px">
+   <div class="tablebox"><table class="cgtab"><thead><tr><th class="num">#</th><th>Coach</th><th>Grade</th><th class="num">Score</th><th>Record</th><th class="num" title="Wins vs Reed's preseason call over his games">vs pre</th><th class="num" title="Average margin vs the closing spread">ATS</th><th class="num" title="Wins above what the closing lines expected">vs line</th><th class="num" title="Index rating change over his weeks">Rating</th><th>1-score</th></tr></thead><tbody>
+   ${L.map(x=>`<tr data-cg="${esc(x.n+"|"+x.team)}"><td class="num">${x.rk||"—"}</td><td><span class="tcell">${badge(x.team)}<span><b>${esc(x.n)}</b>${x.interim?' <span class="lm">interim</span>':""}${x.out==="fired"&&!x.interim?' <span class="lm">fired</span>':x.out==="left"?' <span class="lm">left</span>':""}<br><span class="small muted">${esc(x.team)}</span></span></span></td><td>${cgChip(x.grade)}</td><td class="num">${x.score.toFixed(1)}</td><td>${cgRec(x.rec)}</td>
+     <td class="num">${x.pre?`<span class="${x.pre.d>0?"v-ok":x.pre.d<0?"v-bad":""}">${x.pre.d>0?"+":""}${x.pre.d}</span>`:"—"}</td><td class="num">${x.atsM==null?"—":cgSgn(x.atsM)}</td><td class="num">${x.wae==null?"—":cgSgn(x.wae)}</td><td class="num">${x.grow?cgSgn(x.grow.d):"—"}</td><td>${x.close[0]}-${x.close[1]}</td></tr>
+     <tr class="cgdet" hidden><td colspan="10"><div class="cgdw"><div>${P.map((p,i)=>x.parts[i]==null?"":cgBar(p,x.parts[i])).join("")}</div><ul class="small">${cgWhy(x).map(s=>`<li>${esc(s)}</li>`).join("")}</ul></div>${typeof REEDBRAND!=="undefined"&&REEDBRAND?`<div class="controls gfxhint"><button class="btn" type="button" data-cggfx="${esc(x.n+"|"+x.team)}">Make the coach grade graphic</button></div>`:""}</td></tr>`).join("")}
+   </tbody></table></div>
+   <p class="small muted" style="margin-top:10px"><b>How the grade works</b> (0–100; A+ ≥ 93, A ≥ 90, A− ≥ 87, B+ ≥ 83, B ≥ 80, B− ≥ 77, C+ ≥ 73, C ≥ 70, C− ≥ 67, D+ ≥ 63, D ≥ 60, F below): 35% wins vs Reed's preseason call (each win better or worse moves 8 points), 25% average margin against the closing spread, 15% change in RKR rating over his weeks, 15% wins above what the closing lines expected, 10% one-score record. Each part starts at 80 (average). Head coaches come from CollegeFootballData; scores and closing lines from CFBD; mid-season changes from the carousel tracker. Tap a row for the breakdown.</p>`}
+function renderHireGrades(el){if(!COACH||!WKJ||!CAR){el.innerHTML='<p class="small muted">Loading the hires…</p>';Promise.all([coachLoad(),wkArchive(),carLoad()]).then(()=>{CGC=null;if(CARV==="hgrade")renderCar()});return}
+  if(!cgAll()){el.innerHTML='<p class="small muted">Loading ratings…</p>';return}const q=HGQ.trim().toLowerCase();let L=hgAll();if(q)L=L.filter(x=>(x.nm+" "+x.team+" "+(x.from||"")).toLowerCase().includes(q));
+  el.innerHTML=`<p class="small muted">Every new FBS head-coach hire, graded by the model the moment it's reported: <b>45% résumé</b> (head-coaching record and how much his programs improved), <b>30% current form</b> (his 2026 coach grade, or his unit's rank if he was a coordinator), <b>25% fit</b> (size of the jump and ties to the school or region). Reported deals are graded too and marked until the school makes them official.</p>
+   <input id="hgQ" type="search" placeholder="Find a hire or school" value="${esc(HGQ)}" style="width:100%;max-width:420px;margin:6px 0 10px">
+   ${L.map((x,i)=>`<div class="card carjob hgcard"><div class="cjt">${badge(x.team,true)}<div style="flex:1;min-width:0"><div class="cjn">${esc(x.nm)} ${x.status==="reported"?carPill("reported"):""}</div>
+     <div class="small muted">${esc(x.team)} hire · ${esc([x.role,x.from||x.fromText].filter(Boolean).join(", "))}${x.d?" · "+carD(x.d):""} · replaces ${esc(x.out||"")}</div></div>
+     <div style="text-align:center">${cgChip(x.grade,true)}<div class="small muted">#${i+1} · ${x.score.toFixed(1)}</div></div></div>
+     <div class="cgdw" style="margin-top:10px"><div>${cgBar("Résumé",x.A)}${cgBar("Current form",x.B)}${cgBar("Fit",x.C)}</div><ul class="small">${x.why.map(s=>`<li>${esc(s)}</li>`).join("")}</ul></div>
+     <p class="small muted" style="margin:6px 0 0">${x.src?"Hire: "+esc(x.src):""}${x.bgSrc?" · Background: "+esc(x.bgSrc):""}${x.kind==="FBS"?" · Record and SRS: CollegeFootballData":""}</p>
+     ${typeof REEDBRAND!=="undefined"&&REEDBRAND?`<div class="controls gfxhint" style="margin-top:6px"><button class="btn" type="button" data-hggfx="${esc(x.nm)}">Make the hire grade graphic</button></div>`:""}</div>`).join("")||'<p class="small muted">No hires match.</p>'}
+  <p class="small muted" style="margin-top:10px">Grades use the same letter scale as the coach grades, shifted so a proven, well-fitting hire lands around a B. They judge the hire on paper, not how it will turn out. Background for coaches outside FBS (FCS, Division II, high school, NFL) is hand-entered from the sources listed on each card.</p>`}
+function cgTeamCard(){const el=$("tmCoach");if(!el)return;if(!TM||typeof REEDBRAND==="undefined"||!REEDBRAND){el.innerHTML="";return}if(!COACH||!WKJ||!CAR){Promise.all([coachLoad(),wkArchive(),carLoad()]).then(()=>{CGC=null;cgTeamCard()});return}
+  const A=cgAll();if(!A){el.innerHTML="";return}const L=A.L.filter(x=>x.team===TM);const H=hgAll().filter(h=>h.team===TM);if(!L.length&&!H.length){el.innerHTML="";return}
+  el.innerHTML=`<div class="card" style="margin-top:12px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font:700 18px var(--display)">Coach grade · 2026</b><a class="small" href="#carousel" data-cgo="cgrade">All coach grades →</a></div>
+   ${L.map(x=>`<div style="display:flex;gap:12px;align-items:center;margin-top:8px">${cgChip(x.grade,true)}<div><b>${esc(x.n)}</b>${x.interim?' <span class="lm">interim</span>':""} · ${cgRec(x.rec)} · score ${x.score.toFixed(1)}${x.rk?` · #${x.rk} of ${A.n}`:""}<div class="small muted">${esc(cgWhy(x).slice(0,2).join(" "))}</div></div></div>`).join("")}
+   ${H.map(h=>`<div style="display:flex;gap:12px;align-items:center;margin-top:10px">${cgChip(h.grade,true)}<div><b>New hire: ${esc(h.nm)}</b>${h.status==="reported"?" (reported)":""} · hire grade ${h.score.toFixed(1)}<div class="small muted">${esc(h.why[0]||"")}</div></div></div>`).join("")}</div>`}
+document.addEventListener("click",e=>{const t=e.target;if(!t.closest)return;
+  const cf=t.closest("#cgConf button");if(cf){CGF=cf.dataset.cf;renderCar();return}
+  const gb=t.closest("[data-cggfx]");if(gb){gsel="coachgr";gopt.cgKey=gb.dataset.cggfx;gopt.cgMode="one";gopt.title="";location.hash="#graphics";setTimeout(()=>{try{renderGfxTypes();renderGfxOpts();queueBuild(0)}catch(err){}},60);return}
+  const hb=t.closest("[data-hggfx]");if(hb){gsel="hiregr";gopt.hgKey=hb.dataset.hggfx;gopt.hgMode="one";gopt.title="";location.hash="#graphics";setTimeout(()=>{try{renderGfxTypes();renderGfxOpts();queueBuild(0)}catch(err){}},60);return}
+  const go=t.closest("[data-cgo]");if(go){CARV=go.dataset.cgo;setTimeout(()=>{try{renderCar()}catch(err){}},30);return}
+  const tr=t.closest("tr[data-cg]");if(tr&&!t.closest("a,button")){const d=tr.nextElementSibling;if(d&&d.classList.contains("cgdet"))d.hidden=!d.hidden}});
+document.addEventListener("input",e=>{const t=e.target;if(!t)return;if(t.id==="cgQ"){CGQ=t.value;const p=t.selectionStart;renderCar();const n=$("cgQ");if(n){n.focus();try{n.setSelectionRange(p,p)}catch(err){}}}if(t.id==="hgQ"){HGQ=t.value;const p=t.selectionStart;renderCar();const n=$("hgQ");if(n){n.focus();try{n.setSelectionRange(p,p)}catch(err){}}}});
+/* ---------- graphics ---------- */
+function cgKeyList(){const A=cgAll();if(!A)return[];return A.L.slice().sort((a,b)=>b.score-a.score).map(x=>[x.n+"|"+x.team,`${x.n} (${x.team})${x.interim?" · interim":""} · ${x.grade}`])}
+function cgOpts(){if(!COACH||!WKJ||!CAR||!cgAll()){Promise.all([coachLoad(),wkArchive(),carLoad()]).then(()=>{CGC=null;if(gsel==="coachgr"){renderGfxOpts();queueBuild(0)}});return '<p class="small muted">Loading coach grades…</p>'}
+  const K=cgKeyList();if(!gopt.cgMode)gopt.cgMode="one";if(!gopt.cgKey||!K.some(k=>k[0]===gopt.cgKey))gopt.cgKey=(TM&&K.find(k=>k[0].endsWith("|"+TM))||K[0])[0];const confs=[...new Set(cgAll().L.map(x=>x.conf))].sort();if(!gopt.cgConf)gopt.cgConf=confs[0];
+  return `<label for="go-cgMode">Show</label>${sel("go-cgMode",[["one","One coach: report card"],["top","Top 10 coaches"],["bottom","Bottom 10 coaches"],["conf","One conference"]],gopt.cgMode)}
+   ${gopt.cgMode==="one"?`<label for="go-cgKey">Coach</label>${sel("go-cgKey",K,gopt.cgKey)}`:gopt.cgMode==="conf"?`<label for="go-cgConf">Conference</label>${sel("go-cgConf",confs.map(c=>[c,CONFS[c]||c]),gopt.cgConf)}`:""}
+   <p class="small muted">Add a coach photo with "Add headshots" (name the file after the coach); it stays on this device.</p>`}
+function hgOpts(){if(!COACH||!WKJ||!CAR||!cgAll()){Promise.all([coachLoad(),wkArchive(),carLoad()]).then(()=>{CGC=null;if(gsel==="hiregr"){renderGfxOpts();queueBuild(0)}});return '<p class="small muted">Loading hires…</p>'}
+  const L=hgAll();if(!gopt.hgMode)gopt.hgMode="one";if(!gopt.hgKey||!L.some(h=>h.nm===gopt.hgKey))gopt.hgKey=(L[0]||{}).nm;
+  return `<label for="go-hgMode">Show</label>${sel("go-hgMode",[["one","One hire: grade card"],["all","Every hire, ranked"]],gopt.hgMode)}${gopt.hgMode==="one"?`<label for="go-hgKey">Hire</label>${sel("go-hgKey",L.map(h=>[h.nm,`${h.nm} → ${h.team} · ${h.grade}`]),gopt.hgKey)}`:""}
+   <p class="small muted">Add a coach photo with "Add headshots" (name the file after the coach); it stays on this device.</p>`}
+async function cgPhoto(c,name,team,x,y,w,h){const t=T(team);c.save();rr(c,x,y,w,h,Math.min(22,w*.08));c.clip();const g=c.createLinearGradient(x,y,x,y+h);g.addColorStop(0,shade(t.c1,.15));g.addColorStop(1,shade(t.c1,-.55));c.fillStyle=g;c.fillRect(x,y,w,h);
+  let im=null;try{await headsLoad();if(HEADS[pnk(name)])im=await headImg(name)}catch(e){}
+  if(im){const sc=Math.max(w/im.width,h/im.height);c.drawImage(im,x+(w-im.width*sc)/2,y+(h-im.height*sc)*.15,im.width*sc,im.height*sc);const fd=c.createLinearGradient(0,y+h*.6,0,y+h);fd.addColorStop(0,"rgba(8,10,16,0)");fd.addColorStop(1,"rgba(8,10,16,.85)");c.fillStyle=fd;c.fillRect(x,y+h*.6,w,h*.4+1)}
+  else{c.globalAlpha=.95;await logoOrMono(c,team,x+w/2,y+h*.5,Math.min(w,h)*.72);c.globalAlpha=1}
+  c.restore();return !!im}
+function cgGradeChip(c,g,x,y,w,h){preChip(c,g,x,y,w,h)}
+function cgBarC(c,lab,v,x,y,w,h){c.save();c.font="600 "+Math.round(h*.46)+"px Oswald";c.fillStyle="rgba(255,255,255,.85)";c.textAlign="left";const lw=Math.min(w*.42,c.measureText(lab).width+18);c.fillText(lab.toUpperCase(),x,y+h*.68);
+  const bx=x+lw,bw=w-lw-h*1.7;rr(c,bx,y+h*.2,bw,h*.6,h*.3);c.fillStyle="rgba(255,255,255,.12)";c.fill();const col=v>=85?"#43e39b":v>=75?"#6fb6ff":v>=65?"#f5c451":"#ff9b54";rr(c,bx,y+h*.2,Math.max(h*.6,bw*cgClamp(v,0,100)/100),h*.6,h*.3);c.fillStyle=col;c.fill();
+  c.font=Math.round(h*.62)+"px Anton";c.fillStyle="#fff";c.textAlign="right";c.fillText(String(Math.round(v)),x+w,y+h*.74);c.restore()}
+function cgWrap(c,lines,x,y,w,fs,maxY,bullet){let yy=y;for(const L of lines){c.font="600 "+fs+"px Oswald";const words=String(L).split(" ");let line="";const out=[];for(const wd of words){const tt=line?line+" "+wd:wd;if(c.measureText(tt).width>w-22){out.push(line);line=wd}else line=tt}out.push(line);if(yy+out.length*(fs+6)>maxY)break;c.fillStyle="rgba(255,255,255,.92)";out.forEach((l,k)=>c.fillText(l,x+16,yy+fs+k*(fs+6)));c.fillStyle=bullet||GS.gold;c.fillRect(x,yy+4,5,out.length*(fs+6)-2);yy+=out.length*(fs+6)+fs*.5}return yy}
+async function cgBoard(c,W,H,L,kick,title,sub,top,foot,isHire){const x0=48,n=L.length,wide=W>H*1.3;const cols=wide&&n>6?2:1,per=Math.ceil(n/cols),gap=10;const cw=(W-x0*2-(cols-1)*18)/cols,rh=Math.min(wide?92:118,(H-foot-top-gap*(per-1))/per);
+  for(let i=0;i<n;i++){const x=L[i],col=Math.floor(i/per),row=i%per;const X=x0+col*(cw+18),Y=top+row*(rh+gap);roPanel(c,X,Y,cw,rh);const pad=rh*.12;
+    c.font=Math.round(rh*.42)+"px Anton";c.fillStyle="rgba(255,255,255,.6)";c.textAlign="center";c.fillText(String(isHire?i+1:x.rk||i+1),X+rh*.42,Y+rh*.64);c.textAlign="left";
+    const ls=rh-pad*2;await roLogo(c,x.team,X+rh*.84,Y+pad,ls);const tx=X+rh*.84+ls+14,chW=rh*.78,tw=cw-(tx-X)-chW-pad*2;
+    const nm=(isHire?x.nm:x.n).toUpperCase();let z=fit(c,nm,"$px Anton",Math.round(rh*.36),tw);c.font=z+"px Anton";c.fillStyle="#fff";c.fillText(nm,tx,Y+rh*.46);
+    const s2=isHire?`${(T(x.team).abbr||x.team).toUpperCase()} · FROM ${String(x.from||x.fromText||"").toUpperCase()}`:`${String(x.team).toUpperCase()} · ${cgRec(x.rec)}${x.pre?` · ${x.pre.d>0?"+":x.pre.d<0?"−":"±"}${Math.abs(x.pre.d)} VS PRESEASON`:""}`;z=fit(c,s2,"600 $px Oswald",Math.round(rh*.22),tw);c.font="600 "+z+"px Oswald";c.fillStyle=GS.gold;c.fillText(s2,tx,Y+rh*.78);
+    preChip(c,x.grade,X+cw-pad-chW,Y+(rh-chW*.78)/2,chW,chW*.78)}}
+async function gCoachGr(c){await Promise.all([coachLoad(),wkArchive(),carLoad()]);const A=cgAll();if(!A)throw new Error("Coach data is still loading. Try again in a moment.");const {W,H}=dims();const wide=W>H*1.3,foot=H>W*1.4?200:130;
+  if(gopt.cgMode&&gopt.cgMode!=="one"){let L,kick,title,sub;const yr=(COACH&&COACH.yr)||2026;
+    if(gopt.cgMode==="conf"){L=A.L.filter(x=>x.conf===gopt.cgConf&&!(x.interim&&x.g<6)).sort((a,b)=>b.score-a.score).slice(0,14);kick=`${yr} COACH GRADES · ${String(CONFS[gopt.cgConf]||gopt.cgConf).toUpperCase()}`;title=gopt.title||`${String(CONFS[gopt.cgConf]||gopt.cgConf).toUpperCase()} COACH GRADES`}
+    else{const top=gopt.cgMode==="top";L=(top?A.R.slice(0,10):A.R.slice(-10).reverse());kick=`${yr} COACH GRADES · ${A.n} FBS HEAD COACHES`;title=gopt.title||(top?"BEST COACHING JOBS OF 2026":"TOUGHEST COACHING SEASONS")}
+    sub=gopt.sub||"Graded vs Reed's preseason call and what Vegas expected every week";await roHead(c,W,kick,title,sub);await cgBoard(c,W,H,L,kick,title,sub,rt(wide?250:276),foot,false);chrome(c,W,H);return{W,H}}
+  const [nm,team]=String(gopt.cgKey||"").split("|");const x=A.L.find(z=>z.n===nm&&z.team===team);if(!x)throw new Error("Pick a coach.");
+  await roHead(c,W,`${(COACH&&COACH.yr)||2026} COACH GRADE${x.rk?` · #${x.rk} OF ${A.n}`:""}`,gopt.title||x.n.toUpperCase(),gopt.sub||`${x.team}${x.interim?" (interim)":""} · ${cgRec(x.rec)}${x.out==="fired"&&!x.interim?" · fired":""}`);
+  const top=rt(wide?250:276),x0=48;const P=["Preseason call","Against the spread","Rating growth","Wins vs the line","One-score games"];const bars=P.map((p,i)=>[p,x.parts[i]]).filter(b=>b[1]!=null);const why=cgWhy(x);
+  const tiles=[["RECORD",cgRec(x.rec),"#fff"],["VS PRESEASON",x.pre?(x.pre.d>0?"+":x.pre.d<0?"−":"")+Math.abs(x.pre.d):"—",x.pre?(x.pre.d>0?"#43e39b":x.pre.d<0?"#ff9b54":"#fff"):"#fff"],["ATS",x.ats[0]+"-"+x.ats[1],"#fff"],["SCORE",x.score.toFixed(1),"#fff"]];
+  const stat=(X,Y,w,h,k)=>{roPanel(c,X,Y,w,h);c.textAlign="center";c.fillStyle="rgba(255,255,255,.7)";c.font="600 "+Math.round(h*.2)+"px Oswald";c.fillText(tiles[k][0],X+w/2,Y+h*.3);c.fillStyle=tiles[k][2];const z=fit(c,tiles[k][1],"$px Anton",Math.round(h*.5),w-16);c.font=z+"px Anton";c.fillText(tiles[k][1],X+w/2,Y+h*.82);c.textAlign="left"};
+  if(wide){const pw=Math.round(W*.25),ph=H-foot-top;await cgPhoto(c,x.n,x.team,x0,top,pw,ph);const gs=Math.round(pw*.42);preChip(c,x.grade,x0+pw-gs*1.12-12,top+ph-gs-12,gs*1.12,gs);
+    const rx=x0+pw+28,rw=W-rx-x0;const th=Math.min(96,ph*.2),tg=12,tw=(rw-tg*3)/4;for(let k=0;k<4;k++)stat(rx+k*(tw+tg),top,tw,th,k);
+    let y=top+th+18;const bh=Math.min(40,(ph*.4)/bars.length);for(const b of bars){cgBarC(c,b[0],b[1],rx,y,rw*.55,bh);y+=bh+8}cgWrap(c,why.slice(0,4),rx+rw*.58,top+th+14,rw*.42,17,H-foot);}
+  else{const pw=Math.min(W*.36,320),ph=pw*1.18;await cgPhoto(c,x.n,x.team,x0,top,pw,ph);const gs=pw*.4;preChip(c,x.grade,x0+pw-gs*1.12-10,top+ph-gs-10,gs*1.12,gs);
+    const tx=x0+pw+22,tw=W-x0-tx,tg=12,twi=(tw-tg)/2,th=(ph-tg)/2;for(let k=0;k<4;k++)stat(tx+(k%2)*(twi+tg),top+Math.floor(k/2)*(th+tg),twi,th,k);
+    let y=top+ph+22;const bh=H>W*1.4?50:40;for(const b of bars){cgBarC(c,b[0],b[1],x0,y,W-x0*2,bh);y+=bh+10}y+=6;cgWrap(c,why,x0,y,W-x0*2,H>W*1.4?26:21,H-foot-10)}
+  chrome(c,W,H);return{W,H}}
+async function gHireGr(c){await Promise.all([coachLoad(),wkArchive(),carLoad()]);if(!cgAll())throw new Error("Coach data is still loading. Try again in a moment.");const L=hgAll();const {W,H}=dims();const wide=W>H*1.3,foot=H>W*1.4?200:130;const yr=((COACH&&COACH.yr)||2026)+1;
+  if(gopt.hgMode==="all"){await roHead(c,W,`${(COACH&&COACH.yr)||2026} COACHING CAROUSEL · ${L.length} HIRES`,gopt.title||"HIRE GRADES",gopt.sub||"The model grades every new head coach: résumé, current form, fit");await cgBoard(c,W,H,L.slice(0,wide?16:14),"","","",rt(wide?250:276),foot,true);chrome(c,W,H);return{W,H}}
+  const x=L.find(h=>h.nm===gopt.hgKey);if(!x)throw new Error("Pick a hire.");const rk=L.indexOf(x)+1;
+  await roHead(c,W,`HIRE GRADE · #${rk} OF ${L.length} NEW HEAD COACHES${x.status==="reported"?" · REPORTED":""}`,gopt.title||x.nm.toUpperCase(),gopt.sub||`${x.team}'s new head coach · from ${x.from||x.fromText||x.role}`);
+  const top=rt(wide?250:276),x0=48;
+  const path=async(X,Y,w,h)=>{roPanel(c,X,Y,w,h);const s=h*.66;const fT=x.from;const ax=X+w/2;if(fT){await roLogo(c,fT,X+w*.08,Y+(h-s)/2,s)}else{c.font="600 "+Math.round(h*.18)+"px Oswald";c.fillStyle="rgba(255,255,255,.8)";const t=String(x.fromText||x.role).toUpperCase();const z=fit(c,t,"600 $px Oswald",Math.round(h*.18),w*.36);c.font="600 "+z+"px Oswald";c.textAlign="center";c.fillText(t,X+w*.25,Y+h/2+z*.35);c.textAlign="left"}
+    c.fillStyle=GS.gold;c.font=Math.round(h*.5)+"px Anton";c.textAlign="center";c.fillText("→",ax,Y+h*.66);c.textAlign="left";await roLogo(c,x.team,X+w*.92-s,Y+(h-s)/2,s)};
+  if(wide){const pw=Math.round(W*.25),ph=H-foot-top;await cgPhoto(c,x.nm,x.team,x0,top,pw,ph);const gs=Math.round(pw*.42);preChip(c,x.grade,x0+pw-gs*1.12-12,top+ph-gs-12,gs*1.12,gs);
+    const rx=x0+pw+28,rw=W-rx-x0;const hh=Math.min(130,ph*.26);await path(rx,top,rw*.55,hh);const bx=rx+rw*.58,bw=rw*.42;const bh=Math.min(42,hh/3.4);[["Résumé",x.A],["Current form",x.B],["Fit",x.C]].forEach((b,i)=>cgBarC(c,b[0],b[1],bx,top+6+i*(bh+8),bw,bh));
+    cgWrap(c,x.why,rx,top+hh+18,rw,18,H-foot)}
+  else{const pw=Math.min(W*.36,320),ph=pw*1.18;await cgPhoto(c,x.nm,x.team,x0,top,pw,ph);const gs=pw*.4;preChip(c,x.grade,x0+pw-gs*1.12-10,top+ph-gs-10,gs*1.12,gs);
+    const tx=x0+pw+22,tw=W-x0-tx;await path(tx,top,tw,ph*.42);const bh=Math.min(46,(ph*.58-12)/3.4);[["Résumé",x.A],["Current form",x.B],["Fit",x.C]].forEach((b,i)=>cgBarC(c,b[0],b[1],tx,top+ph*.42+14+i*(bh+8),tw,bh));
+    cgWrap(c,x.why,x0,top+ph+24,W-x0*2,H>W*1.4?26:21,H-foot-10)}
+  chrome(c,W,H);return{W,H}}
+try{if(typeof REEDBRAND!=="undefined"&&REEDBRAND){GT.push({k:"coachgr",n:"Coach grades",d:"One coach's 2026 report card, or the top/bottom 10"});TDEF.coachgr="lftg";SDEF.coachgr=["portrait","story","square","wide"];
+  GT.push({k:"hiregr",n:"Hire grade",d:"The model's grade for a new head-coach hire"});TDEF.hiregr="lftg";SDEF.hiregr=["portrait","story","square","wide"]}}catch(e){}
 /* ---- graphics ---- */
 /* Headshots for carousel/portal graphics: stored only in this browser (IndexedDB "rkHeads"), never uploaded. File name = person's name, e.g. "Jason Eck.jpg". */
 const HEADS={};let HEADSP=null;
@@ -2758,7 +2953,7 @@ function renderStyle(){const sizes=SDEF[gsel]||["portrait"];if(GS.size!=="auto"&
    <div>${chk("gs-badge",GS.badge,"Show my logo")}</div><div>${chk("gs-logoBorder",GS.logoBorder!==false,"White border around team logos")}</div><div>${chk("gs-logo3d",GS.logo3d!==false,"3D team logos (depth + shine)")}</div></div><div class="controls"><button class="btn" id="gs-reset" type="button">Reset style</button></div>`}
 function onOpt(t){const id=t.id;if(!id)return false;const v=t.type==="checkbox"?t.checked:t.value;
   if(id.startsWith("go-")){const k=id.slice(3);if(k==="trTeam"){gopt.trTeam=v}else if(k==="plSet"){gopt.plSet=v}else if(k==="b25Tile"){gopt.b25Tile=v}else if(k==="game"||k==="kind"||k==="conf"||k==="field"||k==="ffo"||k==="title"||k==="kicker"||k==="note"||k==="tile"){gopt[k==="kind"?"betkind":k]=v}else if(k==="count"||k==="rtCount"||k==="prCount"||k==="kyCount"||k==="vgCount"||k==="rcWeek"||k==="b25Count"||k==="ppCount"||k==="ddCount"){gopt[k]=+v}else if(k in gopt||!/-q$/.test(k)){gopt[k]=v}
-    if(k==="kind"&&gsel==="bestbet"){renderGfxOpts();return true}if(k==="pwShow"){gopt.pwShow=v;renderGfxOpts();queueBuild(0);return true}if(k==="pwRun"||k==="pwN"){gopt[k]=+v;queueBuild(0);return true}if(k==="perImg"){gopt.perImg=+v;gopt.pgIdx=0;queueBuild(0);return true}if(k==="pollSrc"||(k==="kyCount"&&gsel==="keys")){renderGfxOpts();return true}
+    if(k==="kind"&&gsel==="bestbet"){renderGfxOpts();return true}if(k==="pwShow"){gopt.pwShow=v;renderGfxOpts();queueBuild(0);return true}if(k==="cgMode"||k==="hgMode"){renderGfxOpts();queueBuild(0);return true}if(k==="pwRun"||k==="pwN"){gopt[k]=+v;queueBuild(0);return true}if(k==="perImg"){gopt.perImg=+v;gopt.pgIdx=0;queueBuild(0);return true}if(k==="pollSrc"||(k==="kyCount"&&gsel==="keys")){renderGfxOpts();return true}
     if(k==="game"&&gsel==="bestbet"){const [id,kd]=String(v).split("|");gopt.game=id;gopt.betkind=kd||autoKind(curGame());gopt._kindFor=id;renderGfxOpts();return true}
     if(k==="conf"||k==="game"){const ti=$("go-title");if(ti)ti.placeholder=defTitle()}return true}
   if(id.startsWith("gs-")){const k=id.slice(3);if(k==="logo"){gopt.alt=v==="1"}else if(k==="titleScale"||k==="footScale"||k==="badgeScale"){GS[k]=+v;const l=$(k==="titleScale"?"gs-tsv":k==="badgeScale"?"gs-bsv":"gs-fsv");if(l)l.textContent=v+"%"}else if(k in GS){GS[k]=v}saveGS();if(k==="logo3d"||k==="logoBorder")applyLogoCls();if(k==="theme"){renderStyle()}return true}return false}
@@ -3814,7 +4009,7 @@ async function gMatchWide(c,g,best){const {W,H}=dims();const ta=T(g.a),th=T(g.h)
   if(extra.length){const t=extra.map(e=>e.t).join("   ·   ");const sz=fit(c,t,"600 $px Oswald",Math.min(34,lh*.6),W-260);c.font="600 "+sz+"px Oswald";c.fillStyle=extra[0].col;c.textAlign="center";c.fillText(t,W/2,by+12+lh*(L.length+.5)+sz*.36)}c.textAlign="left";
   chrome(c,W,H);return{W,H}}
 /* ---------- Widescreen (16:9) live-show frame for tall templates ---------- */
-const NATIVEW=new Set(["brpath","heiscmp","meter","bestbet","matchup","poll","conf","bottom25","ratings","proj","cfp"]);const FRAMED=new Set(["upset","props","pickem","parlay","propparlay"]);let FRAMEGATE=false;
+const NATIVEW=new Set(["coachgr","hiregr","brpath","heiscmp","meter","bestbet","matchup","poll","conf","bottom25","ratings","proj","cfp"]);const FRAMED=new Set(["upset","props","pickem","parlay","propparlay"]);let FRAMEGATE=false;
 function frameGate(c){if(c.__fg)return;c.__fg=1;for(const m of ["fill","stroke","fillRect","strokeRect","fillText","strokeText","drawImage","putImageData"]){const o=c[m].bind(c);c[m]=(...a)=>{if(FRAMEGATE&&CURB!=="body")return;return o(...a)}}}
 function wideSub(){const g=curGame();if((gsel==="matchup"||gsel==="bestbet")&&g)return `${g.a.toUpperCase()} ${g.n?"VS":"AT"} ${g.h.toUpperCase()}${g.k?" · "+kick(g.k).toUpperCase():""}`;return `${wkN(wk()).toUpperCase()} · ${new Date().getFullYear()} SEASON`}
 function wideBgCols(){if(themeCols())return null;const g=curGame();if((gsel==="matchup"||gsel==="bestbet")&&g){const t=gsel==="bestbet"&&gopt.betkind!=="total"?T(g.pick):T(g.h);return teamBg(t.c1)}return null}
@@ -3836,7 +4031,7 @@ async function renderFramed(run){const sv=GS.size;GS.size=(SDEF[gsel]||["portrai
 async function build(quiet){if(!S.ratings&&!games().length){msg("Data is still loading.");return}if(!quiet)msg("Building…");
   try{await Promise.all(["120px Anton","64px 'Archivo Black'","600 30px Oswald","500 22px 'IBM Plex Sans'"].map(f=>document.fonts.load(f)))}catch(e){}await loadPicked();
   const g=curGame();
-  const draw=async c=>{c.__gfx=1;if(gsel==="bestbet"){if(!g)throw new Error("Pick a game first.");return gMatch(c,g,true)}if(gsel==="matchup"){if(!g)throw new Error("Pick a game first.");return gMatch(c,g,false)}if(gsel==="slate")return gSlate(c);if(gsel==="upset")return gUpset(c);if(gsel==="ddu")return gDdu(c);if(gsel==="meter")return gMeter(c);if(gsel==="poll")return gPoll(c);if(gsel==="conf")return gConf(c);if(gsel==="cfp")return gCFP(c);if(gsel==="proj")return gProj(c);if(gsel==="keys")return gKeys(c);if(gsel==="vegas")return gVegas(c);if(gsel==="sicko")return gSicko(c);if(gsel==="redzone")return gRedzone(c);if(gsel==="keepgive")return gKeepGive(c);if(gsel==="mesh")return gMesh(c);if(gsel==="pullball")return gPullBall(c);if(gsel==="pitchman")return gPitchMan(c);if(gsel==="triple")return gTriple(c);if(gsel==="optreads")return gOptReads(c);if(gsel==="speed")return gSpeed(c);if(gsel==="compcmte")return gCompCmte(c);if(gsel==="titlelines")return gTitleLines(c);if(gsel==="carboard")return gCarBoard(c);if(gsel==="compare")return gCompare(c);if(gsel==="rescmp")return gResCmp(c);if(gsel==="brpath")return gBrPath(c);if(gsel==="heiscmp")return gHeisCmp(c);if(gsel==="breaking")return gBreaking(c);if(gsel==="bowlpicks")return gBowlPicks(c);if(gsel==="brodds")return gBracketOdds(c);if(gsel==="prerefl")return gPreRefl(c);if(gsel==="portalboard")return gPortalBoard(c);if(gsel==="carmove")return gCarMove(c);if(gsel==="heisman")return gHeis(c);if(gsel==="movers")return gMovers(c);if(gsel==="wpchart")return gWP(c);if(gsel==="recap")return gRecap(c);if(gsel==="trend")return gTrend(c);if(gsel==="parlay")return gParlay(c);if(gsel==="props")return gProps(c);if(gsel==="clv")return gClv(c);if(gsel==="report")return gReport(c);if(gsel==="totals")return gTotals(c);if(gsel==="propparlay")return gPropParlay(c);if(gsel==="locks")return gLocks(c);if(gsel==="potw")return gPotw(c);if(gsel==="pickem")return gPickem(c);if(gsel==="bottom25")return gBottom25(c);return gRatings(c)};
+  const draw=async c=>{c.__gfx=1;if(gsel==="bestbet"){if(!g)throw new Error("Pick a game first.");return gMatch(c,g,true)}if(gsel==="matchup"){if(!g)throw new Error("Pick a game first.");return gMatch(c,g,false)}if(gsel==="slate")return gSlate(c);if(gsel==="upset")return gUpset(c);if(gsel==="ddu")return gDdu(c);if(gsel==="meter")return gMeter(c);if(gsel==="poll")return gPoll(c);if(gsel==="conf")return gConf(c);if(gsel==="cfp")return gCFP(c);if(gsel==="proj")return gProj(c);if(gsel==="keys")return gKeys(c);if(gsel==="vegas")return gVegas(c);if(gsel==="sicko")return gSicko(c);if(gsel==="redzone")return gRedzone(c);if(gsel==="keepgive")return gKeepGive(c);if(gsel==="mesh")return gMesh(c);if(gsel==="pullball")return gPullBall(c);if(gsel==="pitchman")return gPitchMan(c);if(gsel==="triple")return gTriple(c);if(gsel==="optreads")return gOptReads(c);if(gsel==="speed")return gSpeed(c);if(gsel==="compcmte")return gCompCmte(c);if(gsel==="titlelines")return gTitleLines(c);if(gsel==="carboard")return gCarBoard(c);if(gsel==="compare")return gCompare(c);if(gsel==="rescmp")return gResCmp(c);if(gsel==="brpath")return gBrPath(c);if(gsel==="heiscmp")return gHeisCmp(c);if(gsel==="coachgr")return gCoachGr(c);if(gsel==="hiregr")return gHireGr(c);if(gsel==="breaking")return gBreaking(c);if(gsel==="bowlpicks")return gBowlPicks(c);if(gsel==="brodds")return gBracketOdds(c);if(gsel==="prerefl")return gPreRefl(c);if(gsel==="portalboard")return gPortalBoard(c);if(gsel==="carmove")return gCarMove(c);if(gsel==="heisman")return gHeis(c);if(gsel==="movers")return gMovers(c);if(gsel==="wpchart")return gWP(c);if(gsel==="recap")return gRecap(c);if(gsel==="trend")return gTrend(c);if(gsel==="parlay")return gParlay(c);if(gsel==="props")return gProps(c);if(gsel==="clv")return gClv(c);if(gsel==="report")return gReport(c);if(gsel==="totals")return gTotals(c);if(gsel==="propparlay")return gPropParlay(c);if(gsel==="locks")return gLocks(c);if(gsel==="potw")return gPotw(c);if(gsel==="pickem")return gPickem(c);if(gsel==="bottom25")return gBottom25(c);return gRatings(c)};
   const run=async c=>{PGN=1;PGI=0;OBS=[];BOUNDS={};c.letterSpacing="0px";fontHook(c);instr(c);CURB="body";setB(c,"body");const r=await draw(c);setB(c,"bg");return r};
   let cv;if(dims().wide&&FRAMED.has(gsel)){try{cv=await renderFramed(run);LASTB=null;LT={}}catch(err){LT={};msg(String(err&&err.message||err));return}}else try{LT={};const probe=document.createElement("canvas");probe.width=1920;probe.height=3200;const dim=await run(probe.getContext("2d"));LASTN=BOUNDS;LT=computeLayout(BOUNDS,dim.W,dim.H);cv=document.createElement("canvas");if(dims().wide&&!dims().native){cv.width=1920;cv.height=1080;const cx=cv.getContext("2d");BK=1920/dim.W;try{cx.setTransform(BK,0,0,BK,0,0);await run(cx)}finally{BK=1}LASTB={B:LASTN,W:dim.W,H:dim.H}}else{cv.width=dim.W;cv.height=dim.H;await run(cv.getContext("2d"));LASTB={B:BOUNDS,W:dim.W,H:dim.H}}LT={}}catch(err){LT={};msg(String(err&&err.message||err));return}
   let name=(gsel==="bestbet"||gsel==="matchup")&&g?`lftg-week-${wk()}-${gsel}-${T(g.a).abbr}-at-${T(g.h).abbr}`:`lftg-week-${wk()}-${gsel}${gsel==="conf"?"-"+(CONFS[gopt.conf]||gopt.conf):gsel==="poll"?"-top"+gopt.count:""}`;lastName=name.toLowerCase().replace(/[^a-z0-9-]+/g,"-")+".png";
