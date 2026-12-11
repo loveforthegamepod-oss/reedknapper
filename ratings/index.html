@@ -965,8 +965,8 @@ tr.llflash td{animation:llFlash 2.4s ease-out}@keyframes llFlash{0%,25%{backgrou
 html{accent-color:var(--accent);caret-color:var(--accent);-webkit-tap-highlight-color:transparent}
 a{text-underline-offset:.2em;text-decoration-thickness:from-font}
 td,th,.num,input[type=number]{font-variant-numeric:tabular-nums}
-.ico{width:1.05em;height:1.05em;vertical-align:-.17em;margin-right:.32em;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.mxchip .ico,.rivTag .ico,.lm .ico{width:.95em;height:.95em;vertical-align:-.12em;margin-right:.25em}
+svg.rk-ic{display:inline-block;width:1.05em;height:1.05em;vertical-align:-.17em;margin-right:.32em;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mxchip .rk-ic,.rivTag .rk-ic,.lm .rk-ic{width:.95em;height:.95em;vertical-align:-.12em;margin-right:.25em}
 @media (max-width:640px){
   header .brand small{display:none}
   #stamp{white-space:nowrap;font-size:11px;letter-spacing:.01em}
@@ -1323,7 +1323,7 @@ function rivTag(a,h){const r=rivOf(a,h);if(!r)return "";const t=r.name&&r.trophy
 
 /* 2026-12-10 polish: drawn icons in place of emoji in site UI */
 const ICO={trophy:'<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>',wind:'<path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/><path d="M9.6 4.6A2 2 0 1 1 11 8H2"/><path d="M12.6 19.4A2 2 0 1 0 14 16H2"/>',ball:'<ellipse cx="12" cy="12" rx="10" ry="6.5" transform="rotate(-35 12 12)"/><path d="M9 15l6-6"/><path d="M10.5 10.5l1.2 1.2M12.3 8.7l1.2 1.2M8.7 12.3l1.2 1.2"/>'};
-function ico(n){return `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${ICO[n]||""}</svg>`}
+function ico(n){return `<svg class="rk-ic" viewBox="0 0 24 24" aria-hidden="true">${ICO[n]||""}</svg>`}
 /* ===== Every-game record + model recaps (2026-11-24) ===== */
 function egFinal(g){if(g.done&&g.final&&g.final.ap!=null)return g.final;return null}
 function egRows(){const FN={};try{for(const q of (WKJ&&WKJ.g)||[]){if(q[2])continue;(FN[q[3]+"|"+q[4]]=FN[q[3]+"|"+q[4]]||[]).push(q)}}catch(e){}
@@ -3620,7 +3620,7 @@ async function gRecap(c){const Wk=+gopt.rcWeek||(()=>{const w=+wk()||0;const tb=
     c.textAlign="right";c.fillStyle=col;c.font=Math.round(fs*1.05)+"px Anton";if(b.r!=="more")c.fillText(b.r==="W"?"WIN":b.r==="L"?"LOSS":b.r==="P"?"PUSH":"PENDING",X0+W0-28,y+(rh-8)/2+fs*.36);c.textAlign="left"});
   if(!L.length){c.fillStyle="rgba(255,255,255,.7)";c.font="28px 'IBM Plex Sans'";c.fillText("No bets logged for this week.",64,y0+40)}
   chrome(c,W,H);return{W,H}}
-let TRF=null;function pickTrend(){const srcs=[TRF,S.trendDB].filter(x=>x&&x.t&&x.weeks);if(!srcs.length){S.trend=null;return}const weeks=[...new Set(srcs.flatMap(x=>x.weeks))].sort((a,b)=>a-b);const t={};for(const x of srcs)for(const [tm,arr] of Object.entries(x.t)){const o=t[tm]||(t[tm]=Array(weeks.length).fill(null));arr.forEach((v,i)=>{if(v)o[weeks.indexOf(x.weeks[i])]=v})}S.trend={label:"after week",weeks,t};try{renderG6()}catch(e){}}
+let TRF=null;function pickTrend(){const srcs=[TRF,S.trendDB].filter(x=>x&&x.t&&x.weeks);if(!srcs.length){S.trend=null;return}const weeks=[...new Set(srcs.flatMap(x=>x.weeks))].sort((a,b)=>a-b);const t={};for(const x of srcs)for(const [tm,arr] of Object.entries(x.t)){const o=t[tm]||(t[tm]=Array(weeks.length).fill(null));arr.forEach((v,i)=>{if(v)o[weeks.indexOf(x.weeks[i])]=v})}S.trend={label:"after week",weeks,t}}
 async function gTrend(c){const tn=gopt.trTeam;const D=S.trend&&S.trend.t&&S.trend.t[tn];if(!D)throw new Error("Pick a team with rank history.");const wks=S.trend.weeks;const {W,H}=dims();const t=T(tn);bg(c,W,H,teamBg(t.c1));
   if(GS.badge)obC(W-150,140,90);kicker(c,kick2("REED KNAPPER RATINGS · RANK BY WEEK"),64,92);titleText(c,head(tn.toUpperCase()),64,190,120);await brandBadge(c,W-150,140,90);
   const pts=D.map((v,i)=>v?{w:wks[i],r:v[0],rt:v[1]}:null).filter(Boolean);const cur=((S.ratings&&S.ratings.rows)||[]).find(r=>r[1]===tn);if(cur&&(!pts.length||pts[pts.length-1].r!==cur[0]||true))pts.push({w:"NOW",r:cur[0],rt:cur[3]});
@@ -4567,7 +4567,6 @@ function g6Rows(){const R=((S.ratings&&S.ratings.rows)||[]).filter(isG6).slice()
   const names=new Set(R.map(r=>r[1]));let pg=null,pre=null,hist=null;
   const gRank=k=>{const L=[...names].filter(t=>PRH.t[t]&&PRH.t[t][k]).sort((a,b)=>PRH.t[b][k][0]-PRH.t[a][k][0]);const o={};L.forEach((t,i)=>o[t]=i+1);return o};
   if(PRH&&PRH.t&&PRH.labels&&PRH.labels.length){pre=gRank(0);hist=PRH.labels.map((_,k)=>gRank(k))}
-  else if(S.trend&&S.trend.t&&S.trend.weeks&&S.trend.weeks.length){/* no prhist.json: build the weekly G6 rank line from the published rating trend ([rank, rating] per week) */const T=S.trend.t;const gR=k=>{const L=[...names].filter(t=>T[t]&&T[t][k]).sort((a,b)=>T[b][k][1]-T[a][k][1]);const o={};L.forEach((t,i)=>o[t]=i+1);return o};hist=S.trend.weeks.map((_,k)=>gR(k))}
   {const P=S.prev&&S.prev.ranks;if(P){const prevG=Object.keys(P).filter(t=>names.has(t)).sort((a,b)=>P[a]-P[b]||a.localeCompare(b));pg={};prevG.forEach((t,i)=>pg[t]=i+1);if(hist)hist[hist.length-1]=pg}}
   return R.map((r,i)=>({r,g:i+1,res:rr_[r[1]],prev:pg?pg[r[1]]??null:null,pre:pre?pre[r[1]]??null:null,hist:hist?hist.map(h=>h[r[1]]??null).concat([i+1]):null,lastPR:PRH&&PRH.t[r[1]]?(PRH.t[r[1]][PRH.labels.length-1]||[])[0]:null}))}
 function rtRowsG(N){const R=((S.ratings&&S.ratings.rows)||[]).slice().sort((a,b)=>a[0]-b[0]);if(!gopt.rtG6)return R.slice(0,N);return g6Rows().slice(0,N).map(x=>[x.g,...x.r.slice(1)])}
