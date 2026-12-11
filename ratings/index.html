@@ -2444,12 +2444,12 @@ async function gCoachGr(c){await Promise.all([coachLoad(),wkArchive(),carLoad()]
   await cgCardLayout(c,W,H,foot,{name:x.n,team:x.team,grade:x.grade,tiles,bars,why});chrome(c,W,H);return{W,H}}
 function cgStat(c,X,Y,w,h,t){roPanel(c,X,Y,w,h);c.textAlign="center";c.fillStyle="rgba(255,255,255,.72)";const z1=fit(c,t[0],"600 $px Oswald",Math.round(h*.2),w-16);c.font="600 "+z1+"px Oswald";c.fillText(t[0],X+w/2,Y+h*.3);c.fillStyle=t[2]||"#fff";const z=fit(c,t[1],"$px Anton",Math.round(h*.48),w-20);c.font=z+"px Anton";c.fillText(t[1],X+w/2,Y+h*.8);c.textAlign="left"}
 async function cgCardLayout(c,W,H,foot,o){const wide=W>H*1.3,tall=H>W*1.4,sq=!wide&&!tall&&H<=W*1.05;const x0=wide?60:48,top=rt(wide?250:276);
-  if(wide){const ph=H-foot-top,pw=Math.round(Math.min(W*.27,ph*.86));await cgPhoto(c,o.name,o.team,x0,top,pw,ph);const gs=Math.round(pw*.4);preChip(c,o.grade,x0+pw-gs*1.12-14,top+ph-gs-14,gs*1.12,gs);
+  if(wide){const ph=H-foot-top-24,pw=Math.round(Math.min(W*.27,ph*.86));await cgPhoto(c,o.name,o.team,x0,top,pw,ph);const gs=Math.round(pw*.4);preChip(c,o.grade,x0+pw-gs*1.12-14,top+ph-gs-14,gs*1.12,gs);
     const rx=x0+pw+30,rw=W-rx-x0;let y=top;const th=Math.min(150,ph*.27);
     if(o.path){await o.path(rx,y,rw*.56,th);const tw=(rw*.44-12)/2;o.tiles.slice(0,2).forEach((t,k)=>cgStat(c,rx+rw*.56+12+k*(tw+12),y,tw,th,t))}else{const tw=(rw-12*(o.tiles.length-1))/o.tiles.length;o.tiles.forEach((t,k)=>cgStat(c,rx+k*(tw+12),y,tw,th,t))}
-    y+=th+22;const bw=rw*.5,bh=Math.min(58,(H-foot-y)/(o.bars.length*1.25));o.bars.forEach((b,i)=>cgBarC(c,b[0],b[1],rx,y+i*bh*1.25,bw,bh,bw*.42));
-    cgWrap(c,o.why,rx+bw+30,y-6,rw-bw-30,30,H-foot,null,16);return}
-  const avail=H-foot-top;let pw=Math.round(W*(sq?.3:.38)),ph=Math.round(pw*(sq?1.05:1.15));await cgPhoto(c,o.name,o.team,x0,top,pw,ph);const gs=Math.round(pw*.4);preChip(c,o.grade,x0+pw-gs*1.12-12,top+ph-gs-12,gs*1.12,gs);
+    y+=th+22;const bh=Math.round(cgClamp((H-foot-y)*.42/(o.bars.length*1.2),34,60));o.bars.forEach((b,i)=>cgBarC(c,b[0],b[1],rx,y+i*bh*1.2,rw,bh,rw*.26));y+=o.bars.length*bh*1.2+16;
+    cgWrap(c,o.why,rx,y,rw,34,H-foot-14,null,16);return}
+  const avail=H-foot-top;let pw=Math.round(W*(sq?.28:o.bars.length>3?.34:.38)),ph=Math.round(pw*(sq?1.05:1.15));await cgPhoto(c,o.name,o.team,x0,top,pw,ph);const gs=Math.round(pw*.4);preChip(c,o.grade,x0+pw-gs*1.12-12,top+ph-gs-12,gs*1.12,gs);
   const rx=x0+pw+20,rw=W-x0-rx,tg=14;
   if(o.path){const pH=Math.round(ph*.5);await o.path(rx,top,rw,pH);const tw=(rw-tg)/2;o.tiles.slice(0,2).forEach((t,k)=>cgStat(c,rx+k*(tw+tg),top+pH+tg,tw,ph-pH-tg,t))}
   else{const tw=(rw-tg)/2,th=(ph-tg)/2;o.tiles.forEach((t,k)=>cgStat(c,rx+(k%2)*(tw+tg),top+Math.floor(k/2)*(th+tg),tw,th,t))}
