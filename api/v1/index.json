@@ -2,11 +2,11 @@
  "name": "Reed Knapper Ratings API",
  "docs": "https://reedknapper.com/api/",
  "feed_version": "1.1",
- "exported_utc": "2026-12-15T18:42:13.586Z",
- "updated_utc": "2026-12-15T18:01:37.169Z",
+ "exported_utc": "2026-12-15T19:42:16.589Z",
+ "updated_utc": "2026-12-15T19:01:36.367Z",
  "season": 2026,
  "week": 20,
- "lines_as_of": "Tue, Dec 15, 1:01 PM ET (DraftKings + Bovada via CFBD)",
+ "lines_as_of": "Tue, Dec 15, 2:01 PM ET (DraftKings + Bovada via CFBD)",
  "model_version": "v3.6 (50/50 market blend + 15% SP+/FPI/SRS consensus)",
  "refresh": "About hourly, 9 AM–11 PM ET, plus Sunday refits",
  "feed": "https://reedknapper.com/api/v1/feed.json",
@@ -24,7 +24,7 @@
   {
    "table": "bets",
    "url": "https://reedknapper.com/api/v1/bets.json",
-   "rows": 20,
+   "rows": 22,
    "columns": [
     "bet_id",
     "game_id",
