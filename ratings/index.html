@@ -5174,7 +5174,9 @@ function rng(seed){let a=0;for(const ch of String(seed))a=(a*31+ch.charCodeAt(0)
 function gauss(r){let u=0,v=0;while(!u)u=r();while(!v)v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
 const TM=n=>{try{return T(n)}catch(e){return{abbr:String(n).slice(0,4).toUpperCase(),c1:"#334155",c2:"#ffffff"}}};
 /* a team color that reads on the paper ground */
-function ink(t){const L=x=>{try{return lum(x)}catch(e){return .2}};let c=t.c1;for(const k of [.3,.45,.6])if(L(c)<.12)c=shade(t.c1,k);return c}
+/* team color that pops on graphite: brighten (keep the hue) before ever mixing toward white */
+function brighten(h){h=String(h).replace("#","");if(h.length<6)return "#"+h;const n=[0,2,4].map(i=>parseInt(h.substr(i,2),16));const m=Math.max(...n,1),f=255/m;return "#"+n.map(v=>Math.min(255,Math.round(v*f)).toString(16).padStart(2,"0")).join("")}
+function ink(t){const L=x=>{try{return lum(x)}catch(e){return .2}};let c=t.c1;if(L(c)<.2)c=brighten(c);for(const k of [.15,.3,.45])if(L(c)<.2)c=shade(c,k);return c}
 function sameHue(a,b){try{if(lum(a)<.07&&lum(b)<.07)return true}catch(e){}const p=h=>{h=String(h).replace("#","");return[0,2,4].map(i=>parseInt(h.substr(i,2),16)||0)};const x=p(a),y=p(b);return Math.abs(x[0]-y[0])+Math.abs(x[1]-y[1])+Math.abs(x[2]-y[2])<120}
 const num=v=>(v>0?"+":v<0?"\u2212":"")+(Math.abs(v)%1?Math.abs(v).toFixed(1):Math.abs(v));
 const lastName=n=>{const p=String(n||"").replace(/ (Jr\.|Sr\.|II|III|IV)$/,"").split(" ");return p[p.length-1]||n};
@@ -5220,14 +5222,15 @@ function card(c,x,y,w,h){c.save();c.shadowColor="rgba(0,0,0,.35)";c.shadowBlur=2
 function logo(c,L,n,cx,cy,s){const i=L[n];if(i){const k=Math.min(s/i.width,s/i.height);c.drawImage(i,cx-i.width*k/2,cy-i.height*k/2,i.width*k,i.height*k)}else{const t=TM(n);txt(c,t.abbr,cx,cy+s*.2,s*.5,ink(t))}}
 const ease=x=>x<0?0:x>1?1:1-Math.pow(1-x,3);
 function head(c,title,sub,p,L){const k=ease(p*3);c.save();c.globalAlpha=k;try{kicker(c,SV.kick||"",64,112,"left",32)}catch(e){txt(c,SV.kick||"",64,112,32,"#fff",{al:"left",f:"'Archivo Black'"})}
-  try{titleText(c,title,64,212,100,VW-64-230)}catch(e){txt(c,title,64,212,100,INK,{al:"left",max:VW-300})}if(sub)txt(c,sub.toUpperCase(),64,262,26,"rgba(255,255,255,.8)",{al:"left",f:FONT_B,w:"600",max:VW-300});c.restore();badgeAt(c,L,VW-128,128,76)}
+  c.save();c.shadowColor="rgba(0,0,0,.55)";c.shadowBlur=18;c.shadowOffsetY=6;txt(c,String(title).toUpperCase(),64,222,112,"#FFFFFF",{al:"left",max:VW-64-240});c.restore();
+  c.fillStyle=ACC();c.fillRect(64,242,140*k,8);if(sub)txt(c,sub.toUpperCase(),64,290,30,"rgba(255,255,255,.85)",{al:"left",f:FONT_B,w:"600",max:VW-128});c.restore();badgeAt(c,L,VW-128,128,76)}
 function footer(c,X){if(SV.halfNow)return;try{c.save();chrome(c,VW,VH);c.restore()}catch(e){const b=(X.brand||"").toUpperCase(),h=X.handle||"";txt(c,[b,h].filter(Boolean).join("  \u00B7  "),VW/2,VH-70,30,SUB,{f:FONT_B,w:"600",max:960})}}
 function caption(c,s,p){if(!SV.cap||!s||SV.halfNow)return;const words=s.split(" "),chunks=[];for(let i=0;i<words.length;i+=4)chunks.push(words.slice(i,i+4).join(" "));const i=Math.min(chunks.length-1,Math.floor(p*chunks.length*1.05));const t=chunks[i].toUpperCase();
-  c.save();c.font=`60px ${FONT_H}`;let w=c.measureText(t).width;const sz=w>900?60*900/w:60;c.font=`${sz}px ${FONT_H}`;w=c.measureText(t).width;rrect(c,VW/2-w/2-30,1595,w+60,sz+44,10,ACC());c.fillStyle="#0b0f14";c.textAlign="center";c.fillText(t,VW/2,1595+sz+14);c.restore()}
+  c.save();c.font=`60px ${FONT_H}`;let w=c.measureText(t).width;const sz=w>900?60*900/w:60;c.font=`${sz}px ${FONT_H}`;w=c.measureText(t).width;rrect(c,VW/2-w/2-30,1595,w+60,sz+44,10,"#FFFFFF");c.fillStyle="#0b0f14";c.textAlign="center";c.fillText(t,VW/2,1595+sz+14);c.restore()}
 
 /* ---------- player photos: only the headshots Reed uploads (shared studio headshot library, this browser) ---------- */
 function photoCover(c,im,x,y,w,h,r){c.save();rrect(c,x,y,w,h,r);c.clip();const k=Math.max(w/im.width,h/im.height);c.drawImage(im,x+(w-im.width*k)/2,y+(h-im.height*k)*.2,im.width*k,im.height*k);c.restore()}
-function pcard(c,L,q,x,col){const im=L&&L["__p|"+q.n];if(!im){txt(c,q.num?"#"+q.num:"",x+230,700,300,col);return}
+function pcard(c,L,q,x,col){const im=L&&L["__p|"+q.n];if(!im){txt(c,q.num?"#"+q.num:"",x+230,700,300,col,{max:380});return}
   photoCover(c,im,x+24,354,412,392,18);if(q.num){c.save();rrect(c,x+40,370,104,64,12,col);c.restore();txt(c,"#"+q.num,x+92,420,48,"#FFFFFF")}}
 function prow(c,L,q,cx,cy,col){const im=L&&L["__p|"+q.n];if(!im){txt(c,q.num?"#"+q.num:"",cx,cy+33,84,col);return}
   c.save();c.beginPath();c.arc(cx,cy,62,0,2*Math.PI);c.closePath();c.clip();const k=Math.max(124/im.width,124/im.height);c.drawImage(im,cx-im.width*k/2,cy-62-(im.height*k-124)*.1,im.width*k,im.height*k);c.restore();c.save();c.strokeStyle=col;c.lineWidth=5;c.beginPath();c.arc(cx,cy,62,0,2*Math.PI);c.stroke();c.restore()}
@@ -5238,15 +5241,15 @@ function scenes(g,R,X){const A=X.A,H=X.H,an=A.abbr,hn=H.abbr;SV.kick=`${an} @ ${
   const S=[];const add=(d,cap,draw)=>{const b=Math.max(d,Math.round((cap.length/14+1)*10)/10);S.push({d:b,base:b,cap,draw})};/* room for the line to be read aloud (about 14 characters a second), so CapCut/TikTok text-to-speech fits a voice-off video */
   const tag=(n,seed,rk)=>seed?`No. ${seed} seed ${n}`:rk?`No. ${rk} ${n}`:n;
   add(7,`We ran ${g.a} at ${g.h} through the model 1,000 times. Here's what happened.`,(c,p,L)=>{paper(c);const k=ease(p*4);head(c,`${an} @ ${hn}`,`Matchup projection${X.bowl?" \u00B7 "+X.bowl:""}`,p,L);
-    const n=Math.max(1,Math.min(1000,Math.round(1000*ease(Math.min(1,p/.75)))));txt(c,n.toLocaleString("en-US"),VW/2,530,250,ACC(),{a:k});txt(c,"SIMULATIONS",VW/2,630,90,INK,{a:k});
+    const n=Math.max(1,Math.min(1000,Math.round(1000*ease(Math.min(1,p/.75)))));txt(c,n.toLocaleString("en-US"),VW/2,545,230,"#FFFFFF",{a:k});txt(c,"SIMULATIONS",VW/2,660,76,INK,{a:k});
     const s=R.sims[n-1];card(c,90,690,900,140);txt(c,"SIM #"+n,150,775,40,SUB,{al:"left",f:FONT_B,w:"600"});logo(c,L,g.a,470,760,70);txt(c,String(s.a),590,790,84,s.a>s.h?X.ca:DIM);txt(c,"\u2013",660,785,60,SUB);txt(c,String(s.h),740,790,84,s.h>s.a?X.ch:DIM);logo(c,L,g.h,860,760,70);
     card(c,90,870,900,600);const cols=40,rows=25,cw=21,gx=(VW-cols*cw)/2+1,gy=905;for(let i=0;i<1000;i++){const x=gx+(i%cols)*cw,y=gy+Math.floor(i/cols)*cw;c.fillStyle=i<n?(R.sims[i].h>R.sims[i].a?X.ch:X.ca):EMPTY;c.fillRect(x,y,cw-4,cw-4)}
     txt(c,`${an} wins`,110,1515,30,X.ca,{al:"left",f:FONT_B,w:"700"});txt(c,`${hn} wins`,970,1515,30,X.ch,{al:"right",f:FONT_B,w:"700"});footer(c,X)});
   add(4,X.sa||X.sh?`It's ${tag(g.a,X.sa)} at ${tag(g.h,X.sh)}${X.bowl?", in the "+X.bowl:""}.`:`It's ${X.ra?"No. "+X.ra+" ":""}${g.a}, ${recOf(g,"a")}, at ${X.rh?"No. "+X.rh+" ":""}${g.h}, ${recOf(g,"h")}${X.bowl?", in the "+X.bowl:""}.`,(c,p,L)=>{paper(c);const k=ease(p*3);
     const top=X.sa?String(X.sa):X.ra?"#"+X.ra:"",bot=X.sh?String(X.sh):X.rh?"#"+X.rh:"";
-    c.save();c.globalAlpha=k;txt(c,top,330,700,400,X.ca);logo(c,L,g.a,770,520,330);c.restore();
-    c.save();c.translate(VW/2,860);c.rotate(-.06);rrect(c,-620,-80,1240,160,0,ACC());txt(c,X.sa||X.sh?`${X.sa||"\u2013"} SEED  VS  ${X.sh||"\u2013"} SEED`:`${recOf(g,"a")}  VS  ${recOf(g,"h")}`,0,32,96,"#0b0f14");c.restore();
-    c.save();c.globalAlpha=ease(p*3-.4);logo(c,L,g.h,310,1200,330);txt(c,bot,760,1380,400,X.ch);c.restore();
+    c.save();c.globalAlpha=k;txt(c,top,330,700,400,X.ca,{max:460});logo(c,L,g.a,770,520,330);c.restore();
+    c.save();c.translate(VW/2,860);c.rotate(-.06);rrect(c,-620,-80,1240,160,0,"#FFFFFF");txt(c,X.sa||X.sh?`${X.sa||"\u2013"} SEED  VS  ${X.sh||"\u2013"} SEED`:`${recOf(g,"a")}  VS  ${recOf(g,"h")}`,0,32,96,"#0b0f14");c.restore();
+    c.save();c.globalAlpha=ease(p*3-.4);logo(c,L,g.h,310,1200,330);txt(c,bot,760,1380,400,X.ch,{max:460});c.restore();
     txt(c,(X.bowl||"").toUpperCase(),VW/2,1520,40,SUB,{f:FONT_B,w:"600",max:900});footer(c,X)});
   add(7,`${W} wins ${Wn} of the 1,000 sims. Average score: ${R.avgH>=R.avgA?g.h+" "+Math.round(R.avgH)+", "+g.a+" "+Math.round(R.avgA):g.a+" "+Math.round(R.avgA)+", "+g.h+" "+Math.round(R.avgH)}.`,(c,p,L)=>{paper(c);head(c,"OUT OF 1,000","EACH BLOCK = 10 SIMS",p,L);
     card(c,140,330,800,800);const n=Math.round(100*ease(Math.min(1,p/.7)));const aB=Math.round(R.aw/10);for(let i=0;i<100;i++){const x=180+(i%10)*74,y=370+Math.floor(i/10)*74;rrect(c,x,y,62,62,10,i<n?(i<aB?X.ca:X.ch):EMPTY)}
