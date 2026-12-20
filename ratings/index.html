@@ -5165,13 +5165,16 @@ b.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.prev
 (function(){
 const SV={game:"",cap:true,busy:false,url:null,ext:"mp4"};
 const VW=1080,VH=1920,FPS=30;
-const PAPER="#F3EFE7",INK="#111418",SUB="#5B6470",LINE="rgba(17,20,24,.07)";
+const PAPER="#0b0f14",INK="#FFFFFF",SUB="rgba(255,255,255,.66)",LINE="rgba(255,255,255,.05)",EMPTY="rgba(255,255,255,.09)",DIM="rgba(255,255,255,.38)";
+/* brand: the studio's own Style & branding (background theme + texture, headline style, badge, handle/footer, accent) */
+const ACC=()=>(typeof GS!=="undefined"&&GS.accent)||"#58a6ff";
+function hexA(h,a){h=String(h).replace("#","");if(h.length<6)return `rgba(88,166,255,${a})`;return `rgba(${parseInt(h.substr(0,2),16)},${parseInt(h.substr(2,2),16)},${parseInt(h.substr(4,2),16)},${a})`}
 const FONT_H="Anton, 'Archivo Black', Impact, sans-serif",FONT_B="Oswald, 'Archivo Black', sans-serif";
 function rng(seed){let a=0;for(const ch of String(seed))a=(a*31+ch.charCodeAt(0))>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function gauss(r){let u=0,v=0;while(!u)u=r();while(!v)v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
 const TM=n=>{try{return T(n)}catch(e){return{abbr:String(n).slice(0,4).toUpperCase(),c1:"#334155",c2:"#ffffff"}}};
 /* a team color that reads on the paper ground */
-function ink(t){const L=x=>{try{return lum(x)}catch(e){return .2}};let c=t.c1;if(L(c)>.42)c=L(t.c2)<.42?t.c2:shade(c,-.45);return c}
+function ink(t){const L=x=>{try{return lum(x)}catch(e){return .2}};let c=t.c1;for(const k of [.3,.45,.6])if(L(c)<.12)c=shade(t.c1,k);return c}
 function sameHue(a,b){try{if(lum(a)<.07&&lum(b)<.07)return true}catch(e){}const p=h=>{h=String(h).replace("#","");return[0,2,4].map(i=>parseInt(h.substr(i,2),16)||0)};const x=p(a),y=p(b);return Math.abs(x[0]-y[0])+Math.abs(x[1]-y[1])+Math.abs(x[2]-y[2])<120}
 const num=v=>(v>0?"+":v<0?"\u2212":"")+(Math.abs(v)%1?Math.abs(v).toFixed(1):Math.abs(v));
 const lastName=n=>{const p=String(n||"").replace(/ (Jr\.|Sr\.|II|III|IV)$/,"").split(" ");return p[p.length-1]||n};
@@ -5206,16 +5209,21 @@ function ctx(g){const A=TM(g.a),H=TM(g.h);let ca=ink(A),ch=ink(H);if(sameHue(ca,
   return{A,H,ca,ch,sa:seedOf(g.a),sh:seedOf(g.h),ra:rankOf(g,"a"),rh:rankOf(g,"h"),na:g.a,nh:g.h,brand:(typeof GS!=="undefined"&&GS.footer)||"",handle:(typeof GS!=="undefined"&&GS.handle)||"",bowl:g.bowl||""}}
 
 /* ---------- drawing helpers ---------- */
-function paper(c){c.fillStyle=PAPER;c.fillRect(0,0,VW,VH);c.strokeStyle=LINE;c.lineWidth=2;for(let x=0;x<=VW;x+=60){c.beginPath();c.moveTo(x,0);c.lineTo(x,VH);c.stroke()}for(let y=0;y<=VH;y+=60){c.beginPath();c.moveTo(0,y);c.lineTo(VW,y);c.stroke()}}
+function mkBg(W,H){const o=document.createElement("canvas");o.width=W;o.height=H;const c=o.getContext("2d");try{bg(c,W,H)}catch(e){const g=c.createLinearGradient(0,0,W*.35,H);g.addColorStop(0,"#222b38");g.addColorStop(1,"#0b0f14");c.fillStyle=g;c.fillRect(0,0,W,H)}return o}
+function paper(c){if(SV.halfNow){c.clearRect(0,0,VW,VH);return}if(!SV.bgF)SV.bgF=mkBg(VW,VH);c.drawImage(SV.bgF,0,0)}
+function badgeAt(c,L,x,y,r){if(typeof GS==="undefined"||!GS.badge)return;const R0=GS.badgeShape==="circle"?r:GS.badgeShape==="square"?r*.06:r*.28;c.save();c.shadowColor="rgba(0,0,0,.45)";c.shadowBlur=r*.25;c.shadowOffsetY=r*.06;rrect(c,x-r,y-r,2*r,2*r,R0,ACC());c.restore();
+  const i=L&&L.__brand;c.save();rrect(c,x-r,y-r,2*r,2*r,R0);c.clip();if(i){const k=Math.max(2*r/i.width,2*r/i.height);c.drawImage(i,x-i.width*k/2,y-i.height*k/2,i.width*k,i.height*k)}else txt(c,"RK",x,y+r*.25,r*.8,"#FFFFFF");c.restore();
+  if(GS.badgeRing!=="none"){c.save();rrect(c,x-r,y-r,2*r,2*r,R0);c.lineWidth=Math.max(4,r*.07);c.strokeStyle=GS.badgeRing==="gold"?GS.gold:"#ffffff";c.stroke();c.restore()}}
 function txt(c,s,x,y,size,col,o={}){c.save();c.font=`${o.w||""} ${size}px ${o.f||FONT_H}`;c.fillStyle=col;c.textAlign=o.al||"center";c.textBaseline=o.bl||"alphabetic";if(o.max){let sz=size;while(c.measureText(s).width>o.max&&sz>12){sz-=2;c.font=`${o.w||""} ${sz}px ${o.f||FONT_H}`}}c.globalAlpha=o.a==null?1:o.a;c.fillText(s,x,y);c.restore()}
 function rrect(c,x,y,w,h,r,fill,stroke){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();if(fill){c.fillStyle=fill;c.fill()}if(stroke){c.strokeStyle=stroke;c.lineWidth=3;c.stroke()}}
-function card(c,x,y,w,h){c.save();c.shadowColor="rgba(0,0,0,.10)";c.shadowBlur=24;c.shadowOffsetY=8;rrect(c,x,y,w,h,22,"#FFFFFF");c.restore()}
+function card(c,x,y,w,h){c.save();c.shadowColor="rgba(0,0,0,.35)";c.shadowBlur=28;c.shadowOffsetY=10;rrect(c,x,y,w,h,22,"rgba(13,17,23,.72)");c.restore();c.save();rrect(c,x+1,y+1,w-2,h-2,21);c.strokeStyle=hexA(ACC(),.28);c.lineWidth=2;c.stroke();c.restore()}
 function logo(c,L,n,cx,cy,s){const i=L[n];if(i){const k=Math.min(s/i.width,s/i.height);c.drawImage(i,cx-i.width*k/2,cy-i.height*k/2,i.width*k,i.height*k)}else{const t=TM(n);txt(c,t.abbr,cx,cy+s*.2,s*.5,ink(t))}}
 const ease=x=>x<0?0:x>1?1:1-Math.pow(1-x,3);
-function head(c,title,sub,p){const k=ease(p*3);txt(c,title,VW/2,190,104,INK,{a:k,max:960});if(sub)txt(c,sub,VW/2,250,32,SUB,{f:FONT_B,w:"600",a:k})}
-function footer(c,X){if(SV.halfNow)return;const b=(X.brand||"").toUpperCase(),h=X.handle||"";txt(c,[b,h].filter(Boolean).join("  \u00B7  "),VW/2,VH-70,30,SUB,{f:FONT_B,w:"600",max:960})}
+function head(c,title,sub,p,L){const k=ease(p*3);c.save();c.globalAlpha=k;try{kicker(c,SV.kick||"",64,112,"left",32)}catch(e){txt(c,SV.kick||"",64,112,32,"#fff",{al:"left",f:"'Archivo Black'"})}
+  try{titleText(c,title,64,212,100,VW-64-230)}catch(e){txt(c,title,64,212,100,INK,{al:"left",max:VW-300})}if(sub)txt(c,sub.toUpperCase(),64,262,26,"rgba(255,255,255,.8)",{al:"left",f:FONT_B,w:"600",max:VW-300});c.restore();badgeAt(c,L,VW-128,128,76)}
+function footer(c,X){if(SV.halfNow)return;try{c.save();chrome(c,VW,VH);c.restore()}catch(e){const b=(X.brand||"").toUpperCase(),h=X.handle||"";txt(c,[b,h].filter(Boolean).join("  \u00B7  "),VW/2,VH-70,30,SUB,{f:FONT_B,w:"600",max:960})}}
 function caption(c,s,p){if(!SV.cap||!s||SV.halfNow)return;const words=s.split(" "),chunks=[];for(let i=0;i<words.length;i+=4)chunks.push(words.slice(i,i+4).join(" "));const i=Math.min(chunks.length-1,Math.floor(p*chunks.length*1.05));const t=chunks[i].toUpperCase();
-  c.save();c.font=`60px ${FONT_H}`;let w=c.measureText(t).width;const sz=w>900?60*900/w:60;c.font=`${sz}px ${FONT_H}`;w=c.measureText(t).width;rrect(c,VW/2-w/2-30,1595,w+60,sz+44,10,"#111418");c.fillStyle="#FFFFFF";c.textAlign="center";c.fillText(t,VW/2,1595+sz+14);c.restore()}
+  c.save();c.font=`60px ${FONT_H}`;let w=c.measureText(t).width;const sz=w>900?60*900/w:60;c.font=`${sz}px ${FONT_H}`;w=c.measureText(t).width;rrect(c,VW/2-w/2-30,1595,w+60,sz+44,10,ACC());c.fillStyle="#0b0f14";c.textAlign="center";c.fillText(t,VW/2,1595+sz+14);c.restore()}
 
 /* ---------- player photos: only the headshots Reed uploads (shared studio headshot library, this browser) ---------- */
 function photoCover(c,im,x,y,w,h,r){c.save();rrect(c,x,y,w,h,r);c.clip();const k=Math.max(w/im.width,h/im.height);c.drawImage(im,x+(w-im.width*k)/2,y+(h-im.height*k)*.2,im.width*k,im.height*k);c.restore()}
@@ -5225,48 +5233,47 @@ function prow(c,L,q,cx,cy,col){const im=L&&L["__p|"+q.n];if(!im){txt(c,q.num?"#"
   c.save();c.beginPath();c.arc(cx,cy,62,0,2*Math.PI);c.closePath();c.clip();const k=Math.max(124/im.width,124/im.height);c.drawImage(im,cx-im.width*k/2,cy-62-(im.height*k-124)*.1,im.width*k,im.height*k);c.restore();c.save();c.strokeStyle=col;c.lineWidth=5;c.beginPath();c.arc(cx,cy,62,0,2*Math.PI);c.stroke();c.restore()}
 
 /* ---------- scenes ---------- */
-function scenes(g,R,X){const A=X.A,H=X.H,an=A.abbr,hn=H.abbr;const P=R.P;const favH=R.dog==="a";const fav=favH?g.h:g.a,dogN=favH?g.a:g.h;
+function scenes(g,R,X){const A=X.A,H=X.H,an=A.abbr,hn=H.abbr;SV.kick=`${an} @ ${hn} \u00B7 1,000 SIMS`.toUpperCase();const P=R.P;const favH=R.dog==="a";const fav=favH?g.h:g.a,dogN=favH?g.a:g.h;
   const W=R.hw>=R.aw?g.h:g.a,Wn=Math.max(R.hw,R.aw);const vs=(k)=>{const a=P.find(p=>p.side==="a"&&p.kind===k),h=P.find(p=>p.side==="h"&&p.kind===k);return a&&h?[a,h]:null};
   const S=[];const add=(d,cap,draw)=>{const b=Math.max(d,Math.round((cap.length/14+1)*10)/10);S.push({d:b,base:b,cap,draw})};/* room for the line to be read aloud (about 14 characters a second), so CapCut/TikTok text-to-speech fits a voice-off video */
   const tag=(n,seed,rk)=>seed?`No. ${seed} seed ${n}`:rk?`No. ${rk} ${n}`:n;
-  add(7,`We ran ${g.a} at ${g.h} through the model 1,000 times. Here's what happened.`,(c,p,L)=>{paper(c);const k=ease(p*4);
-    logo(c,L,g.a,170,150,90);txt(c,`${an.toUpperCase()} @ ${hn.toUpperCase()}`,VW/2,175,52,INK,{max:620});logo(c,L,g.h,VW-170,150,90);
-    const n=Math.max(1,Math.min(1000,Math.round(1000*ease(Math.min(1,p/.75)))));txt(c,n.toLocaleString("en-US"),VW/2,520,260,X.ch,{a:k});txt(c,"SIMULATIONS",VW/2,620,96,INK,{a:k});
-    const s=R.sims[n-1];card(c,90,690,900,140);txt(c,"SIM #"+n,150,775,40,SUB,{al:"left",f:FONT_B,w:"600"});logo(c,L,g.a,470,760,70);txt(c,String(s.a),590,790,84,s.a>s.h?X.ca:"#9AA3AE");txt(c,"\u2013",660,785,60,SUB);txt(c,String(s.h),740,790,84,s.h>s.a?X.ch:"#9AA3AE");logo(c,L,g.h,860,760,70);
-    card(c,90,870,900,600);const cols=40,rows=25,cw=21,gx=(VW-cols*cw)/2+1,gy=905;for(let i=0;i<1000;i++){const x=gx+(i%cols)*cw,y=gy+Math.floor(i/cols)*cw;c.fillStyle=i<n?(R.sims[i].h>R.sims[i].a?X.ch:X.ca):"#ECE8E0";c.fillRect(x,y,cw-4,cw-4)}
+  add(7,`We ran ${g.a} at ${g.h} through the model 1,000 times. Here's what happened.`,(c,p,L)=>{paper(c);const k=ease(p*4);head(c,`${an} @ ${hn}`,`Matchup projection${X.bowl?" \u00B7 "+X.bowl:""}`,p,L);
+    const n=Math.max(1,Math.min(1000,Math.round(1000*ease(Math.min(1,p/.75)))));txt(c,n.toLocaleString("en-US"),VW/2,530,250,ACC(),{a:k});txt(c,"SIMULATIONS",VW/2,630,90,INK,{a:k});
+    const s=R.sims[n-1];card(c,90,690,900,140);txt(c,"SIM #"+n,150,775,40,SUB,{al:"left",f:FONT_B,w:"600"});logo(c,L,g.a,470,760,70);txt(c,String(s.a),590,790,84,s.a>s.h?X.ca:DIM);txt(c,"\u2013",660,785,60,SUB);txt(c,String(s.h),740,790,84,s.h>s.a?X.ch:DIM);logo(c,L,g.h,860,760,70);
+    card(c,90,870,900,600);const cols=40,rows=25,cw=21,gx=(VW-cols*cw)/2+1,gy=905;for(let i=0;i<1000;i++){const x=gx+(i%cols)*cw,y=gy+Math.floor(i/cols)*cw;c.fillStyle=i<n?(R.sims[i].h>R.sims[i].a?X.ch:X.ca):EMPTY;c.fillRect(x,y,cw-4,cw-4)}
     txt(c,`${an} wins`,110,1515,30,X.ca,{al:"left",f:FONT_B,w:"700"});txt(c,`${hn} wins`,970,1515,30,X.ch,{al:"right",f:FONT_B,w:"700"});footer(c,X)});
   add(4,X.sa||X.sh?`It's ${tag(g.a,X.sa)} at ${tag(g.h,X.sh)}${X.bowl?", in the "+X.bowl:""}.`:`It's ${X.ra?"No. "+X.ra+" ":""}${g.a}, ${recOf(g,"a")}, at ${X.rh?"No. "+X.rh+" ":""}${g.h}, ${recOf(g,"h")}${X.bowl?", in the "+X.bowl:""}.`,(c,p,L)=>{paper(c);const k=ease(p*3);
     const top=X.sa?String(X.sa):X.ra?"#"+X.ra:"",bot=X.sh?String(X.sh):X.rh?"#"+X.rh:"";
     c.save();c.globalAlpha=k;txt(c,top,330,700,400,X.ca);logo(c,L,g.a,770,520,330);c.restore();
-    c.save();c.translate(VW/2,860);c.rotate(-.06);rrect(c,-620,-80,1240,160,0,"#111418");txt(c,X.sa||X.sh?`${X.sa||"\u2013"} SEED  VS  ${X.sh||"\u2013"} SEED`:`${recOf(g,"a")}  VS  ${recOf(g,"h")}`,0,32,96,"#FFFFFF");c.restore();
+    c.save();c.translate(VW/2,860);c.rotate(-.06);rrect(c,-620,-80,1240,160,0,ACC());txt(c,X.sa||X.sh?`${X.sa||"\u2013"} SEED  VS  ${X.sh||"\u2013"} SEED`:`${recOf(g,"a")}  VS  ${recOf(g,"h")}`,0,32,96,"#0b0f14");c.restore();
     c.save();c.globalAlpha=ease(p*3-.4);logo(c,L,g.h,310,1200,330);txt(c,bot,760,1380,400,X.ch);c.restore();
     txt(c,(X.bowl||"").toUpperCase(),VW/2,1520,40,SUB,{f:FONT_B,w:"600",max:900});footer(c,X)});
-  add(7,`${W} wins ${Wn} of the 1,000 sims. Average score: ${R.avgH>=R.avgA?g.h+" "+Math.round(R.avgH)+", "+g.a+" "+Math.round(R.avgA):g.a+" "+Math.round(R.avgA)+", "+g.h+" "+Math.round(R.avgH)}.`,(c,p,L)=>{paper(c);head(c,"OUT OF 1,000","EACH BLOCK = 10 SIMS",p);
-    card(c,140,330,800,800);const n=Math.round(100*ease(Math.min(1,p/.7)));const aB=Math.round(R.aw/10);for(let i=0;i<100;i++){const x=180+(i%10)*74,y=370+Math.floor(i/10)*74;rrect(c,x,y,62,62,10,i<n?(i<aB?X.ca:X.ch):"#ECE8E0")}
+  add(7,`${W} wins ${Wn} of the 1,000 sims. Average score: ${R.avgH>=R.avgA?g.h+" "+Math.round(R.avgH)+", "+g.a+" "+Math.round(R.avgA):g.a+" "+Math.round(R.avgA)+", "+g.h+" "+Math.round(R.avgH)}.`,(c,p,L)=>{paper(c);head(c,"OUT OF 1,000","EACH BLOCK = 10 SIMS",p,L);
+    card(c,140,330,800,800);const n=Math.round(100*ease(Math.min(1,p/.7)));const aB=Math.round(R.aw/10);for(let i=0;i<100;i++){const x=180+(i%10)*74,y=370+Math.floor(i/10)*74;rrect(c,x,y,62,62,10,i<n?(i<aB?X.ca:X.ch):EMPTY)}
     const ka=Math.round(R.aw*Math.min(1,n/Math.max(1,aB))),kh=Math.round(R.hw*Math.max(0,Math.min(1,(n-aB)/Math.max(1,100-aB))));
     logo(c,L,g.a,190,1240,90);txt(c,String(ka),260,1280,120,X.ca,{al:"left"});txt(c,String(kh),820,1280,120,X.ch,{al:"right"});logo(c,L,g.h,890,1240,90);
     const ln=g.mkt!=null&&g.mkt!==""?`MODEL ${num(+g.model)}  \u00B7  VEGAS ${num(+g.mkt)}  (${hn})`:`MODEL ${num(+g.model)} (${hn})`;
     txt(c,`AVG SCORE  ${an} ${R.avgA.toFixed(1)}  \u2013  ${hn} ${R.avgH.toFixed(1)}`,VW/2,1400,46,INK,{f:FONT_B,w:"700",a:ease(p*3-1)});txt(c,ln,VW/2,1460,36,SUB,{f:FONT_B,w:"600",a:ease(p*3-1.3),max:960});footer(c,X)});
   const TA=teamLine(g.a),TH=teamLine(g.h);const rowsT=[["RECORD",recOf(g,"a"),recOf(g,"h"),null],["POINTS SCORED",TA.ppg,TH.ppg,1],["POINTS ALLOWED",TA.opp,TH.opp,-1],["YARDS PER GAME",TA.ypg,TH.ypg,1],["MODEL RANK",X.ra?"#"+X.ra:null,X.rh?"#"+X.rh:null,null]].filter(r=>r[1]!=null&&r[2]!=null&&r[1]!==""&&r[2]!=="");
   if(rowsT.length>=2){const better=rowsT.find(r=>r[3]&&r[1]!==r[2]);const hb=better?((better[3]>0)===(+better[2]>+better[1])):false,bt=better?(hb?g.h:g.a):null;
-    add(7,bt?`On paper, ${bt} has the edge in ${better[0].toLowerCase()}, ${hb?better[2]:better[1]} to ${hb?better[1]:better[2]}.`:`On paper, these two are close.`,(c,p)=>{paper(c);head(c,"TALE OF THE TAPE","THIS SEASON \u00B7 REAL STATS",p);
+    add(7,bt?`On paper, ${bt} has the edge in ${better[0].toLowerCase()}, ${hb?better[2]:better[1]} to ${hb?better[1]:better[2]}.`:`On paper, these two are close.`,(c,p,L)=>{paper(c);head(c,"TALE OF THE TAPE","THIS SEASON \u00B7 REAL STATS",p,L);
       rowsT.forEach((r,i)=>{const y=340+i*210,k=ease(p*3-i*.35);c.save();c.globalAlpha=k;card(c,70,y,940,170);txt(c,String(r[1]),110,y+112,84,X.ca,{al:"left"});txt(c,String(r[2]),970,y+112,84,X.ch,{al:"right"});txt(c,r[0],VW/2,y+70,38,INK,{f:FONT_B,w:"700"});
         let fa=.5;const a=parseFloat(r[1]),h=parseFloat(r[2]);if(r[3]&&a+h>0)fa=r[3]>0?a/(a+h):h/(a+h);const bw=360,bx=VW/2-bw/2,by=y+108;c.fillStyle=X.ca;c.fillRect(bx,by,bw*fa*k,14);c.fillStyle=X.ch;c.fillRect(bx+bw*fa,by,bw*(1-fa)*k,14);c.restore()});footer(c,X)})}
   for(const [k,title,unit] of [["QB","QB VS QB","PASS YDS"],["RB","RB VS RB","RUSH YDS"],["WR","WR VS WR","REC YDS"]]){const pr=vs(k);if(!pr)continue;const [pa,ph]=pr;const lead=pa.mean>=ph.mean?pa:ph;
     const capT=k==="QB"?`${lastName(lead.n)} averages ${Math.round(lead.mean)} passing yards, and goes for 300 or more in ${lead.hits} of the sims.`:lead.winWhen==null?`${lastName(lead.n)} averages ${Math.round(lead.mean)} yards in the sims.`:`When ${lastName(lead.n)} hits 100 yards, ${lead.side==="h"?g.h:g.a} wins ${lead.winWhen}% of the time.`;
-    add(7,capT,(c,p,L)=>{paper(c);head(c,title,"IN 1,000 SIMS",p);[[pa,X.ca,70],[ph,X.ch,550]].forEach(([q,col,x],j)=>{const k2=ease(p*3-j*.3);c.save();c.globalAlpha=k2;card(c,x,330,460,1040);
+    add(7,capT,(c,p,L)=>{paper(c);head(c,title,"IN 1,000 SIMS",p,L);[[pa,X.ca,70],[ph,X.ch,550]].forEach(([q,col,x],j)=>{const k2=ease(p*3-j*.3);c.save();c.globalAlpha=k2;card(c,x,330,460,1040);
       pcard(c,L,q,x,col);c.fillStyle=col;c.fillRect(x+40,760,380,10);txt(c,lastName(q.n).toUpperCase(),x+230,850,72,INK,{max:400});txt(c,`${TM(q.team).abbr} ${k}`,x+230,900,32,SUB,{f:FONT_B,w:"600"});
-      const st=[[`AVG ${unit}`,Math.round(q.mean)],[k==="QB"?"300+ GAMES":"100+ GAMES",q.hits],["BEST GAME",q.bestGame]];st.forEach(([l,v],i)=>{const y=1000+i*110;c.fillStyle="#EEEAE2";c.fillRect(x+40,y+34,380,3);txt(c,l,x+40,y,30,SUB,{al:"left",f:FONT_B,w:"600"});txt(c,String(v),x+420,y,56,col,{al:"right"})});c.restore()});
+      const st=[[`AVG ${unit}`,Math.round(q.mean)],[k==="QB"?"300+ GAMES":"100+ GAMES",q.hits],["BEST GAME",q.bestGame]];st.forEach(([l,v],i)=>{const y=1000+i*110;c.fillStyle="rgba(255,255,255,.12)";c.fillRect(x+40,y+34,380,3);txt(c,l,x+40,y,30,SUB,{al:"left",f:FONT_B,w:"600"});txt(c,String(v),x+420,y,56,col,{al:"right"})});c.restore()});
       if(k!=="QB"){const t=`WHEN HE HITS 100: ${TM(pa.team).abbr} WINS ${pa.winWhen==null?"\u2013":pa.winWhen+"%"}  \u00B7  ${TM(ph.team).abbr} WINS ${ph.winWhen==null?"\u2013":ph.winWhen+"%"}`;txt(c,t,VW/2,1450,34,INK,{f:FONT_B,w:"700",a:ease(p*3-1),max:960})}footer(c,X)})}
-  add(6,`Upset alert. ${dogN} wins it ${R.dogW} times, and ${R.dogOne} of those come by one score.`,(c,p,L)=>{paper(c);head(c,"UPSET ALERT",`${TM(dogN).abbr.toUpperCase()} WINS IT \u00B7 1,000 SIMS`,p);const dc=dogN===g.h?X.ch:X.ca;
-    const k=ease(Math.min(1,p/.7)),cx=VW/2,cy=820,rr=330;c.lineCap="round";c.lineWidth=60;c.strokeStyle="#E6E1D8";c.beginPath();c.arc(cx,cy,rr,Math.PI,2*Math.PI);c.stroke();c.strokeStyle=dc;c.beginPath();c.arc(cx,cy,rr,Math.PI,Math.PI+Math.PI*Math.max(.01,R.dogW/1000*k));c.stroke();
+  add(6,`Upset alert. ${dogN} wins it ${R.dogW} times, and ${R.dogOne} of those come by one score.`,(c,p,L)=>{paper(c);head(c,"UPSET ALERT",`${TM(dogN).abbr.toUpperCase()} WINS IT \u00B7 1,000 SIMS`,p,L);const dc=dogN===g.h?X.ch:X.ca;
+    const k=ease(Math.min(1,p/.7)),cx=VW/2,cy=820,rr=330;c.lineCap="round";c.lineWidth=60;c.strokeStyle=EMPTY;c.beginPath();c.arc(cx,cy,rr,Math.PI,2*Math.PI);c.stroke();c.strokeStyle=dc;c.beginPath();c.arc(cx,cy,rr,Math.PI,Math.PI+Math.PI*Math.max(.01,R.dogW/1000*k));c.stroke();
     txt(c,String(Math.round(R.dogW*k)),cx,cy-20,230,dc);txt(c,"OUT OF 1,000",cx,cy+40,36,SUB,{f:FONT_B,w:"600"});
     [[R.dogW,"UPSETS",220],[R.dogOne,"BY ONE SCORE",560]].forEach(([v,l,x])=>{card(c,x,1000,300,200);txt(c,String(Math.round(v*k)),x+150,1110,96,INK);txt(c,l,x+150,1160,28,SUB,{f:FONT_B,w:"600"})});footer(c,X)});
   const top=P.filter(q=>q.takes>0).sort((x,y)=>y.takes-x.takes).slice(0,5);if(top.length>=2){const b=top[0];
-    add(6,`The best player on the field? ${lastName(b.n)}, in ${b.takes} of the sims.`,(c,p,L)=>{paper(c);head(c,"WHO TAKES OVER?","BEST PLAYER ON THE FIELD \u00B7 TIMES IN 1,000 SIMS",p);
+    add(6,`The best player on the field? ${lastName(b.n)}, in ${b.takes} of the sims.`,(c,p,L)=>{paper(c);head(c,"WHO TAKES OVER?","BEST PLAYER ON THE FIELD \u00B7 TIMES IN 1,000 SIMS",p,L);
       top.forEach((q,i)=>{const y=340+i*200,k=ease(p*3-i*.3);c.save();c.globalAlpha=k;const col=q.side==="h"?X.ch:X.ca;card(c,70,y,940,170);txt(c,String(i+1),120,y+112,70,SUB);
         prow(c,L,q,230,y+85,col);txt(c,lastName(q.n).toUpperCase(),340,y+90,54,INK,{al:"left",max:440});txt(c,`${TM(q.team).abbr} ${q.kind}`,340,y+132,28,SUB,{al:"left",f:FONT_B,w:"600"});
-        txt(c,String(Math.round(q.takes*k)),960,y+112,80,col,{al:"right"});c.fillStyle="#ECE8E0";c.fillRect(340,y+146,440,8);c.fillStyle=col;c.fillRect(340,y+146,440*q.takes/1000/Math.max(.01,top[0].takes/1000)*k,8);c.restore()});footer(c,X)})}
+        txt(c,String(Math.round(q.takes*k)),960,y+112,80,col,{al:"right"});c.fillStyle=EMPTY;c.fillRect(340,y+146,440,8);c.fillStyle=col;c.fillRect(340,y+146,440*q.takes/1000/Math.max(.01,top[0].takes/1000)*k,8);c.restore()});footer(c,X)})}
   add(4,`The model has ${W} winning ${Math.round(Wn/10)}% of the time. So who you got?`,(c,p,L)=>{paper(c);const k=ease(p*3);c.save();c.globalAlpha=k;card(c,110,520,400,520);logo(c,L,g.a,310,740,300);txt(c,X.sa?String(X.sa):X.ra?"#"+X.ra:an,310,990,70,X.ca);card(c,570,520,400,520);logo(c,L,g.h,770,740,300);txt(c,X.sh?String(X.sh):X.rh?"#"+X.rh:hn,770,990,70,X.ch);c.restore();
     txt(c,"WHO YOU GOT?",VW/2,1250,130,INK,{a:ease(p*3-1)});txt(c,`MODEL: ${TM(W).abbr} WINS ${Math.round(Wn/10)}%`,VW/2,1340,46,SUB,{f:FONT_B,w:"700",a:ease(p*3-1.4)});footer(c,X)});
   return S}
@@ -5274,7 +5281,7 @@ function scenes(g,R,X){const A=X.A,H=X.H,an=A.abbr,hn=H.abbr;const P=R.P;const f
 /* ---------- player + recorder ---------- */
 async function prep(g){try{if(typeof d2Load==="function")d2Load()}catch(e){}for(let i=0;i<60&&(typeof D2==="undefined"||!D2||D2.loading);i++)await new Promise(r=>setTimeout(r,100));
   try{await Promise.all(["120px Anton","600 40px Oswald","64px 'Archivo Black'"].map(f=>document.fonts.load(f)))}catch(e){}
-  const L={};for(const n of [g.a,g.h]){try{L[n]=await loadImg(n)}catch(e){L[n]=null}}const R=simulate(g),X=ctx(g);try{await headsLoad();for(const p of R.P)L["__p|"+p.n]=await headImg(p.n)}catch(e){}return{R,X,L,S:scenes(g,R,X)}}
+  const L={};for(const n of [g.a,g.h]){try{L[n]=await loadImg(n)}catch(e){L[n]=null}}const R=simulate(g),X=ctx(g);SV.bgF=null;SV.bgH=null;try{if(GS.badge&&logoURL("__brand",false))L.__brand=await loadImg("__brand")}catch(e){}try{await headsLoad();for(const p of R.P)L["__p|"+p.n]=await headImg(p.n)}catch(e){}return{R,X,L,S:scenes(g,R,X)}}
 function frame(c,S,L,t){let acc=0;for(const s of S){if(t<acc+s.d){const tt=t-acc,p=tt/s.d;s.draw(c,p,L);caption(c,s.cap,s.ad?Math.max(0,Math.min(1,(tt-VO_LEAD)/s.ad)):p);return}acc+=s.d}const s=S[S.length-1];s.draw(c,1,L);caption(c,s.cap,1)}
 /* ---------- AI voiceover (ElevenLabs). Reed's own key lives only in this browser (localStorage); it is sent only to api.elevenlabs.io ---------- */
 const VO_LEAD=.25,EL="https://api.elevenlabs.io/v1",VOK="rk_el_key",VOV="rk_el_voice",VOON="rk_sv_voice";
@@ -5290,9 +5297,9 @@ async function speak(S){const key=ls(VOK);if(!key)throw new Error("Paste your El
       buf=await A.decodeAudioData(await r.arrayBuffer());VOC.set(ck,buf)}
     s.buf=buf;s.ad=buf.duration;s.d=Math.max(s.base,VO_LEAD+buf.duration+.6);prev=s.cap}}
 /* top-half layout (1080x960): the full scene drawn off-screen, its content band (y 95-1530) scaled into the top half; no captions or footer, so a talking video can sit below in CapCut */
-const HW=1080,HH=960,HY0=78,HY1=1532;
+const HW=1080,HH=960,HY0=40,HY1=1532;
 function frameHalf(c,S,L,t){if(!SV.off){SV.off=document.createElement("canvas");SV.off.width=VW;SV.off.height=VH}const o=SV.off.getContext("2d");SV.halfNow=true;try{frame(o,S,L,t)}finally{SV.halfNow=false}
-  c.fillStyle=PAPER;c.fillRect(0,0,HW,HH);c.strokeStyle=LINE;c.lineWidth=2;for(let x=0;x<=HW;x+=40){c.beginPath();c.moveTo(x,0);c.lineTo(x,HH);c.stroke()}for(let y=0;y<=HH;y+=40){c.beginPath();c.moveTo(0,y);c.lineTo(HW,y);c.stroke()}
+  if(!SV.bgH)SV.bgH=mkBg(HW,HH);c.drawImage(SV.bgH,0,0);
   const k=HH/(HY1-HY0),w=VW*k;c.drawImage(SV.off,0,HY0,VW,HY1-HY0,(HW-w)/2,0,w,HH)}
 function pickMime(audio){const C=audio?["video/mp4;codecs=avc1.42E01E,mp4a.40.2","video/mp4;codecs=avc1,mp4a.40.2","video/mp4;codecs=avc1,opus","video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"]:["video/mp4;codecs=avc1.42E01E","video/mp4;codecs=avc1","video/mp4","video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm"];for(const m of C)try{if(window.MediaRecorder&&MediaRecorder.isTypeSupported(m))return m}catch(e){}return null}
 async function make(rec){const g=svGame();if(!g){svMsg("Pick a game first.");return}if(SV.busy)return;SV.busy=true;const btn=document.getElementById("svGo"),pb=document.getElementById("svPlay");btn.disabled=true;pb.disabled=true;const vo=SV.vo;let A=null,srcs=[];
@@ -5347,7 +5354,7 @@ function opts(){const G=svGames();if(!G.some(g=>String(g.id)===String(SV.game)))
   const sb=document.getElementById("svScript");if(sb)sb.onclick=()=>narr("copy");const sr=document.getElementById("svSrt");if(sr)sr.onclick=()=>narr("srt");
   photoList();if(SV.vo&&ls(VOK)&&!SV.voices&&!SV.vl){SV.vl=1;loadVoices()}
   const pl=document.getElementById("svPlay");if(pl)pl.onclick=()=>{const p=panel();if(p)p.hidden=false;make(false)};const go=document.getElementById("svGo");if(go)go.onclick=()=>{const p=panel();if(p)p.hidden=false;make(true)}}
-function install(){if(typeof GT==="undefined"||typeof renderGfxOpts!=="function")return false;if(!GT.some(t=>t.k==="simvid"))GT.push({k:"simvid",n:"Sim video",d:"1,000 sims of a game, as a 9:16 video"});try{if(typeof SDEF!=="undefined"&&!SDEF.simvid)SDEF.simvid=["story"];if(typeof TDEF!=="undefined"&&!TDEF.simvid)TDEF.simvid=TDEF.matchup||Object.values(TDEF)[0]}catch(e){}
+function install(){if(typeof GT==="undefined"||typeof renderGfxOpts!=="function")return false;if(!GT.some(t=>t.k==="simvid"))GT.push({k:"simvid",n:"Sim video",d:"1,000 sims of a game, as a 9:16 video"});try{if(typeof SDEF!=="undefined"&&!SDEF.simvid)SDEF.simvid=["story"];if(typeof TDEF!=="undefined"&&!TDEF.simvid)TDEF.simvid=THEMES.lftg?"lftg":(TDEF.matchup||Object.values(TDEF)[0])}catch(e){}
   const orig=renderGfxOpts;window.renderGfxOpts=renderGfxOpts=function(soft){const p=document.getElementById("svPanel");const on=typeof gsel!=="undefined"&&gsel==="simvid";if(p)p.hidden=!on;const b=document.getElementById("gfxBuild");if(b)b.hidden=on;if(on){if(soft&&document.activeElement&&document.getElementById("gfxOpts").contains(document.activeElement))return;return opts()}return orig.apply(this,arguments)};
   try{renderGfxTypes()}catch(e){}return true}
 window.SIMVID={simulate,scenes,ctx,frame,prep};
