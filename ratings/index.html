@@ -5161,5 +5161,142 @@ renderGfxTypes();renderGfxOpts();
 addEventListener('hashchange',function(){setTimeout(cen,80)});addEventListener('load',function(){setTimeout(cen,400)})})();
 </script><script>(function(){var H="https://reedknapper.com/",k=0,tm=null,b=document.querySelector("header .brand");if(!b)return;b.style.cursor="pointer";b.setAttribute("role","link");b.setAttribute("tabindex","0");b.setAttribute("aria-label","Reed Knapper home");
 b.addEventListener("click",function(){k++;clearTimeout(tm);if(k>=5){k=0;return}tm=setTimeout(function(){k=0;location.href=H},650)});
-b.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();location.href=H}})})();</script></body>
+b.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();location.href=H}})})();</script><script>/* ===== Sim video (Dec 19, 2026): 1,000 model simulations of one game as a 9:16 captioned video, recorded in the browser (MP4 where supported, else WebM) ===== */
+(function(){
+const SV={game:"",cap:true,busy:false,url:null,ext:"mp4"};
+const VW=1080,VH=1920,FPS=30;
+const PAPER="#F3EFE7",INK="#111418",SUB="#5B6470",LINE="rgba(17,20,24,.07)";
+const FONT_H="Anton, 'Archivo Black', Impact, sans-serif",FONT_B="Oswald, 'Archivo Black', sans-serif";
+function rng(seed){let a=0;for(const ch of String(seed))a=(a*31+ch.charCodeAt(0))>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function gauss(r){let u=0,v=0;while(!u)u=r();while(!v)v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+const TM=n=>{try{return T(n)}catch(e){return{abbr:String(n).slice(0,4).toUpperCase(),c1:"#334155",c2:"#ffffff"}}};
+/* a team color that reads on the paper ground */
+function ink(t){const L=x=>{try{return lum(x)}catch(e){return .2}};let c=t.c1;if(L(c)>.42)c=L(t.c2)<.42?t.c2:shade(c,-.45);return c}
+function sameHue(a,b){try{if(lum(a)<.07&&lum(b)<.07)return true}catch(e){}const p=h=>{h=String(h).replace("#","");return[0,2,4].map(i=>parseInt(h.substr(i,2),16)||0)};const x=p(a),y=p(b);return Math.abs(x[0]-y[0])+Math.abs(x[1]-y[1])+Math.abs(x[2]-y[2])<120}
+const num=v=>(v>0?"+":v<0?"\u2212":"")+(Math.abs(v)%1?Math.abs(v).toFixed(1):Math.abs(v));
+const lastName=n=>{const p=String(n||"").replace(/ (Jr\.|Sr\.|II|III|IV)$/,"").split(" ");return p[p.length-1]||n};
+
+/* ---------- players: starters from the two-deep, yards per game from last 3 games (else season / games) ---------- */
+function yds(s,kind){s=String(s||"");let m;if(kind==="QB")m=/\d+\/\d+,\s*(-?\d+)\s*yds/.exec(s);else if(kind==="RB")m=/car,\s*(-?\d+)\s*yds/.exec(s);else m=/rec,\s*(-?\d+)\s*yds/.exec(s);return m?+m[1]:null}
+function rushQB(s){const m=/(-?\d+) rush yds/.exec(String(s||""));return m?+m[1]:0}
+function starter(team,k,kind){let D;try{D=d2Team(team)}catch(e){D=null}if(!D)return null;const row=D.rows.find(r=>r.k===k);if(!row)return null;const p=row.s&&!row.s.out?row.s:row.b&&!row.b.out?row.b:row.s;if(!p)return null;
+  const gp=(D.ST&&D.ST.t&&+D.ST.t.gp)||12;const l3=yds(p.line,kind),sz=yds(p.season,kind);const per=l3!=null&&l3>0?l3/3:sz!=null?sz/gp:null;if(per==null||per<=0)return null;
+  return{n:p.n,num:p.num||"",team,kind,avg:per,rush:kind==="QB"?rushQB(p.season)/gp:0,cut:kind==="QB"?300:100}}
+function teamLine(team){let st=null;try{st=d2St(team)}catch(e){}const t=st&&st.t||{};return{gp:+t.gp||null,ppg:t.ppg!=null?+t.ppg:null,opp:t.opp!=null?+t.opp:null,ypg:t.ypg!=null?+t.ypg:null}}
+
+/* ---------- the simulation ---------- */
+function simulate(g){const r=rng("sv|"+g.id);const mu=-(+g.model||0),tot=+(g.tot&&g.tot.model)||((+(g.tot&&g.tot.line))||52),N=1000;
+  const pH=(tot+mu)/2,pA=(tot-mu)/2;const P=[];for(const [team,side] of [[g.a,"a"],[g.h,"h"]])for(const [k,kind] of [["QB","QB"],["RB","RB"],["WR1","WR"]]){const p=starter(team,k,kind);if(p){p.side=side;p.games=[];P.push(p)}}
+  const sims=[];let hw=0;for(let i=0;i<N;i++){const M=mu+13.5*gauss(r),Tt=Math.max(17,tot+11*gauss(r));let h=Math.max(0,Math.round((Tt+M)/2)),a=Math.max(0,Math.round((Tt-M)/2));if(h===a){if(M>=0)h+=3;else a+=3}
+    const s={h,a,best:null,bv:-1};for(const p of P){const pts=p.side==="h"?h:a,proj=p.side==="h"?pH:pA,f=Math.max(.35,Math.min(1.9,pts/Math.max(7,proj)));
+      const sd=p.kind==="QB"?.22:p.kind==="RB"?.38:.5,w=p.kind==="QB"?.45:p.kind==="RB"?.4:.5;const y=Math.max(p.kind==="QB"?40:0,Math.round(p.avg*(1-w+w*f)*Math.exp(sd*gauss(r)-sd*sd/2)));
+      const ry=p.kind==="QB"?Math.max(0,Math.round(p.rush*(.6+.4*f)*Math.exp(.6*gauss(r)-.18))):0;p.games.push([y,ry]);const won=(p.side==="h")===(h>a);const v=(y/Math.max(p.avg,20)+(p.kind==="QB"?.35*ry/Math.max(p.rush,15):0))*(won?1.15:1);if(v>s.bv){s.bv=v;s.best=p}}
+    if(h>a)hw++;sims.push(s)}
+  for(const p of P){const ys=p.games.map(x=>x[0]);p.mean=ys.reduce((x,y)=>x+y,0)/N;p.hits=ys.filter(y=>y>=p.cut).length;p.bestGame=Math.max(...ys);p.over=0;
+    let w=0,n=0;sims.forEach((s,i)=>{if(ys[i]>=p.cut){n++;if((p.side==="h")===(s.h>s.a))w++}});p.winWhen=n?Math.round(100*w/n):null;p.takes=sims.filter(s=>s.best===p).length}
+  const mk=+g.mkt;const favH=isFinite(mk)&&mk!==0?mk<0:mu>=0;const dog=favH?"a":"h";const dogW=sims.filter(s=>dog==="h"?s.h>s.a:s.a>s.h);
+  const avg=k=>sims.reduce((x,s)=>x+s[k],0)/N;
+  return{N,sims,hw,aw:N-hw,P,dog,dogW:dogW.length,dogOne:dogW.filter(s=>Math.abs(s.h-s.a)<=8).length,avgH:avg("h"),avgA:avg("a"),mu,tot}}
+
+/* ---------- labels ---------- */
+function seedOf(n){try{const f=PLM&&PLM.lists&&PLM.lists.cfp&&PLM.lists.cfp.field;if(f){const i=f.indexOf(n);if(i>=0)return i+1}}catch(e){}return null}
+function rankOf(g,side){const x=side==="a"?g.as:g.hs;return x&&x[0]?+x[0]:null}
+function recOf(g,side){const x=side==="a"?g.as:g.hs;return x&&x[2]||""}
+function ctx(g){const A=TM(g.a),H=TM(g.h);let ca=ink(A),ch=ink(H);if(sameHue(ca,ch)){const alt=lum(A.c2)>.2?shade(A.c2,-.4):A.c2;ca=sameHue(alt,ch)||lum(alt)>.42?(sameHue("#B91C1C",ch)?"#1D4ED8":"#B91C1C"):alt}
+  return{A,H,ca,ch,sa:seedOf(g.a),sh:seedOf(g.h),ra:rankOf(g,"a"),rh:rankOf(g,"h"),na:g.a,nh:g.h,brand:(typeof GS!=="undefined"&&GS.footer)||"",handle:(typeof GS!=="undefined"&&GS.handle)||"",bowl:g.bowl||""}}
+
+/* ---------- drawing helpers ---------- */
+function paper(c){c.fillStyle=PAPER;c.fillRect(0,0,VW,VH);c.strokeStyle=LINE;c.lineWidth=2;for(let x=0;x<=VW;x+=60){c.beginPath();c.moveTo(x,0);c.lineTo(x,VH);c.stroke()}for(let y=0;y<=VH;y+=60){c.beginPath();c.moveTo(0,y);c.lineTo(VW,y);c.stroke()}}
+function txt(c,s,x,y,size,col,o={}){c.save();c.font=`${o.w||""} ${size}px ${o.f||FONT_H}`;c.fillStyle=col;c.textAlign=o.al||"center";c.textBaseline=o.bl||"alphabetic";if(o.max){let sz=size;while(c.measureText(s).width>o.max&&sz>12){sz-=2;c.font=`${o.w||""} ${sz}px ${o.f||FONT_H}`}}c.globalAlpha=o.a==null?1:o.a;c.fillText(s,x,y);c.restore()}
+function rrect(c,x,y,w,h,r,fill,stroke){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();if(fill){c.fillStyle=fill;c.fill()}if(stroke){c.strokeStyle=stroke;c.lineWidth=3;c.stroke()}}
+function card(c,x,y,w,h){c.save();c.shadowColor="rgba(0,0,0,.10)";c.shadowBlur=24;c.shadowOffsetY=8;rrect(c,x,y,w,h,22,"#FFFFFF");c.restore()}
+function logo(c,L,n,cx,cy,s){const i=L[n];if(i){const k=Math.min(s/i.width,s/i.height);c.drawImage(i,cx-i.width*k/2,cy-i.height*k/2,i.width*k,i.height*k)}else{const t=TM(n);txt(c,t.abbr,cx,cy+s*.2,s*.5,ink(t))}}
+const ease=x=>x<0?0:x>1?1:1-Math.pow(1-x,3);
+function head(c,title,sub,p){const k=ease(p*3);txt(c,title,VW/2,190,104,INK,{a:k,max:960});if(sub)txt(c,sub,VW/2,250,32,SUB,{f:FONT_B,w:"600",a:k})}
+function footer(c,X){const b=(X.brand||"").toUpperCase(),h=X.handle||"";txt(c,[b,h].filter(Boolean).join("  \u00B7  "),VW/2,VH-70,30,SUB,{f:FONT_B,w:"600",max:960})}
+function caption(c,s,p){if(!SV.cap||!s)return;const words=s.split(" "),chunks=[];for(let i=0;i<words.length;i+=4)chunks.push(words.slice(i,i+4).join(" "));const i=Math.min(chunks.length-1,Math.floor(p*chunks.length*1.05));const t=chunks[i].toUpperCase();
+  c.save();c.font=`60px ${FONT_H}`;let w=c.measureText(t).width;const sz=w>900?60*900/w:60;c.font=`${sz}px ${FONT_H}`;w=c.measureText(t).width;rrect(c,VW/2-w/2-30,1595,w+60,sz+44,10,"#111418");c.fillStyle="#FFFFFF";c.textAlign="center";c.fillText(t,VW/2,1595+sz+14);c.restore()}
+
+/* ---------- scenes ---------- */
+function scenes(g,R,X){const A=X.A,H=X.H,an=A.abbr,hn=H.abbr;const P=R.P;const favH=R.dog==="a";const fav=favH?g.h:g.a,dogN=favH?g.a:g.h;
+  const W=R.hw>=R.aw?g.h:g.a,Wn=Math.max(R.hw,R.aw);const vs=(k)=>{const a=P.find(p=>p.side==="a"&&p.kind===k),h=P.find(p=>p.side==="h"&&p.kind===k);return a&&h?[a,h]:null};
+  const S=[];const add=(d,cap,draw)=>S.push({d,cap,draw});
+  const tag=(n,seed,rk)=>seed?`No. ${seed} seed ${n}`:rk?`No. ${rk} ${n}`:n;
+  add(7,`We simulated ${g.a} at ${g.h} 1,000 times`,(c,p,L)=>{paper(c);const k=ease(p*4);
+    logo(c,L,g.a,170,150,90);txt(c,`${an.toUpperCase()} @ ${hn.toUpperCase()}`,VW/2,175,52,INK,{max:620});logo(c,L,g.h,VW-170,150,90);
+    const n=Math.max(1,Math.min(1000,Math.round(1000*ease(Math.min(1,p/.75)))));txt(c,n.toLocaleString("en-US"),VW/2,520,260,X.ch,{a:k});txt(c,"SIMULATIONS",VW/2,620,96,INK,{a:k});
+    const s=R.sims[n-1];card(c,90,690,900,140);txt(c,"SIM #"+n,150,775,40,SUB,{al:"left",f:FONT_B,w:"600"});logo(c,L,g.a,470,760,70);txt(c,String(s.a),590,790,84,s.a>s.h?X.ca:"#9AA3AE");txt(c,"\u2013",660,785,60,SUB);txt(c,String(s.h),740,790,84,s.h>s.a?X.ch:"#9AA3AE");logo(c,L,g.h,860,760,70);
+    card(c,90,870,900,600);const cols=40,rows=25,cw=21,gx=(VW-cols*cw)/2+1,gy=905;for(let i=0;i<1000;i++){const x=gx+(i%cols)*cw,y=gy+Math.floor(i/cols)*cw;c.fillStyle=i<n?(R.sims[i].h>R.sims[i].a?X.ch:X.ca):"#ECE8E0";c.fillRect(x,y,cw-4,cw-4)}
+    txt(c,`${an} wins`,110,1515,30,X.ca,{al:"left",f:FONT_B,w:"700"});txt(c,`${hn} wins`,970,1515,30,X.ch,{al:"right",f:FONT_B,w:"700"});footer(c,X)});
+  add(4,X.sa||X.sh?`${tag(g.a,X.sa)} at ${tag(g.h,X.sh)}${X.bowl?" in the "+X.bowl:""}`:`${g.a}${X.ra?" (No. "+X.ra+")":""} at ${g.h}${X.rh?" (No. "+X.rh+")":""}${X.bowl?", "+X.bowl:""}`,(c,p,L)=>{paper(c);const k=ease(p*3);
+    const top=X.sa?String(X.sa):X.ra?"#"+X.ra:"",bot=X.sh?String(X.sh):X.rh?"#"+X.rh:"";
+    c.save();c.globalAlpha=k;txt(c,top,330,700,400,X.ca);logo(c,L,g.a,770,520,330);c.restore();
+    c.save();c.translate(VW/2,860);c.rotate(-.06);rrect(c,-620,-80,1240,160,0,"#111418");txt(c,X.sa||X.sh?`${X.sa||"\u2013"} SEED  VS  ${X.sh||"\u2013"} SEED`:`${recOf(g,"a")}  VS  ${recOf(g,"h")}`,0,32,96,"#FFFFFF");c.restore();
+    c.save();c.globalAlpha=ease(p*3-.4);logo(c,L,g.h,310,1200,330);txt(c,bot,760,1380,400,X.ch);c.restore();
+    txt(c,(X.bowl||"").toUpperCase(),VW/2,1520,40,SUB,{f:FONT_B,w:"600",max:900});footer(c,X)});
+  add(7,`${W} won ${Wn} of 1,000. Average score ${hn} ${R.avgH.toFixed(0)}, ${an} ${R.avgA.toFixed(0)}`,(c,p,L)=>{paper(c);head(c,"OUT OF 1,000","EACH BLOCK = 10 SIMS",p);
+    card(c,140,330,800,800);const n=Math.round(100*ease(Math.min(1,p/.7)));const aB=Math.round(R.aw/10);for(let i=0;i<100;i++){const x=180+(i%10)*74,y=370+Math.floor(i/10)*74;rrect(c,x,y,62,62,10,i<n?(i<aB?X.ca:X.ch):"#ECE8E0")}
+    const ka=Math.round(R.aw*Math.min(1,n/Math.max(1,aB))),kh=Math.round(R.hw*Math.max(0,Math.min(1,(n-aB)/Math.max(1,100-aB))));
+    logo(c,L,g.a,190,1240,90);txt(c,String(ka),260,1280,120,X.ca,{al:"left"});txt(c,String(kh),820,1280,120,X.ch,{al:"right"});logo(c,L,g.h,890,1240,90);
+    const ln=g.mkt!=null&&g.mkt!==""?`MODEL ${num(+g.model)}  \u00B7  VEGAS ${num(+g.mkt)}  (${hn})`:`MODEL ${num(+g.model)} (${hn})`;
+    txt(c,`AVG SCORE  ${an} ${R.avgA.toFixed(1)}  \u2013  ${hn} ${R.avgH.toFixed(1)}`,VW/2,1400,46,INK,{f:FONT_B,w:"700",a:ease(p*3-1)});txt(c,ln,VW/2,1460,36,SUB,{f:FONT_B,w:"600",a:ease(p*3-1.3),max:960});footer(c,X)});
+  const TA=teamLine(g.a),TH=teamLine(g.h);const rowsT=[["RECORD",recOf(g,"a"),recOf(g,"h"),null],["POINTS SCORED",TA.ppg,TH.ppg,1],["POINTS ALLOWED",TA.opp,TH.opp,-1],["YARDS PER GAME",TA.ypg,TH.ypg,1],["MODEL RANK",X.ra?"#"+X.ra:null,X.rh?"#"+X.rh:null,null]].filter(r=>r[1]!=null&&r[2]!=null&&r[1]!==""&&r[2]!=="");
+  if(rowsT.length>=2){const better=rowsT.find(r=>r[3]&&r[1]!==r[2]);const hb=better?((better[3]>0)===(+better[2]>+better[1])):false,bt=better?(hb?g.h:g.a):null;
+    add(7,bt?`On paper, ${bt} has the edge in ${better[0].toLowerCase()}: ${hb?better[2]:better[1]} to ${hb?better[1]:better[2]}`:`On paper, these two are close`,(c,p)=>{paper(c);head(c,"TALE OF THE TAPE","THIS SEASON \u00B7 REAL STATS",p);
+      rowsT.forEach((r,i)=>{const y=340+i*210,k=ease(p*3-i*.35);c.save();c.globalAlpha=k;card(c,70,y,940,170);txt(c,String(r[1]),110,y+112,84,X.ca,{al:"left"});txt(c,String(r[2]),970,y+112,84,X.ch,{al:"right"});txt(c,r[0],VW/2,y+70,38,INK,{f:FONT_B,w:"700"});
+        let fa=.5;const a=parseFloat(r[1]),h=parseFloat(r[2]);if(r[3]&&a+h>0)fa=r[3]>0?a/(a+h):h/(a+h);const bw=360,bx=VW/2-bw/2,by=y+108;c.fillStyle=X.ca;c.fillRect(bx,by,bw*fa*k,14);c.fillStyle=X.ch;c.fillRect(bx+bw*fa,by,bw*(1-fa)*k,14);c.restore()});footer(c,X)})}
+  for(const [k,title,unit] of [["QB","QB VS QB","PASS YDS"],["RB","RB VS RB","RUSH YDS"],["WR","WR VS WR","REC YDS"]]){const pr=vs(k);if(!pr)continue;const [pa,ph]=pr;const lead=pa.mean>=ph.mean?pa:ph;
+    const capT=k==="QB"?`${lastName(lead.n)} averages ${Math.round(lead.mean)} passing yards in the sims`:`When ${lastName(lead.n)} hits 100, ${lead.side==="h"?g.h:g.a} wins ${lead.winWhen==null?"\u2013":lead.winWhen+"%"} of the time`;
+    add(7,capT,(c,p)=>{paper(c);head(c,title,"IN 1,000 SIMS",p);[[pa,X.ca,70],[ph,X.ch,550]].forEach(([q,col,x],j)=>{const k2=ease(p*3-j*.3);c.save();c.globalAlpha=k2;card(c,x,330,460,1040);
+      txt(c,q.num?"#"+q.num:"",x+230,700,300,col);c.fillStyle=col;c.fillRect(x+40,760,380,10);txt(c,lastName(q.n).toUpperCase(),x+230,850,72,INK,{max:400});txt(c,`${TM(q.team).abbr} ${k}`,x+230,900,32,SUB,{f:FONT_B,w:"600"});
+      const st=[[`AVG ${unit}`,Math.round(q.mean)],[k==="QB"?"300+ GAMES":"100+ GAMES",q.hits],["BEST GAME",q.bestGame]];st.forEach(([l,v],i)=>{const y=1000+i*110;c.fillStyle="#EEEAE2";c.fillRect(x+40,y+34,380,3);txt(c,l,x+40,y,30,SUB,{al:"left",f:FONT_B,w:"600"});txt(c,String(v),x+420,y,56,col,{al:"right"})});c.restore()});
+      if(k!=="QB"){const t=`WHEN HE HITS 100: ${TM(pa.team).abbr} WINS ${pa.winWhen==null?"\u2013":pa.winWhen+"%"}  \u00B7  ${TM(ph.team).abbr} WINS ${ph.winWhen==null?"\u2013":ph.winWhen+"%"}`;txt(c,t,VW/2,1450,34,INK,{f:FONT_B,w:"700",a:ease(p*3-1),max:960})}footer(c,X)})}
+  add(6,`${dogN} wins it ${R.dogW} times. ${R.dogOne} of those by one score`,(c,p,L)=>{paper(c);head(c,"UPSET ALERT",`${TM(dogN).abbr.toUpperCase()} WINS IT \u00B7 1,000 SIMS`,p);const dc=dogN===g.h?X.ch:X.ca;
+    const k=ease(Math.min(1,p/.7)),cx=VW/2,cy=820,rr=330;c.lineCap="round";c.lineWidth=60;c.strokeStyle="#E6E1D8";c.beginPath();c.arc(cx,cy,rr,Math.PI,2*Math.PI);c.stroke();c.strokeStyle=dc;c.beginPath();c.arc(cx,cy,rr,Math.PI,Math.PI+Math.PI*Math.max(.01,R.dogW/1000*k));c.stroke();
+    txt(c,String(Math.round(R.dogW*k)),cx,cy-20,230,dc);txt(c,"OUT OF 1,000",cx,cy+40,36,SUB,{f:FONT_B,w:"600"});
+    [[R.dogW,"UPSETS",220],[R.dogOne,"BY ONE SCORE",560]].forEach(([v,l,x])=>{card(c,x,1000,300,200);txt(c,String(Math.round(v*k)),x+150,1110,96,INK);txt(c,l,x+150,1160,28,SUB,{f:FONT_B,w:"600"})});footer(c,X)});
+  const top=P.filter(q=>q.takes>0).sort((x,y)=>y.takes-x.takes).slice(0,5);if(top.length>=2){const b=top[0];
+    add(6,`${lastName(b.n)} is the best player on the field in ${b.takes} sims`,(c,p)=>{paper(c);head(c,"WHO TAKES OVER?","BEST PLAYER ON THE FIELD \u00B7 TIMES IN 1,000 SIMS",p);
+      top.forEach((q,i)=>{const y=340+i*200,k=ease(p*3-i*.3);c.save();c.globalAlpha=k;const col=q.side==="h"?X.ch:X.ca;card(c,70,y,940,170);txt(c,String(i+1),120,y+112,70,SUB);
+        txt(c,q.num?"#"+q.num:"",230,y+118,84,col);txt(c,lastName(q.n).toUpperCase(),340,y+90,54,INK,{al:"left",max:440});txt(c,`${TM(q.team).abbr} ${q.kind}`,340,y+132,28,SUB,{al:"left",f:FONT_B,w:"600"});
+        txt(c,String(Math.round(q.takes*k)),960,y+112,80,col,{al:"right"});c.fillStyle="#ECE8E0";c.fillRect(340,y+146,440,8);c.fillStyle=col;c.fillRect(340,y+146,440*q.takes/1000/Math.max(.01,top[0].takes/1000)*k,8);c.restore()});footer(c,X)})}
+  add(4,`Who you got?`,(c,p,L)=>{paper(c);const k=ease(p*3);c.save();c.globalAlpha=k;card(c,110,520,400,520);logo(c,L,g.a,310,740,300);txt(c,X.sa?String(X.sa):X.ra?"#"+X.ra:an,310,990,70,X.ca);card(c,570,520,400,520);logo(c,L,g.h,770,740,300);txt(c,X.sh?String(X.sh):X.rh?"#"+X.rh:hn,770,990,70,X.ch);c.restore();
+    txt(c,"WHO YOU GOT?",VW/2,1250,130,INK,{a:ease(p*3-1)});txt(c,`MODEL: ${TM(W).abbr} WINS ${Math.round(Wn/10)}%`,VW/2,1340,46,SUB,{f:FONT_B,w:"700",a:ease(p*3-1.4)});footer(c,X)});
+  return S}
+
+/* ---------- player + recorder ---------- */
+async function prep(g){try{if(typeof d2Load==="function")d2Load()}catch(e){}for(let i=0;i<60&&(typeof D2==="undefined"||!D2||D2.loading);i++)await new Promise(r=>setTimeout(r,100));
+  try{await Promise.all(["120px Anton","600 40px Oswald","64px 'Archivo Black'"].map(f=>document.fonts.load(f)))}catch(e){}
+  const L={};for(const n of [g.a,g.h]){try{L[n]=await loadImg(n)}catch(e){L[n]=null}}const R=simulate(g),X=ctx(g);return{R,X,L,S:scenes(g,R,X)}}
+function frame(c,S,L,t){let acc=0;for(const s of S){if(t<acc+s.d){const p=(t-acc)/s.d;s.draw(c,p,L);caption(c,s.cap,p);return}acc+=s.d}const s=S[S.length-1];s.draw(c,1,L);caption(c,s.cap,1)}
+function pickMime(){const C=["video/mp4;codecs=avc1.42E01E","video/mp4;codecs=avc1","video/mp4","video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm"];for(const m of C)try{if(window.MediaRecorder&&MediaRecorder.isTypeSupported(m))return m}catch(e){}return null}
+async function make(rec){const g=svGame();if(!g){svMsg("Pick a game first.");return}if(SV.busy)return;SV.busy=true;const btn=document.getElementById("svGo"),pb=document.getElementById("svPlay");btn.disabled=true;pb.disabled=true;
+  try{svMsg("Running 1,000 simulations…");const {R,X,L,S}=await prep(g);const total=S.reduce((x,s)=>x+s.d,0);const cv=document.getElementById("svCanvas");const c=cv.getContext("2d");
+    let mr=null,chunks=[],mime=null;if(rec){mime=pickMime();if(!mime)throw new Error("This browser can't record video. Try Chrome or Safari on a computer.");const st=cv.captureStream(FPS);mr=new MediaRecorder(st,{mimeType:mime,videoBitsPerSecond:8e6});mr.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};mr.start(500)}
+    svMsg(rec?`Recording ${Math.round(total)} s… keep this tab open and in front.`:`Preview: ${g.a} @ ${g.h} · ${R.hw} ${TM(g.h).abbr} wins, ${R.aw} ${TM(g.a).abbr} wins`);
+    const t0=performance.now();await new Promise(res=>{const step=()=>{const t=(performance.now()-t0)/1000;frame(c,S,L,Math.min(t,total));document.getElementById("svBar").style.width=Math.min(100,100*t/total)+"%";if(t<total+.4)requestAnimationFrame(step);else res()};requestAnimationFrame(step)});
+    if(mr){await new Promise(r=>{mr.onstop=r;mr.stop()});const blob=new Blob(chunks,{type:mime.split(";")[0]});if(SV.url)URL.revokeObjectURL(SV.url);SV.url=URL.createObjectURL(blob);SV.ext=/mp4/.test(mime)?"mp4":"webm";
+      const a=document.getElementById("svDl");a.href=SV.url;a.download=`sim-video-${TM(g.a).abbr}-at-${TM(g.h).abbr}.${SV.ext}`.toLowerCase().replace(/[^a-z0-9.-]+/g,"-");a.hidden=false;
+      svMsg(`Done: ${(blob.size/1048576).toFixed(1)} MB ${SV.ext.toUpperCase()}, ${Math.round(total)} s.${SV.ext==="webm"?" This browser saves WebM; for TikTok/Reels use Safari, or convert to MP4.":""} Add music in TikTok or Instagram.`)}
+  }catch(e){svMsg(String(e&&e.message||e))}finally{SV.busy=false;btn.disabled=false;pb.disabled=false}}
+function svMsg(t){const m=document.getElementById("svMsg");if(m)m.textContent=t}
+function svGames(){let G=[];try{G=allGames()}catch(e){try{G=games()}catch(x){}}return G.filter(g=>g&&g.a&&g.h&&g.model!=null&&!g.done&&!g.final)}
+function svGame(){return svGames().find(g=>String(g.id)===String(SV.game))}
+function panel(){let p=document.getElementById("svPanel");if(p)return p;const host=document.getElementById("gfxPrev");if(!host||!host.parentNode)return null;p=document.createElement("div");p.id="svPanel";p.hidden=true;p.style.cssText="margin:12px 0";
+  p.innerHTML=`<div style="display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start"><canvas id="svCanvas" width="${VW}" height="${VH}" style="width:min(360px,100%);aspect-ratio:9/16;border-radius:14px;background:${PAPER};box-shadow:0 6px 24px rgba(0,0,0,.25)"></canvas>
+   <div style="flex:1;min-width:220px"><p class="small muted" style="margin-top:0">A 9:16 video: 1,000 simulations of the game from the model line and total, sim scores, the win grid, tale of the tape, QB/RB/WR matchups from the two-deep, upset alert and who takes over. Same game, same sims every time.</p>
+   <div style="height:6px;background:rgba(127,127,127,.25);border-radius:3px;overflow:hidden;margin:10px 0"><div id="svBar" style="height:100%;width:0;background:currentColor;opacity:.7"></div></div>
+   <p id="svMsg" class="small"></p><a id="svDl" class="btn primary" hidden>Save video</a></div></div>`;host.parentNode.insertBefore(p,host.nextSibling);return p}
+function opts(){const G=svGames();if(!G.some(g=>String(g.id)===String(SV.game)))SV.game=(G[0]&&G[0].id)||"";const o=document.getElementById("gfxOpts");if(!o)return;
+  o.innerHTML=G.length?`<label for="sv-game">Game</label><select id="sv-game">${G.map(g=>`<option value="${String(g.id).replace(/"/g,"&quot;")}" ${String(g.id)===String(SV.game)?"selected":""}>${(g.a+" @ "+g.h).replace(/</g,"&lt;")}${g.bowl?" · "+String(g.bowl).replace(/</g,"&lt;"):""}</option>`).join("")}</select>
+   <div class="ckrow"><label><input type="checkbox" id="sv-cap" ${SV.cap?"checked":""}> Captions</label></div><div style="display:flex;gap:8px;margin-top:10px"><button class="btn" id="svPlay" type="button">Preview</button><button class="btn primary" id="svGo" type="button">Make video</button></div>`:`<p class="small muted">No upcoming games with a model line right now.</p>`;
+  const s=document.getElementById("sv-game");if(s)s.onchange=()=>{SV.game=s.value;const a=document.getElementById("svDl");if(a)a.hidden=true};const cb=document.getElementById("sv-cap");if(cb)cb.onchange=()=>{SV.cap=cb.checked};
+  const pl=document.getElementById("svPlay");if(pl)pl.onclick=()=>{const p=panel();if(p)p.hidden=false;make(false)};const go=document.getElementById("svGo");if(go)go.onclick=()=>{const p=panel();if(p)p.hidden=false;make(true)}}
+function install(){if(typeof GT==="undefined"||typeof renderGfxOpts!=="function")return false;if(!GT.some(t=>t.k==="simvid"))GT.push({k:"simvid",n:"Sim video",d:"1,000 sims of a game, as a 9:16 video"});try{if(typeof SDEF!=="undefined"&&!SDEF.simvid)SDEF.simvid=["story"];if(typeof TDEF!=="undefined"&&!TDEF.simvid)TDEF.simvid=TDEF.matchup||Object.values(TDEF)[0]}catch(e){}
+  const orig=renderGfxOpts;window.renderGfxOpts=renderGfxOpts=function(soft){const p=document.getElementById("svPanel");const on=typeof gsel!=="undefined"&&gsel==="simvid";if(p)p.hidden=!on;const b=document.getElementById("gfxBuild");if(b)b.hidden=on;if(on){if(soft&&document.activeElement&&document.getElementById("gfxOpts").contains(document.activeElement))return;return opts()}return orig.apply(this,arguments)};
+  try{renderGfxTypes()}catch(e){}return true}
+window.SIMVID={simulate,scenes,ctx,frame,prep};
+if(!install()){let n=0;const iv=setInterval(()=>{if(install()||++n>100)clearInterval(iv)},200)}
+})();
+</script></body>
 </html>
