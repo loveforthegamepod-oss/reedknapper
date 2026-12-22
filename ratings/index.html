@@ -16,8 +16,8 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="preconnect" href="https://raw.githubusercontent.com" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Black&family=Oswald:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app-css-efc47c5a51.css">
-<link rel="preload" as="script" href="app-main-adc83f6adb.js"></head>
+<link rel="stylesheet" href="app-css-767e619c71.css">
+<link rel="preload" as="script" href="app-main-3137cce4e3.js"></head>
 <body class="viewer">
 <header><div class="hrow"><div class="brand"><div class="mark" id="brandMark" role="img" aria-label="Reed Knapper">RK</div><div class="bname">Reed Knapper<small>REED KNAPPER RATINGS · CFB MODEL</small></div></div><div class="stamp" id="stamp">Loading…</div></div></header>
 <nav class="tabs" aria-label="Sections">
@@ -61,9 +61,9 @@
     <h2>Reed’s Picks</h2>
     <p class="muted small">Every pick that clears RKR's bar on the current line, for games that haven't kicked off. "After line move" marks picks that only qualified once the line moved off the opener. Confidence (★★★ High, ★★ Medium, ★ Low) is how that type of pick did in the 2021–26 backtest; tap a badge for the record behind it.</p>
     <div class="cards" id="bbCards"></div>
-    <h2>Reed’s Leans</h2>
+    <h2 id="leanH">Reed’s Leans</h2>
     <div class="cards" id="leanCards"></div>
-    <h2>Team totals <span class="pill p-pass" style="vertical-align:4px">Testing</span></h2>
+    <h2 id="ttH">Team totals <span class="pill p-pass" style="vertical-align:4px">Testing</span></h2>
     <p class="muted small" id="ttSub">Each team's points from RKR (RKR total and RKR line) against the team total the market implies from its total and spread. <b>Backtest, 2021–26 (walk-forward):</b> team-total unders 4+ points under the <b>opening</b> number went 88-53 (62.4%), 3–4 points 54.7%, but only 52% in 2025–26; against the <b>closing</b> number they were a coin flip (49–51%), and overs never showed an edge. So <b>Strong</b> = under 4+ vs the opener with the opening number still available; <b>Lean</b> = 3+; everything else is <b>Watch</b>. Testing only, tracked separately from the best-bet record. Books post their own team totals: check your number, the edge moves 1 for 1.</p>
     <div class="cards" id="ttCards"></div>
     <h2>Reed’s Dog Watch</h2>
@@ -228,7 +228,7 @@
     <p class="muted small" id="toSub"></p>
     <div class="tiles" id="toTiles"></div>
     <div class="controls" role="group" aria-label="Filter totals" id="toF">
-      <button data-f="all" aria-pressed="true">All games</button><button data-f="bets" aria-pressed="false">Reed’s Picks &amp; leans</button><button data-f="over" aria-pressed="false">Index over</button><button data-f="under" aria-pressed="false">Index under</button><button data-f="wx" aria-pressed="false">Weather</button><button data-f="move" aria-pressed="false">Moved 3+</button>
+      <button data-f="all" aria-pressed="true">All games</button><button data-f="bets" aria-pressed="false">Reed’s Picks<span class="lnw"> &amp; leans</span></button><button data-f="over" aria-pressed="false">Index over</button><button data-f="under" aria-pressed="false">Index under</button><button data-f="wx" aria-pressed="false">Weather</button><button data-f="move" aria-pressed="false">Moved 3+</button>
     </div>
     <div class="controls"><input id="toQ" type="search" placeholder="Search a team" aria-label="Search totals" style="flex:1;min-width:180px"><select id="toSort" aria-label="Sort"><option value="gap">Sort: biggest gap</option><option value="kick">Sort: kickoff</option><option value="move">Sort: line movement</option></select></div>
     <div class="list" id="toList"></div>
@@ -270,7 +270,7 @@
     <h1>Plays by window</h1>
     <p class="muted small" id="wnSub"></p>
     <div class="controls" role="group" aria-label="Window options" id="wnF">
-      <button data-f="all" aria-pressed="true">Reed’s Picks + leans</button><button data-f="bb" aria-pressed="false">Reed’s Picks only</button>
+      <button data-f="all" aria-pressed="true">Reed’s Picks<span class="lnw"> + leans</span></button><button data-f="bb" aria-pressed="false">Reed’s Picks only</button>
       <label class="small" style="display:flex;align-items:center;gap:6px;margin-left:8px"><input type="checkbox" id="wnPast"> Show games already kicked off</label>
     </div>
     <div class="controls" id="wnJump"></div>
@@ -567,7 +567,7 @@ svg.rk-ic{display:inline-block;width:1.05em;height:1.05em;vertical-align:-.17em;
   <p class="disclaim"><a href="https://reedknapper.com/">About Reed Knapper</a> · <a href="https://www.youtube.com/@ReedKnapperCFB" target="_blank" rel="noopener">YouTube</a> · <a href="https://x.com/ReedKnapperCFB" target="_blank" rel="noopener">X</a> · <a href="https://www.instagram.com/reedknappercfb/" target="_blank" rel="noopener">Instagram</a> · <a href="https://www.tiktok.com/@reedknappercfb" target="_blank" rel="noopener">TikTok</a> · Reed Knapper Ratings · @ReedKnapperCFB. For entertainment and information only, not betting advice. 21+. Gambling problem? Call 1-800-GAMBLER.</p>
 </main>
 
-<script defer src="app-main-adc83f6adb.js"></script>
+<script defer src="app-main-3137cce4e3.js"></script>
 <script defer src="app-fx-b9d182c8d6.js"></script><script defer src="app-brand-6fc2475868.js"></script><script defer src="app-blocks-ee4ab0b340.js"></script><script defer src="app-shell-f3affa703c.js"></script>
 <script defer src="app-video-70d531753e.js"></script></body>
 </html>
