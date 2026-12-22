@@ -16,8 +16,8 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="preconnect" href="https://raw.githubusercontent.com" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Black&family=Oswald:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app-css-767e619c71.css">
-<link rel="preload" as="script" href="app-main-3137cce4e3.js"></head>
+<link rel="stylesheet" href="app-css-8a498eaab8.css">
+<link rel="preload" as="script" href="app-main-3840f2e78c.js"></head>
 <body class="viewer">
 <header><div class="hrow"><div class="brand"><div class="mark" id="brandMark" role="img" aria-label="Reed Knapper">RK</div><div class="bname">Reed Knapper<small>REED KNAPPER RATINGS · CFB MODEL</small></div></div><div class="stamp" id="stamp">Loading…</div></div></header>
 <nav class="tabs" aria-label="Sections">
@@ -200,10 +200,10 @@
   <section class="view" id="v-live">
     <div class="controls" role="group" aria-label="Bets views"><a class="btn" href="#bets">Reed’s Picks</a><a class="btn" href="#parlays">Parlays</a><a class="btn" href="#props">Reed’s Props</a><a class="btn" href="#propparlays">Prop parlays</a><a class="btn" href="#pickem">Beat Reed</a><a class="btn primary" href="#live">Live</a><a class="btn" href="#totals">Totals</a><a class="btn" href="#windows">By window</a><a class="btn" href="#meter">Upset Radar</a><a class="btn" href="#lines">Line movement</a></div>
     <h1>Live betting</h1>
-    <p class="muted small">Type in the score, clock and your book's live line. RKR updates its pregame number for the score and time left, starts from the pregame closing line (frozen at kickoff) plus 30% of RKR's disagreement on the side and 15% on the total, adjusts for the score, the time left and who has the ball using patterns from 6,400+ games drive by drive (scoring pace so far barely predicts the rest; big leads shrink a little; scoring is back-loaded; totals have a long upper tail, so overs are watch-only), and tells you whether the live number is worth it. Momentum by itself isn't a reason to bet: the calls look for spots where the live line has moved further than the game state justifies.</p>
-    <h2 style="margin-top:6px">Live board</h2>
+    <p class="muted">Every game in progress: the live line, our fair number and whether the gap is worth a bet.</p>
+    <details class="lbHow"><summary>How the calls work</summary><p class="muted small">A Jump in needs a 60% chance and 4 or more points of value. A Watch is 55% or better. Everything else is a Pass, and most live lines are. The mark on each bar is the 60% line.</p><p class="muted small">RKR updates its pregame number for the score and time left, starts from the pregame closing line (frozen at kickoff) plus 30% of RKR's disagreement on the side and 15% on the total, adjusts for the score, the time left and who has the ball using patterns from 6,400+ games drive by drive (scoring pace so far barely predicts the rest; big leads shrink a little; scoring is back-loaded; totals have a long upper tail, so overs are watch-only), and tells you whether the live number is worth it. Momentum by itself isn't a reason to bet: the calls look for spots where the live line has moved further than the game state justifies.</p></details>
     <div id="lvBoard"></div>
-    <h2>Calculator</h2>
+    <details id="lvCalcBox"><summary>Live calculator <span>Try your own score, clock or line</span></summary><div class="lbCb">
     <div class="controls"><label for="lvGame" class="small">Game</label><select id="lvGame" style="flex:1;min-width:220px" aria-label="Game"></select></div>
     <p class="small muted" id="lvAuto" style="margin:4px 0"></p><div class="card" style="padding:12px 14px" id="lvCalc"></div>
     <div id="lvOut" style="margin-top:10px"></div>
@@ -213,6 +213,7 @@
       <p class="small muted">Spread line is for the team you pick (−3.5 = laying 3.5). Uses the game picked in the calculator.</p></details>
     <h2>Entry plan</h2>
     <div id="lvPlan"></div>
+    </div></details>
     <h2>Live bet log</h2>
     <p class="muted small">Every live bet you log is graded from the final score. "Jump in" calls are tracked apart from bets the model didn't call, so we can see whether the calls actually win. Live model v2 thresholds: 60% and 4 pts on sides and unders; overs are watch-only. Real validation comes from logged live lines.</p>
     <div class="tiles" id="lvTiles"></div>
@@ -567,7 +568,7 @@ svg.rk-ic{display:inline-block;width:1.05em;height:1.05em;vertical-align:-.17em;
   <p class="disclaim"><a href="https://reedknapper.com/">About Reed Knapper</a> · <a href="https://www.youtube.com/@ReedKnapperCFB" target="_blank" rel="noopener">YouTube</a> · <a href="https://x.com/ReedKnapperCFB" target="_blank" rel="noopener">X</a> · <a href="https://www.instagram.com/reedknappercfb/" target="_blank" rel="noopener">Instagram</a> · <a href="https://www.tiktok.com/@reedknappercfb" target="_blank" rel="noopener">TikTok</a> · Reed Knapper Ratings · @ReedKnapperCFB. For entertainment and information only, not betting advice. 21+. Gambling problem? Call 1-800-GAMBLER.</p>
 </main>
 
-<script defer src="app-main-3137cce4e3.js"></script>
-<script defer src="app-fx-b9d182c8d6.js"></script><script defer src="app-brand-6fc2475868.js"></script><script defer src="app-blocks-ee4ab0b340.js"></script><script defer src="app-shell-f3affa703c.js"></script>
+<script defer src="app-main-3840f2e78c.js"></script>
+<script defer src="app-fx-b9d182c8d6.js"></script><script defer src="app-brand-6fc2475868.js"></script><script defer src="app-blocks-ee4ab0b340.js"></script><script defer src="app-shell-8026ec7a36.js"></script>
 <script defer src="app-video-08ca0cd629.js"></script></body>
 </html>
