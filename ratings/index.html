@@ -5308,7 +5308,7 @@ function roster(g){const out=[];const K={QB:["py","pass yds",.45,.24],RB:["ry","
   for(const t of [g.a,g.h])for(const [pos,slot] of [["QB","QB"],["RB","RB"],["WR","WR1"]]){const [mk,un,w,sd]=K[pos];const L=P.filter(x=>x.team===t&&x.pos===pos&&x.m[mk]!=null).sort((x,y)=>y.m[mk]-x.m[mk]);
     if(L[0]){out.push({n:L[0].name,t,pos,un,w,sd,avg:ppAdj(mk,L[0].m[mk]),src:1});continue}
     try{const s=window.SIMVID&&SIMVID.starter&&SIMVID.starter(t,slot,pos);if(s)out.push({n:s.n,t,pos,un,w,sd,avg:s.szn!=null?.4*s.avg+.6*s.szn:s.avg})}catch(e){}}return out}
-const yds=(p,f,r)=>Math.max(0,Math.min(p.pos==="QB"?560:290,Math.round(p.avg*(1-p.w+p.w*f)*Math.exp(p.sd*gs(r)-p.sd*p.sd/2))));
+const yds=(p,f,r)=>{const y=Math.max(0,Math.round(p.avg*(1-p.w+p.w*f)*Math.exp(p.sd*gs(r)-p.sd*p.sd/2))),c=p.pos==="QB"?400:p.pos==="RB"?190:180;return y>c?Math.round(c+(y-c)*.4):y};
 function run(g,N,adj,seed){const M=means(g,adj),r=rng(seed);const pH=Math.max(7,(M.tot+M.mu)/2),pA=Math.max(7,(M.tot-M.mu)/2);const R={N,hw:0,sh:0,sa:0,one:0,cov:0,covP:0,ov:0,ovP:0,bins:{},top:{},pl:roster(g).map(p=>Object.assign({y:0,c:0,cut:p.pos==="QB"?300:100},p))};
   const mk=g.mkt!=null?+g.mkt:null,tl=g.tot&&g.tot.cur!=null?+g.tot.cur:null;
   for(let i=0;i<N;i++){const [h,a]=one(M,r);const m=h-a;if(m>0)R.hw++;R.sh+=h;R.sa+=a;if(Math.abs(m)<=8)R.one++;if(mk!=null){const c=m+mk;if(c>0)R.cov++;else if(c===0)R.covP++}if(tl!=null){if(h+a>tl)R.ov++;else if(h+a===tl)R.ovP++}
@@ -5389,11 +5389,13 @@ function starter(team,k,kind){let D;try{D=d2Team(team)}catch(e){D=null}if(!D)ret
 function teamLine(team){let st=null;try{st=d2St(team)}catch(e){}const t=st&&st.t||{};return{gp:+t.gp||null,ppg:t.ppg!=null?+t.ppg:null,opp:t.opp!=null?+t.opp:null,ypg:t.ypg!=null?+t.ypg:null}}
 
 /* ---------- the simulation ---------- */
+/* rein in freak outliers without a visible ceiling */
+const soft=(y,k)=>{const c=k==="QB"?400:k==="RB"?190:180;return y>c?Math.round(c+(y-c)*.4):y};
 function simulate(g){const r=rng("sv|"+g.id);const mu=-(+g.model||0),tot=+(g.tot&&g.tot.model)||((+(g.tot&&g.tot.line))||52),N=1000;
   const pH=(tot+mu)/2,pA=(tot-mu)/2;const P=[];for(const [team,side] of [[g.a,"a"],[g.h,"h"]])for(const [k,kind] of [["QB","QB"],["RB","RB"],["WR1","WR"]]){const p=starter(team,k,kind);if(p){if(p.szn!=null)p.avg=.4*p.avg+.6*p.szn;/* season steadies the last-3 number, same as the site simulator */p.side=side;p.games=[];P.push(p)}}
   const sims=[];let hw=0;for(let i=0;i<N;i++){const M=mu+13.5*gauss(r),Tt=Math.max(17,tot+11*gauss(r));let h=Math.max(0,Math.round((Tt+M)/2)),a=Math.max(0,Math.round((Tt-M)/2));if(h===a){if(M>=0)h+=3;else a+=3}
     const s={h,a,best:null,bv:-1};for(const p of P){const pts=p.side==="h"?h:a,proj=p.side==="h"?pH:pA,f=Math.max(.35,Math.min(1.9,pts/Math.max(7,proj)));
-      const sd=p.kind==="QB"?.22:p.kind==="RB"?.38:.5,w=p.kind==="QB"?.45:p.kind==="RB"?.4:.5;const y=Math.min(p.kind==="QB"?560:290,Math.max(p.kind==="QB"?40:0,Math.round(p.avg*(1-w+w*f)*Math.exp(sd*gauss(r)-sd*sd/2))));
+      const sd=p.kind==="QB"?.22:p.kind==="RB"?.38:.5,w=p.kind==="QB"?.45:p.kind==="RB"?.4:.5;const y=soft(Math.max(p.kind==="QB"?40:0,Math.round(p.avg*(1-w+w*f)*Math.exp(sd*gauss(r)-sd*sd/2))),p.kind);
       const ry=p.kind==="QB"?Math.max(0,Math.round(p.rush*(.6+.4*f)*Math.exp(.6*gauss(r)-.18))):0;p.games.push([y,ry]);const won=(p.side==="h")===(h>a);const v=(y/Math.max(p.avg,20)+(p.kind==="QB"?.35*ry/Math.max(p.rush,15):0))*(won?1.15:1);if(v>s.bv){s.bv=v;s.best=p}}
     if(h>a)hw++;sims.push(s)}
   for(const p of P){const ys=p.games.map(x=>x[0]);p.mean=ys.reduce((x,y)=>x+y,0)/N;p.hits=ys.filter(y=>y>=p.cut).length;p.bestGame=Math.max(...ys);p.over=0;
