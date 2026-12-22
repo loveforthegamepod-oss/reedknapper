@@ -515,6 +515,11 @@ tr.llflash td{animation:llFlash 2.4s ease-out}@keyframes llFlash{0%,25%{backgrou
 .gsG table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.gsG th{font:600 12px var(--display);color:var(--muted)}.gsG .tb{width:26px;height:26px;vertical-align:middle;margin-right:6px}.gsG td,.gsG th{padding:6px 6px;text-align:center;border:0;background:none}.gsG td:first-child,.gsG th:first-child{text-align:left;font-weight:600;white-space:nowrap}.gsG td:last-child{font:400 24px/1 Anton,var(--display)}
 .gsP{margin:10px 0 0;padding:0;list-style:none;font-size:13px}.gsP li{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:8px;padding:5px 0;border-top:1px solid var(--line)}.gsP li>span:first-child{color:var(--muted)}
 .cmphd{display:flex;justify-content:space-between;margin:4px 0 8px;font:600 14px var(--display)}.cmphd span{display:flex;align-items:center;gap:6px}
+.gbPl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:10px}.gbPl .pp,.gbPr .pp{margin:0}.gbPl .pp[open]{grid-column:1/-1}
+.gbPr{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px 16px}.gbPr>div{min-width:0;display:flex;flex-direction:column;gap:8px}
+.ppHow{margin:0 0 10px}.ppHow summary{cursor:pointer;font-size:13px;color:var(--steel)}.ppHow p{margin:8px 0 0}
+#ppList details.pp{padding:0}#ppList .pp>summary{padding:11px 13px}#ppList .pp .nm,#ppList .pp .sub{line-height:1.35}#ppList .pp .val{line-height:1.3}#ppList .ppplay .muted{white-space:normal}#ppList .pp>.ppb{padding:4px 13px 13px}
+#ppSub details.ppHow{margin:8px 0 0}
 /*GBCSSEND*/
 </style>
 </head>
@@ -571,7 +576,7 @@ tr.llflash td{animation:llFlash 2.4s ease-out}@keyframes llFlash{0%,25%{backgrou
     <div class="controls" role="group" aria-label="Prop market" id="ppMk">
       <button data-m="all" aria-pressed="true">All</button><button data-m="py">Pass yds</button><button data-m="ptd">Pass TDs</button><button data-m="ry">Rush yds</button><button data-m="recy">Rec yds</button><button data-m="rc">Receptions</button><button data-m="atd">Anytime TD</button>
     </div>
-    <div class="controls"><input id="ppQ" type="search" placeholder="Search a player or team" aria-label="Search props" style="flex:1;min-width:180px"><select id="ppSort" aria-label="Sort"><option value="edge">Sort: best edge</option><option value="proj">Sort: projection</option><option value="game">Sort: game</option></select></div>
+    <div class="controls"><input id="ppQ" type="search" placeholder="Search a player or team" aria-label="Search props" style="flex:1;min-width:180px"><select id="ppSort" aria-label="Sort"><option value="game">View: by game</option><option value="edge">List: best edge</option><option value="proj">List: projection</option></select></div>
     <div id="ppList"></div>
     <h2 style="margin-top:22px" id="pgH">This week's results</h2>
     <p class="muted small" id="pgSub"></p>
@@ -1984,22 +1989,22 @@ function renderProps(){const L=$("ppList");if(!L)return;
   if(!PP){$("ppSub").textContent="Player prop projections haven't been published for this week yet. They post after the weekly rebuild.";$("ppTiles").innerHTML="";L.innerHTML="";$("ppRec").innerHTML="";return}
   const hasLines=PP.ln&&Object.keys(PP.ln).length;$("ppTitle").textContent=`Reed’s Props · ${wkN(PP.wk)}`;
   let ppDone=false;try{const K=new Map(allGames().map(g=>[String(g.id),g]));const GG=PP.g||[];ppDone=GG.length>0&&GG.every(q=>{const g=K.get(String(q[0]));return g?(g.done||Date.parse(g.k)<Date.now()):Date.now()-Date.parse(PP.u)>5*864e5})}catch(e){}
-  $("ppSub").innerHTML=(ppDone?`<span class="ppFinal">${esc(wkN(PP.wk))} props are final: every game on this slate has been played. New props post when the next games get lines.</span> `:"")+`Projections for every starting QB, the top running backs and top receivers on each FBS team, built from game logs, opponent defense and the expected game script. Updated ${new Date(PP.u).toLocaleString([], {weekday:"short",hour:"numeric",minute:"2-digit"})}. ${hasLines?`Book lines: <b>${esc(PP.lnSrc||"DraftKings / FanDuel")}</b>. Each read blends the model with the market (40% model, 60% book) so only real disagreements show up. <b>Strong</b> = 8%+ edge and 4%+ expected value at the posted price; <b>Lean</b> = 6%+ edge. <b>Units</b> scale with edge and price: Strong plays 0.5–1u, Leans 0.25u, long prices (+200 or longer) max 0.5u, injury-watch plays 0.25u, capped at 1u until the live record proves the model.`:`<b>Sportsbook lines aren't connected yet</b>, so tap any player and type the line you see to get the model's read.`}`;
-  const P=ppPlayers();const ev=[];if(hasLines)for(const x of P)for(const mk in x.m){const b=ppBook(x,mk);if(!b)continue;const e=ppEval(x,mk,b[0],b[1],b[2]);if(e&&(e.tier==="Strong"||e.tier==="Lean"))ev.push(e)}
+  $("ppSub").innerHTML=(ppDone?`<span class="ppFinal">${esc(wkN(PP.wk))} props are final: every game on this slate has been played. New props post when the next games get lines.</span> `:"")+`Updated ${new Date(PP.u).toLocaleString([], {weekday:"short",hour:"numeric",minute:"2-digit"})}.${hasLines?" Best price across 10 books.":""} Tap a game for every player, or a player to check your own line.<details class="ppHow"><summary>How the projections and plays work</summary><p>Projections for every starting QB, the top running backs and top receivers on each FBS team, built from game logs, opponent defense and the expected game script. Updated ${new Date(PP.u).toLocaleString([], {weekday:"short",hour:"numeric",minute:"2-digit"})}. ${hasLines?`Book lines: <b>${esc(PP.lnSrc||"DraftKings / FanDuel")}</b>. Each read blends the model with the market (40% model, 60% book) so only real disagreements show up. <b>Strong</b> = 8%+ edge and 4%+ expected value at the posted price; <b>Lean</b> = 6%+ edge. <b>Units</b> scale with edge and price: Strong plays 0.5–1u, Leans 0.25u, long prices (+200 or longer) max 0.5u, injury-watch plays 0.25u, capped at 1u until the live record proves the model.`:`<b>Sportsbook lines aren't connected yet</b>, so tap any player and type the line you see to get the model's read.`}</p></details>`;
+  const gOpen_=(PP.g||[]).map(p=>window.GBK?GBK.propOpen(p):true);const P=ppPlayers().filter(x=>gOpen_[x.gi]);const ev=[];if(hasLines)for(const x of P)for(const mk in x.m){const b=ppBook(x,mk);if(!b)continue;const e=ppEval(x,mk,b[0],b[1],b[2]);if(e&&(e.tier==="Strong"||e.tier==="Lean"))ev.push(e)}
   const bt=PP.bt||{};const rb=bt.ry&&bt.ry.tiers&&bt.ry.tiers[0];
-  $("ppTiles").innerHTML=`<div class="tile"><div class="k">Players</div><div class="v">${P.length}</div><div class="s">${PP.g.length} games</div></div><div class="tile"><div class="k">Book lines</div><div class="v">${hasLines?Object.keys(PP.ln).length:"—"}</div><div class="s">${hasLines?"matched to players":"not connected"}</div></div><div class="tile"><div class="k">Plays</div><div class="v">${hasLines?ev.filter(e=>e.tier==="Strong").length+"/"+ev.length:"—"}</div><div class="s">${hasLines?"strong / total plays · "+fmtU(Math.round(ev.reduce((t,e)=>t+(e.u||0),0)*4)/4)+" total":"needs book lines"}</div></div><div class="tile"><div class="k">Live record</div><div class="v">${PP.rec&&PP.rec.n?PP.rec.w+"-"+(PP.rec.n-PP.rec.w):"0-0"}</div><div class="s">vs real lines, since launch</div></div>`;
+  $("ppTiles").innerHTML=`<div class="tile"><div class="k">Players</div><div class="v">${P.length}</div><div class="s">${gOpen_.filter(Boolean).length} games left to play</div></div><div class="tile"><div class="k">Book lines</div><div class="v">${hasLines?Object.keys(PP.ln).length:"—"}</div><div class="s">${hasLines?"matched to players":"not connected"}</div></div><div class="tile"><div class="k">Plays</div><div class="v">${hasLines?ev.filter(e=>e.tier==="Strong").length+"/"+ev.length:"—"}</div><div class="s">${hasLines?"strong / total plays · "+fmtU(Math.round(ev.reduce((t,e)=>t+(e.u||0),0)*4)/4)+" total":"needs book lines"}</div></div><div class="tile"><div class="k">Live record</div><div class="v">${PP.rec&&PP.rec.n?PP.rec.w+"-"+(PP.rec.n-PP.rec.w):"0-0"}</div><div class="s">vs real lines, since launch</div></div>`;
   const q=nk($("ppQ").value);const srt=$("ppSort").value;
   let items=[];for(const x of P){if(q&&!nk(x.name+x.team+x.opp).includes(q))continue;const mks=ppMk==="all"?Object.keys(x.m):(x.m[ppMk]!=null?[ppMk]:[]);if(!mks.length)continue;
     let best=null,np=0;for(const mk of mks){const b=ppBook(x,mk);if(!b)continue;const e=ppEval(x,mk,b[0],b[1],b[2]);if(e&&(e.tier==="Strong"||e.tier==="Lean"))np++;if(e&&(!best||ppSc(e)>ppSc(best.e)))best={mk,b,e}}
     items.push({x,mks,best,np})}
   const main=x=>x.pos==="QB"?"py":x.m.ry!=null&&x.pos==="RB"?"ry":"recy";
   items.sort((a,b)=>srt==="game"?a.x.gi-b.x.gi||(a.x.home-b.x.home):srt==="edge"&&hasLines?(b.best?ppSc(b.best.e):-9)-(a.best?ppSc(a.best.e):-9):(b.x.m[ppMk==="all"?main(b.x):ppMk]??0)/(ppMk==="all"&&main(b.x)==="py"?3:1)-(a.x.m[ppMk==="all"?main(a.x):ppMk]??0)/(ppMk==="all"&&main(a.x)==="py"?3:1));
-  items=items.slice(0,150);
-  L.innerHTML=items.length?items.map(({x,mks,best,np})=>{const mk=ppMk==="all"?(best?best.mk:main(x)):ppMk;const v=ppAdj(mk,x.m[mk]);
+  const rowOf_=({x,mks,best,np})=>{const mk=ppMk==="all"?(best?best.mk:main(x)):ppMk;const v=ppAdj(mk,x.m[mk]);
     const isPlay=best&&(best.e.tier==="Strong"||best.e.tier==="Lean");const fmtO=o=>o==null?"":(+o>0?"+"+o:String(o).replace("-","−"));
     const right=best&&(ppMk==="all"||best.mk===ppMk)?`<span class="pill p-${best.e.tier==="Strong"?"strong":best.e.tier==="Lean"?"lean":"pass"}">${best.e.tier==="Avoid"?"Pass":best.e.tier}</span>${best.e.u?` <b class="ppu">${fmtU(best.e.u)}</b>`:""}<br>${(best.e.edge*100).toFixed(1)}% edge`:`<b>${ppFmt(mk,v)}</b>${PMK[mk][0]}`;
     const playLine=best&&(ppMk==="all"||best.mk===ppMk)?`<span class="ppplay${isPlay?"":" dim"}">${best.mk==="atd"?"Anytime TD · Yes":`${esc(best.e.side)} ${best.b[0]} ${PMK[best.mk][0]}`} <span class="muted">${fmtO(best.e.side==="Under"?best.b[2]:best.b[1])} ${esc(best.b[3]||"")} · proj ${ppFmt(best.mk,ppAdj(best.mk,x.m[best.mk]))}</span>${np>1?` <span class="muted">+${np-1} more</span>`:""}${best.e.flag?`<br><span class="ppflag ${best.e.flag[0]}">${best.e.flag[0]==="avoid"?"Injury: pass":best.e.flag[0]==="ok"?"Injury check ✓":"Injury watch"} · ${esc(best.e.flag[1])}</span>`:""}</span>`:"";
-    return `<details class="pp${x.inj&&/^Out/.test(x.inj)?" out":""}" data-n="${esc(x.name)}"><summary><span class="ico">${badge(x.team)}</span><span class="nm">${esc(x.name)} <span class="muted small">${x.pos}</span>${x.inj?` <span class="pill p-pass">${esc(x.inj)}</span>`:""}</span><span class="val">${right}</span><span class="sub">${esc(T(x.team).abbr)} ${x.home?"vs":"@"} ${esc(x.opp)}</span>${playLine}</summary><div class="ppb">${ppDetail(x)}</div></details>`}).join(""):`<p class="muted">No players match.</p>`;
+    return `<details class="pp${x.inj&&/^Out/.test(x.inj)?" out":""}" data-n="${esc(x.name)}"><summary><span class="ico">${badge(x.team)}</span><span class="nm">${esc(x.name)} <span class="muted small">${x.pos}</span>${x.inj?` <span class="pill p-pass">${esc(x.inj)}</span>`:""}</span><span class="val">${right}</span><span class="sub">${esc(T(x.team).abbr)} ${x.home?"vs":"@"} ${esc(x.opp)}</span>${playLine}</summary><div class="ppb">${ppDetail(x)}</div></details>`};if(srt==="game"&&window.GBK){GBK.props(L,items,rowOf_,hasLines);try{renderPropGrades()}catch(e){}renderPropRec();return}L._ps=null;L.classList.remove("gbList");
+  L.innerHTML=items.length?items.slice(0,150).map(rowOf_).join(""):`<p class="muted">No players match.</p>`;try{renderPropGrades()}catch(e){}
   renderPropRec()}
 function ppDetail(x){const cells=Object.keys(x.m).map(mk=>{const l=mk==="atd"?x.l5.td:x.l5[mk];const b=ppBook(x,mk);let extra="";if(b){const e=ppEval(x,mk,b[0],b[1],b[2]);if(e)extra=`<div class="l5">${esc(b[3]||"Book")} ${mk==="atd"?"":b[0]} · ${e.side} ${Math.round(e.p*100)}% · edge ${(e.edge*100).toFixed(1)}%${e.u?` · <b>${fmtU(e.u)}</b>`:""}</div>${e.flag?`<div class="ppflag ${e.flag[0]}">${e.flag[0]==="avoid"?"Injury: pass":e.flag[0]==="ok"?"Injury check ✓":"Injury watch"} · ${esc(e.flag[1])}</div>`:""}`}
    return `<div class="c"><div class="k">${PMK[mk][1]}</div><div class="v">${ppFmt(mk,ppAdj(mk,x.m[mk]))}</div><div class="l5">${mk==="atd"?"Chance to score":"Projected (median)"}</div>${l&&l.length?`<div class="l5">Last ${l.length}: ${l.join(" · ")}</div>`:""}${extra}</div>`}).join("");
@@ -4843,9 +4848,9 @@ g6Init();
 /* ---------- Prop results (graded game by game) ---------- */
 let PPG=null,pgF="all";
 const pgKey=(n,mk)=>pnk(n)+"|"+mk;
-function pgMap(){const M={};if(PPG&&PPG.list&&!(typeof PP!=="undefined"&&PP&&PPG.wk!=null&&PP.wk!=null&&+PPG.wk!==+PP.wk))for(const x of PPG.list)M[pgKey(x[0],x[2])]={a:x[8],r:x[9]};return M}
+function pgMap(){const M={};if(PPG&&PPG.list&&!(typeof PP!=="undefined"&&PP&&PPG.wk!=null&&PP.wk!=null&&+PPG.wk!==+PP.wk))for(const x of PPG.list)if(!PP||!PP.g||!x[10]||PP.g.some(q=>String(q[0])===String(x[10])))M[pgKey(x[0],x[2])]={a:x[8],r:x[9]};return M}
 function pgFmt(mk,a){if(a==null)return "—";if(mk==="atd")return a>0?(a+" TD"):"0 TD";return String(a)}
-function renderPropGrades(){const el=$("pgBody");if(!el)return;if(!PPG||!PPG.list){$("pgSub").textContent="Prop plays are graded as each game goes final.";$("pgTiles").innerHTML="";el.innerHTML="";return}
+function renderPropGrades(){const el=$("pgBody");if(!el)return;try{if(PP&&PP.gr&&PP.gr.list&&(!PPG||!(Date.parse(PPG.u)>Date.parse(PP.gr.u))))PPG=PP.gr}catch(e){}if(!PPG||!PPG.list){$("pgSub").textContent="Prop plays are graded as each game goes final.";$("pgTiles").innerHTML="";el.innerHTML="";return}
   const L=PPG.list,u=PPG.units;$("pgH").textContent=`${wkN(PPG.wk)} results`;
   $("pgSub").textContent=`Every Strong and Lean prop play from this week's board, graded against the box score as each game goes final. Updated ${new Date(PPG.u).toLocaleString([], {weekday:"short",hour:"numeric",minute:"2-digit"})}. A player who doesn't record a stat in a final game counts as a void (no action).`;
   const st=L.filter(x=>x[6]==="Strong"),sw=st.filter(x=>x[9]==="W").length,sl=st.filter(x=>x[9]==="L").length;
@@ -5252,7 +5257,7 @@ function card(g,mode){const e=(()=>{try{return espnFresh()&&ESPNL.g[String(g.id)
 /* ---------- lists under dates ---------- */
 function grouped(L,html){let out="",d=null,buf=[];const flush=()=>{if(buf.length)out+=`<div class="gbDay"><b>${esc(d)}</b><span>${buf.length} game${buf.length===1?"":"s"}</span></div><div class="gbGrid">${buf.join("")}</div>`;buf=[]};
   const today=DAY(new Date().toISOString());for(const g of L){let x=DAY(g.k);if(x===today)x="Today · "+x;if(x!==d){flush();d=x}buf.push(html(g))}flush();return out}
-function put(el,key,html){el.classList.add("gbList");if(el._gbk===html&&el.querySelector(".gb"))return;el._gbk=html;el.innerHTML=html;el.querySelectorAll(".gb").forEach(b=>{if(OPEN.has(b.dataset.gb))show(b,true)})}
+function put(el,key,html){el.classList.add("gbList");if(el._gbk===html&&el.querySelector(".gb")&&el.id!=="ppList")return;if(el.id==="ppList"){const sig=html+Object.values(PROW).join("");if(el._ps===sig&&el.querySelector(".gb"))return;el._ps=sig}el._gbk=html;el.innerHTML=html;el.querySelectorAll(".gb").forEach(b=>{if(OPEN.has(b.dataset.gb))show(b,true)})}
 const isFin=g=>{if(g.done)return true;try{const e=espnFresh()&&ESPNL.g[String(g.id)];return !!(e&&e.done)}catch(x){return false}};
 function split(L,mode){const t=g=>{const x=Date.parse(g.k);return isNaN(x)?Infinity:x};const nm=(x,y)=>String(x.a).localeCompare(String(y.a));
   const up=L.filter(g=>!isFin(g)).sort((x,y)=>(t(x)-t(y))||nm(x,y));const fd=g=>DAY(g.k);
@@ -5264,6 +5269,24 @@ function board(){const q=$("boardQ").value.trim().toLowerCase();const tt=g=>g.to
   const none=q?"No games match that search.":{bb:"No Reed’s Picks on the board right now.",lean:"No leans on the board right now.",ups:"No upset spots flagged right now.",tot:"No totals where the model is 3+ points off the market.",final:"No finals yet."}[bf]||"No games on the board.";
   put($("boardList"),"board",split(L,"board")||`<div class="status">${none}</div>`)}
 function list(){const q=$("muQ").value.trim().toLowerCase();put($("muList"),"games",split(games().filter(g=>hit(g,q)),"games")||'<div class="status">No games match that search.</div>')}
+/* ---------- player props: one block per game ---------- */
+const PROW={};
+function propGame(p){return allGames().find(g=>String(g.id)===String(p[0]))||{id:p[0],a:p[2],h:p[1],k:null,model:null,as:[],hs:[]}}
+const propOpen=p=>{const g=propGame(p);return !isFin(g)&&!(g.k&&Date.parse(g.k)<Date.now())};
+const isPlay=b=>!!b&&(b.e.tier==="Strong"||b.e.tier==="Lean");
+function props(el,items,row,hasLines){const by=new Map();for(const it of items){if(!by.has(it.x.gi))by.set(it.x.gi,[]);by.get(it.x.gi).push(it)}
+  const L=[...by].map(([gi,v])=>({p:PP.g[gi],v,g:propGame(PP.g[gi])})).sort((x,y)=>(Date.parse(x.g.k)||9e15)-(Date.parse(y.g.k)||9e15));const fo=o=>o==null?"":(+o>0?"+"+o:String(o).replace("-","−"));
+  const best=items.filter(i=>isPlay(i.best)).sort((x,y)=>ppSc(y.best.e)-ppSc(x.best.e));
+  const top=best.length?`<h2 class="gbSec" style="margin:18px 0 8px">Best plays right now</h2><div class="gbPl">${best.slice(0,6).map(row).join("")}</div>`:"";
+  const M=new Map(L.map(x=>[x.g,x]));
+  const html=grouped(L.map(x=>x.g),g=>{const {v,p}=M.get(g);const key="prop|"+p[0];const pl=v.filter(i=>isPlay(i.best)).sort((x,y)=>ppSc(y.best.e)-ppSc(x.best.e));const nl=v.filter(i=>i.best).length;
+    const side=t=>{const r=v.filter(i=>i.x.team===t);return `<div><div class="mxtn" style="margin:4px 0 2px">${badge(t)}<b>${esc(t)}</b></div>${r.map(row).join("")||'<p class="small muted">No players match.</p>'}</div>`};
+    PROW[key]=`<div class="gbPr">${side(g.a)}${side(g.h)}</div>`;
+    const sp=+p[3],tt=+p[4],pts=h=>`<span class="wp">proj ${Math.round((tt+(h?-sp:sp))/2)} pts</span>`;const b=pl[0]&&pl[0].best;
+    const foot=b?`${pl.length} play${pl.length===1?"":"s"}. Best: ${esc(pl[0].x.name)} ${b.mk==="atd"?"anytime TD":esc(b.e.side.toLowerCase())+" "+b.b[0]+" "+PMK[b.mk][0].toLowerCase()} (${fo(b.e.side==="Under"?b.b[2]:b.b[1])})`:nl?"No edges against the books right now. Projections inside.":"Book lines aren't posted yet. Projections inside.";
+    return shell(key,g,{when:esc(TIME(g.k)),tags:b?`<span class="pill p-${b.e.tier==="Strong"?"strong":"lean"}">${pl.length} play${pl.length===1?"":"s"}</span>`:"",bowl:g.bowl,rows:teamRow(g.a,(g.as||[])[2],pts(0))+teamRow(g.h,(g.hs||[])[2],pts(1)),foot:`<span class="gbTp">${foot}</span>`,go:`${v.length} players`})});
+  put(el,"props",top+(html?`<h2 class="gbSec" style="margin:26px 0 -10px">By game</h2>${html}`:'<div class="status">No players match.</div>'))}
+
 /* past / future weeks (ESPN scoreboard rows); d = the model's saved game when there is one */
 function arc(g,d,x){const key="arc|"+g.eid;ARC[key]={eid:g.eid,id:d&&d.model!=null?gid(d):null};const pre=g.state==="pre";const sc=v=>pre?"<span></span>":`<span class="sc">${v??""}</span>`;
   const w=(p,q)=>g.done?(+p>+q?"win":"lose"):"";
@@ -5272,7 +5295,7 @@ const ARC={};
 function arcList(L,html){return grouped(L,html)}
 
 /* ---------- the open panel ---------- */
-function tabsFor(key){const [m]=key.split("|");if(m==="arc"){const a=ARC[key];return a&&a.id?[["box","Box score"],["sim","Simulator"]]:[["box","Box score"]]}
+function tabsFor(key){const [m]=key.split("|");if(m==="prop"){const g=findGame(key.slice(5));return g&&g.model!=null?[["pr","Props"],["mu","Matchup"],["sim","Simulator"]]:[["pr","Props"]]}if(m==="arc"){const a=ARC[key];return a&&a.id?[["box","Box score"],["sim","Simulator"]]:[["box","Box score"]]}
   const g=findGame(key.slice(m.length+1));return g&&g.final?[["ov","Box score"],["mu","Matchup"],["sim","Simulator"]]:[["ov","Overview"],["mu","Matchup"],["pl","Players"],["sim","Simulator"]]}
 function show(b,keep){const key=b.dataset.gb;OPEN.add(key);b.classList.add("open");b.querySelector(".gbh").setAttribute("aria-expanded","true");const p=b.querySelector(".gbp");p.hidden=false;const tb=tabsFor(key);let t=TAB[key];if(!tb.some(x=>x[0]===t))t=tb[0][0];
   p.innerHTML=(tb.length>1?`<div class="gbTabs" role="tablist">${tb.map(([k,n])=>`<button type="button" role="tab" data-gbt="${k}" aria-selected="${k===t}">${n}</button>`).join("")}</div>`:"")+'<div class="gbC"></div>';fill(b,t);
@@ -5282,6 +5305,7 @@ function wait(b,t,ok){let n=0;const iv=setInterval(()=>{if(!b.isConnected||!b.cl
 const cur=b=>{const s=b.querySelector('.gbTabs [aria-selected="true"]');return s?s.dataset.gbt:tabsFor(b.dataset.gb)[0][0]};
 function fill(b,t){const key=b.dataset.gb,m=key.split("|")[0],c=b.querySelector(".gbC");if(!c)return;
   if(m==="arc"){const a=ARC[key];if(t==="sim"){simUI(c,findGame(a.id));return}const x=document.createElement("div");x.className="bx";x.hidden=true;c.innerHTML="";c.appendChild(x);wkBox(a.eid,x);return}
+  if(t==="pr"){c.innerHTML=PROW[key]||"";return}
   const g=findGame(key.slice(m.length+1));if(!g){c.innerHTML='<p class="muted">This game isn\'t loaded right now.</p>';return}
   const props=()=>{if(!PPL)loadProps();return !!PP};
   if(t==="ov"){const had=!!PP;c.innerHTML=mxBody(g);if(!had&&!g.final){props();wait(b,"ov",()=>!!PP)}}
@@ -5356,7 +5380,7 @@ function simUI(c,g){if(!g||g.model==null){c.innerHTML='<p class="muted">The simu
   root.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.n==="1")play();else if(b.dataset.n)many(true);else if("rs" in b.dataset){ad.m=ad.t=0;S1.X=null;simUI(c,g)}});
   root.addEventListener("input",e=>{const k=e.target.dataset.k;if(!k)return;ad[k]=+e.target.value;root.querySelector(".mt").innerHTML=mTxt();root.querySelector(".tt").innerHTML=tTxt();root.querySelector("[data-rs]").hidden=!(ad.m||ad.t);clearTimeout(simUI.t);simUI.t=setTimeout(()=>many(false),90)});
   if(!g.final&&(!PP||!D2||D2.loading)){if(!PPL)loadProps();if(!D2||D2.loading)d2Load();let n=0;const w=setInterval(()=>{if(!root.isConnected||++n>25)return clearInterval(w);if(PP&&D2&&!D2.loading){clearInterval(w);many(false)}},350)}}
-window.GBK={board,list,arc,arcList,simUI,run,one,means,rng,put};
+window.GBK={props,propOpen,board,list,arc,arcList,simUI,run,one,means,rng,put};
 try{if(S.games&&S.games.length||S.board){renderBoard();renderMuList()}}catch(e){}
 })();
 </script>
