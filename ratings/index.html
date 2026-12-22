@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Black&family=Oswald:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="app-css-efc47c5a51.css">
-<link rel="preload" as="script" href="app-main-89d41e2c5e.js"></head>
+<link rel="preload" as="script" href="app-main-adc83f6adb.js"></head>
 <body class="viewer">
 <header><div class="hrow"><div class="brand"><div class="mark" id="brandMark" role="img" aria-label="Reed Knapper">RK</div><div class="bname">Reed Knapper<small>REED KNAPPER RATINGS · CFB MODEL</small></div></div><div class="stamp" id="stamp">Loading…</div></div></header>
 <nav class="tabs" aria-label="Sections">
@@ -70,7 +70,7 @@
     <p class="muted small">Underdogs of 7+ points. <b>Vegas</b> is the market's chance of an outright upset (well calibrated). <b>RKR</b> is Reed Knapper Ratings' chance; the gap is the upset case. 🚨 Upset Alert = power-conference dog RKR gives 40%+ (2021–26: 17-22 outright, +52% on the moneyline in a small sample). Alerts are tracked separately from Reed’s Picks.</p>
     <div class="cards" id="upCards"></div>
     <h2>Reed’s Big Dogs</h2>
-    <p class="muted small">Every underdog getting 10+ points, ranked by its chance to cover. Cover chance uses the RKR line (50% market + 50% RKR, the blend that predicted margins best in testing; σ 15.5). 🚨 Alert = 55%+ to cover: 93-58 (61.6%) against the spread at the opener in 2021–26. Tracked against the spread, separate from Reed’s Picks.</p>
+    <p class="muted small">Every underdog getting 10+ points, ranked by its chance to cover. Cover chance uses a blend of the market and the RKR line: half and half in the regular season, 80% market in bowls and the CFP. Those mixes predicted margins best in testing. 🚨 Alert = 55%+ to cover: 93-58 (61.6%) against the spread at the opener in 2021–26. Tracked against the spread, separate from Reed’s Picks.</p>
     <div class="tiles" id="ddTiles"></div>
     <div class="cards" id="ddCards"></div>
     <h2 class="own exp">Export for Pypeline</h2>
@@ -259,7 +259,7 @@
   <section class="view" id="v-meter">
     <div class="controls" role="group" aria-label="Bets views"><a class="btn" href="#bets">Reed’s Picks</a><a class="btn" href="#parlays">Parlays</a><a class="btn" href="#props">Reed’s Props</a><a class="btn" href="#propparlays">Prop parlays</a><a class="btn" href="#pickem">Beat Reed</a><a class="btn" href="#live">Live</a><a class="btn" href="#totals">Totals</a><a class="btn" href="#windows">By window</a><a class="btn primary" href="#meter">Upset Radar</a><a class="btn" href="#lines">Line movement</a></div>
     <div class="mtHead"><h1 id="mtTitle">Reed’s Upset Radar 🚨</h1><span class="mtFrom" id="mtFrom" hidden></span><span class="mtStat" id="mtStat"></span></div>
-    <p class="muted small">Every game on the board, placed by the underdog's chance to win outright on the RKR line (50% market + 50% RKR, σ 15.5; 13 from Week 12 on, when favorites have proven safer). It rebuilds itself from each new week's board. <span class="own">Drag any team block to a different row or a different spot in a row, like a tier list (works with a mouse or a finger). Tapping a block opens a quick tier menu. Your moves and order save for that week only, and the graphic uses your order. </span>Near coin flips land in the top row, since either side can win; a game with no betting line yet is placed on RKR line.</p>
+    <p class="muted small">Every game on the board, placed by the underdog's chance to win outright, from a blend of the market and the RKR line (half and half in the regular season, 80% market in bowls and the CFP). It rebuilds itself from each new week's board. <span class="own">Drag any team block to a different row or a different spot in a row, like a tier list (works with a mouse or a finger). Tapping a block opens a quick tier menu. Your moves and order save for that week only, and the graphic uses your order. </span>Near coin flips land in the top row, since either side can win; a game with no betting line yet is placed on RKR line.</p>
     <div class="controls" role="group" aria-label="Meter options"><label class="small" for="mtF">Favorites</label><select id="mtF"><option value="all">All games</option><option value="cfp">CFP Top 25 favorites</option><option value="p4">Power-conference favorites</option></select><label class="small" style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="mtDone"> Show finished games</label><button class="btn" id="mtReset" type="button">Reset to the model</button><a class="btn" href="#graphics" id="mtGfx">Make the graphic</a></div>
     <div class="mtBoard" id="mtBoard"></div>
     <div id="mtPop" class="mtPop" hidden></div>
@@ -567,7 +567,7 @@ svg.rk-ic{display:inline-block;width:1.05em;height:1.05em;vertical-align:-.17em;
   <p class="disclaim"><a href="https://reedknapper.com/">About Reed Knapper</a> · <a href="https://www.youtube.com/@ReedKnapperCFB" target="_blank" rel="noopener">YouTube</a> · <a href="https://x.com/ReedKnapperCFB" target="_blank" rel="noopener">X</a> · <a href="https://www.instagram.com/reedknappercfb/" target="_blank" rel="noopener">Instagram</a> · <a href="https://www.tiktok.com/@reedknappercfb" target="_blank" rel="noopener">TikTok</a> · Reed Knapper Ratings · @ReedKnapperCFB. For entertainment and information only, not betting advice. 21+. Gambling problem? Call 1-800-GAMBLER.</p>
 </main>
 
-<script defer src="app-main-89d41e2c5e.js"></script>
-<script defer src="app-fx-b9d182c8d6.js"></script><script defer src="app-brand-6fc2475868.js"></script><script defer src="app-blocks-307fcf13ab.js"></script><script defer src="app-shell-f3affa703c.js"></script>
+<script defer src="app-main-adc83f6adb.js"></script>
+<script defer src="app-fx-b9d182c8d6.js"></script><script defer src="app-brand-6fc2475868.js"></script><script defer src="app-blocks-ee4ab0b340.js"></script><script defer src="app-shell-f3affa703c.js"></script>
 <script defer src="app-video-70d531753e.js"></script></body>
 </html>
