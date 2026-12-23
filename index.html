@@ -164,6 +164,11 @@ nav.links{align-items:center}
 #ypop .ypW{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;color:#e6edf3!important;text-decoration:none}.ypT{min-width:0;font-size:14px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.ypB{flex:none;padding:10px 12px;border-radius:10px;background:#fff;color:#0d1117;font-weight:600;font-size:13px}.ypW:hover .ypB{background:#cfe6ff}
 @media(max-width:899px){#ypop{right:10px;bottom:calc(10px + var(--ypb,0px) + env(safe-area-inset-bottom));width:min(300px,calc(100vw - 20px))}}
 @media(prefers-reduced-motion:reduce){#ypop{transition:none}}@media print{#ypop{display:none}}
+body:has(#v-graphics.on) #ypop{display:none}
+/* ask Reed */
+#ask .qa{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:clamp(22px,4vw,52px);align-items:start}#ask .qa h2{margin-top:0}#ask form{position:relative;display:grid;gap:14px;padding:22px;background:var(--card);border:1px solid var(--line);border-radius:20px}#ask label{display:grid;gap:7px;font:600 15px/1.3 "IBM Plex Sans",sans-serif;color:#e6edf3}#ask label small{font-weight:400;color:#aab6c2;font-size:14px}#ask textarea,#ask input[type=text]{width:100%;box-sizing:border-box;padding:12px 14px;border:1px solid #59636e;border-radius:12px;background:#0d1117;color:#e6edf3;font:400 16px/1.5 "IBM Plex Sans",sans-serif}#ask textarea{min-height:132px;resize:vertical}#ask textarea::placeholder{color:#9aa5b1}#ask textarea:focus-visible,#ask input:focus-visible{outline:2px solid #79c0ff;outline-offset:2px}
+#ask .qh{display:flex;justify-content:space-between;gap:10px}#ask .qh span{font-weight:400;font-size:14px;color:#aab6c2;font-variant-numeric:tabular-nums}#ask .qr{display:flex;flex-wrap:wrap;gap:10px}#ask .qr .btn{min-height:46px;cursor:pointer;font-family:inherit}#ask .qr [hidden],#ask label[hidden]{display:none}#ask .qm{margin:0;font-size:15px;color:#e6edf3}#ask .qm:empty{display:none}#ask .qm.bad{color:#ffb4a8}#ask .hp{position:absolute;left:-9999px}@media(max-width:760px){#ask .qa{grid-template-columns:minmax(0,1fr)}#ask form{padding:16px}}
+#ask .qr button:not(.primary){background:transparent;color:#e6edf3;border:1px solid #59636e}
 /*HFXEND*/
 html{background:#0b0f14}.stage{height:min(560px,64vh)!important}.stage .fl{opacity:.35}@media(max-width:820px){.stage .fl{display:none}}
 </style>
@@ -171,7 +176,7 @@ html{background:#0b0f14}.stage{height:min(560px,64vh)!important}.stage .fl{opaci
 <body>
 <header class="top"><div class="wrap bar">
   <a class="brand" href="#top"><img src="rk-logo.png?v=1" alt="Reed Knapper"><span><b>Reed Knapper</b><small>COLLEGE FOOTBALL</small></span></a>
-  <nav class="links"><a href="#about">About</a><a href="#watch">Watch</a><a href="#mission">Mission</a><a class="cta" href="https://www.youtube.com/@ReedKnapperCFB?sub_confirmation=1" target="_blank" rel="noopener">Subscribe</a></nav>
+  <nav class="links"><a href="#about">About</a><a href="#watch">Watch</a><a href="#mission">Mission</a><a href="#ask">Q&amp;A</a><a class="cta" href="https://www.youtube.com/@ReedKnapperCFB?sub_confirmation=1" target="_blank" rel="noopener">Subscribe</a></nav>
 </div></header>
 
 <div style="position:relative;z-index:0"><div class="stage" aria-hidden="true"><div class="lt"></div><div class="lt"></div><div class="fl"><i></i></div></div>
@@ -217,6 +222,15 @@ html{background:#0b0f14}.stage{height:min(560px,64vh)!important}.stage .fl{opaci
       <div class="feed ig"><div class="fh"><b>Instagram</b><a href="https://www.instagram.com/reedknappercfb/" target="_blank" rel="noopener">Follow</a></div><div class="igg"><iframe src="https://www.instagram.com/reedknappercfb/embed/" title="Instagram profile: latest posts" loading="lazy" scrolling="no"></iframe></div><div class="igp" id="soIp"></div><a class="act" id="soIl" href="https://www.instagram.com/reedknappercfb/" target="_blank" rel="noopener">Like or comment on Instagram</a></div>
     </div>
   </section>
+
+  <!--ASK--><section id="ask">
+    <div class="qa"><div><div class="kick">Q&amp;A</div>
+    <h2>Ask me a question</h2>
+    <p>Got something about a team, a game or how the model works? Send it over. I might answer it on the show or in a video.</p></div>
+    <form id="qaF" novalidate><label for="qaQ"><span class="qh">Your question<span id="qaC"></span></span><textarea id="qaQ" name="question" placeholder="Which stat tells you the most about a playoff team?" aria-describedby="qaM"></textarea></label>
+    <label for="qaI" id="qaN">First name <small>Optional. I may say it if I answer on the show.</small><input type="text" id="qaI" name="first" maxlength="40" autocomplete="given-name"></label><input class="hp" type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <div class="qr"><button class="btn primary" id="qaB">Send question</button><button type="button" class="btn" id="qaX">Ask on X</button></div><p class="qm" id="qaM" role="status"></p></form></div>
+  </section><!--ASKEND-->
 
   <section id="mission">
     <div class="kick">The goal</div>
@@ -333,6 +347,14 @@ if(window.YT&&YT.Player)ready();else{const old=window.onYouTubeIframeAPIReady;wi
 /* on the home page it steps aside while the big player is on screen */
 if(home&&window.IntersectionObserver)new IntersectionObserver(E=>{seen=E.some(e=>e.isIntersecting);if(!box)return;box.classList.toggle("on",!seen);try{if(P)seen?P.pauseVideo():calm||P.playVideo()}catch(e){}}).observe(home.querySelector(".ytbox")||home);
 setTimeout(show,3500)})();
+</script>
+<script>/*QAJ*/
+/* ===== Ask Reed (Dec 23, 2026): fans send a question from the public home page. With a form key it goes privately to Reed's inbox; X always works. ===== */
+(function(){const K="",f=document.getElementById("qaF");if(!f)return;const q=f.elements.question,n=f.elements.first,m=document.getElementById("qaM"),c=document.getElementById("qaC"),x=document.getElementById("qaX"),b=document.getElementById("qaB"),MX=K?600:240;q.maxLength=MX;b.hidden=!K;document.getElementById("qaN").hidden=!K;x.className=K?"btn":"btn primary";
+const say=(s,bad)=>{m.textContent=s;m.className="qm"+(bad?" bad":"")};const cnt=()=>c.textContent=`${q.value.length} of ${MX}`;cnt();q.oninput=()=>{cnt();if(m.classList.contains("bad"))say("")};const ok=()=>{if(q.value.trim().length>=8)return true;say("Type your question first.",1);q.focus();return false};
+x.onclick=()=>{if(ok())open("https://x.com/intent/post?text="+encodeURIComponent("@ReedKnapperCFB "+q.value.trim().slice(0,240)),"_blank","noopener")};
+f.onsubmit=async e=>{e.preventDefault();if(!K){x.click();return}if(!ok())return;if(f.elements.botcheck.checked)return;let last=0;try{last=+localStorage.rk_qa||0}catch(z){}if(Date.now()-last<60000){say("Give it a minute before sending another one.",1);return}b.disabled=true;b.textContent="Sending…";say("");
+try{const r=await fetch("https://api.web3forms.com/submit",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({access_key:K,subject:"Question from reedknapper.com",from_name:"reedknapper.com",name:n.value.trim()||"No name given",message:q.value.trim()})});const j=await r.json().catch(()=>({}));if(!r.ok||!j.success)throw 0;try{localStorage.rk_qa=Date.now()}catch(z){}q.value="";cnt();say("Got it. Thanks for the question.")}catch(z){say("That didn't send. Your question is still here, so try again or ask on X.",1)}b.disabled=false;b.textContent="Send question"}})();
 </script>
 </body>
 </html>
