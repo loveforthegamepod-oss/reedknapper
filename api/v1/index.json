@@ -2,7 +2,7 @@
  "name": "Reed Knapper Ratings API",
  "docs": "https://reedknapper.com/api/",
  "feed_version": "1.1",
- "exported_utc": "2026-12-30T15:41:28.772Z",
+ "exported_utc": "2026-12-30T15:42:17.600Z",
  "updated_utc": "2026-12-29T00:01:46.850Z",
  "season": 2026,
  "week": 20,
@@ -57,7 +57,7 @@
   {
    "table": "upsets",
    "url": "https://reedknapper.com/api/v1/upsets.json",
-   "rows": 9,
+   "rows": 7,
    "columns": [
     "game_id",
     "week",
